@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { CheckCircle2, ShieldAlert, ShieldCheck } from "lucide-react";
+import { CheckCircle2, Lock, ShieldAlert, ShieldCheck } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Badge, Card } from "@/components/ui/Primitives";
 import { PUBLIC_CREDENTIAL_JWK } from "@/lib/credential/public-key";
@@ -22,20 +22,24 @@ export function VerifyPassportClient({
   serverValid,
   staleCredential = false,
   serverError,
+  isAuthenticated = false,
 }: {
   worker: WorkerProfile;
   token?: string;
   serverValid: boolean;
   staleCredential?: boolean;
   serverError?: string;
+  isAuthenticated?: boolean;
 }) {
   const [browserCryptoStatus, setBrowserCryptoStatus] = useState<
     "verifying" | "verified_browser" | "unsupported_fallback" | "tampered"
   >(token ? "verifying" : "unsupported_fallback");
 
   useEffect(() => {
-    void cacheWorkerPassport(worker.workerCode, worker);
-  }, [worker]);
+    if (isAuthenticated) {
+      void cacheWorkerPassport(worker.workerCode, worker);
+    }
+  }, [worker, isAuthenticated]);
 
   useEffect(() => {
     if (!token) return;
@@ -122,7 +126,7 @@ export function VerifyPassportClient({
           <div>
             <h2 className="text-2xl font-extrabold">{worker.displayName}</h2>
             <p className="text-sm font-semibold capitalize text-[var(--ks-text-secondary)]">
-              {worker.primaryTrade} · {worker.area}, {worker.city} · {worker.yearsExperience} yrs
+              {worker.primaryTrade} · {worker.city} · {worker.yearsExperience} yrs
             </p>
           </div>
           <div className="text-right">
@@ -142,26 +146,44 @@ export function VerifyPassportClient({
           <Badge tone="teal">{worker.avgRating.toFixed(1)} ★ Rating</Badge>
         </div>
 
-        <ks-trust-meter
-          score={String(worker.trustScore)}
-          label="Verified Trust Breakdown"
-          breakdown={JSON.stringify(worker.trustBreakdown.components)}
-        />
+        {isAuthenticated ? (
+          <>
+            <ks-trust-meter
+              score={String(worker.trustScore)}
+              label="Verified Trust Breakdown"
+              breakdown={JSON.stringify(worker.trustBreakdown.components)}
+            />
 
-        <div className="flex flex-wrap gap-2 pt-2">
-          <Link
-            href={`/workers/${worker.workerCode}`}
-            className="ks-touch-target inline-flex items-center rounded-xl bg-[var(--ks-saffron)] px-5 text-sm font-bold text-white"
-          >
-            View Full Work Portfolio
-          </Link>
-          <Link
-            href="/jobs"
-            className="ks-touch-target inline-flex items-center rounded-xl border border-[var(--ks-border)] px-5 text-sm font-bold"
-          >
-            Hire / Post Job
-          </Link>
-        </div>
+            <div className="flex flex-wrap gap-2 pt-2">
+              <Link
+                href={`/workers/${worker.workerCode}`}
+                className="ks-touch-target inline-flex items-center rounded-xl bg-[var(--ks-saffron)] px-5 text-sm font-bold text-white"
+              >
+                View Full Work Portfolio
+              </Link>
+              <Link
+                href="/jobs"
+                className="ks-touch-target inline-flex items-center rounded-xl border border-[var(--ks-border)] px-5 text-sm font-bold"
+              >
+                Hire / Post Job
+              </Link>
+            </div>
+          </>
+        ) : (
+          <div className="space-y-3 rounded-xl border border-[var(--ks-border)] bg-[var(--ks-bg-subtle)] p-4">
+            <p className="flex items-center gap-2 text-sm font-bold">
+              <Lock className="h-4 w-4 text-[var(--ks-saffron)]" aria-hidden="true" />
+              Full worker name, locality, portfolio photos, rates & reviews are protected until
+              sign-in.
+            </p>
+            <Link
+              href={`/auth?next=/workers/${worker.workerCode}`}
+              className="ks-touch-target inline-flex items-center rounded-xl bg-[var(--ks-saffron)] px-5 text-sm font-bold text-white"
+            >
+              Sign In with Mobile OTP to View Full Passport
+            </Link>
+          </div>
+        )}
       </Card>
     </div>
   );

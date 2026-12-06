@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getActiveSession, requireSession, setActiveSessionCookie } from "@/lib/auth/session";
+import { requireSession, setActiveSessionCookie } from "@/lib/auth/session";
 import { demoStore } from "@/lib/demo/store";
 import { haversineDistanceKm, resolveCoordinates } from "@/lib/geo/distance";
 import { getClientIpFromRequest, recordSecurityEvent } from "@/lib/security/audit";
@@ -8,6 +8,12 @@ import { maskPhone, sanitizePlainText } from "@/lib/security/sanitize";
 import { workerOnboardingSchema } from "@/lib/types";
 
 export async function GET(request: Request) {
+  const auth = await requireSession();
+  if ("error" in auth) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status });
+  }
+  const session = auth.session;
+
   const { searchParams } = new URL(request.url);
   const trade = searchParams.get("trade");
   const city = searchParams.get("city");
@@ -19,7 +25,6 @@ export async function GET(request: Request) {
   const lngParam = searchParams.get("lng");
   const maxKm = Number(searchParams.get("maxKm") || 500);
 
-  const session = await getActiveSession();
   const refPoint =
     latParam && lngParam
       ? { lat: Number(latParam), lng: Number(lngParam) }

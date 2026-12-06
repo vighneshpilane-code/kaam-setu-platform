@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { runWorkResumeAI } from "@/lib/ai/services";
+import { requireSession } from "@/lib/auth/session";
 import { demoStore } from "@/lib/demo/store";
+import { verifyCsrfRequest } from "@/lib/security/csrf";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { LOCALES } from "@/lib/types";
 
@@ -11,6 +13,15 @@ const resumeSchema = z.object({
 });
 
 export async function POST(request: Request) {
+  const csrf = verifyCsrfRequest(request);
+  if (!csrf.ok) {
+    return NextResponse.json({ error: csrf.reason || "Invalid CSRF token" }, { status: 403 });
+  }
+  const auth = await requireSession();
+  if ("error" in auth) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status });
+  }
+
   const ip = request.headers.get("x-forwarded-for") || "local-demo";
   const rl = checkRateLimit(`resume:${ip}`);
   if (!rl.allowed) {
@@ -21,7 +32,7 @@ export async function POST(request: Request) {
     const worker = demoStore.getWorkerByIdOrCode(body.workerId);
     if (!worker) return NextResponse.json({ error: "Worker not found" }, { status: 404 });
     const resume = await runWorkResumeAI({ worker, locale: body.locale });
-    return NextResponse.json({ ok: true, resume, worker });
+    return NextResponse.json({ ok: true, resume });
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Resume generation failed" },

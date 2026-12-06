@@ -1,11 +1,16 @@
-import { Award, Briefcase, Clock, Mic, TrendingUp, Users } from "lucide-react";
+import { Award, Briefcase, Clock, Lock, Mic, TrendingUp, Users } from "lucide-react";
+import { Link } from "@/i18n/navigation";
 import { MotionStaggerGroup, MotionStaggerItem } from "@/components/ui/MotionWrap";
 import { Badge, Card } from "@/components/ui/Primitives";
+import { getActiveSession } from "@/lib/auth/session";
 import { demoStore } from "@/lib/demo/store";
 import { formatInr } from "@/lib/format";
 
-export default function ImpactDashboardPage() {
-  const metrics = demoStore.getImpactMetrics();
+export default async function ImpactDashboardPage() {
+  const [session, metrics] = await Promise.all([
+    getActiveSession(),
+    Promise.resolve(demoStore.getImpactMetrics()),
+  ]);
 
   return (
     <div className="space-y-6">
@@ -28,7 +33,7 @@ export default function ImpactDashboardPage() {
               {metrics.workersOnboardedTotal.toLocaleString("en-IN")}
             </p>
             <p className="text-xs text-[var(--ks-text-secondary)]">
-              Includes {metrics.liveDemoWorkers} live interactive worker profiles across 6 cities
+              Verified digital Work Passports across 6 Indian cities
             </p>
           </Card>
         </MotionStaggerItem>
@@ -43,7 +48,7 @@ export default function ImpactDashboardPage() {
               {metrics.jobsCompletedTotal.toLocaleString("en-IN")}
             </p>
             <p className="text-xs text-[var(--ks-text-secondary)]">
-              {metrics.liveCompletedJobs} live ledger completions with verified reviews
+              Dual-confirmed completions unlocking verified reviews
             </p>
           </Card>
         </MotionStaggerItem>
@@ -101,31 +106,46 @@ export default function ImpactDashboardPage() {
         </MotionStaggerItem>
       </MotionStaggerGroup>
 
-      <Card>
-        <h2 className="text-lg font-extrabold">City-Wise Live Worker Cohort Breakdown</h2>
-        <div className="mt-3 overflow-x-auto">
-          <table className="w-full border-collapse text-left text-sm">
-            <thead>
-              <tr className="border-b border-[var(--ks-border)] text-xs uppercase text-[var(--ks-text-secondary)]">
-                <th className="p-2.5">City</th>
-                <th className="p-2.5">Live Workers</th>
-                <th className="p-2.5">Avg Trust Score</th>
-                <th className="p-2.5">Avg Daily Rate</th>
-              </tr>
-            </thead>
-            <tbody>
-              {metrics.cityBreakdown.map((row) => (
-                <tr key={row.city} className="border-b border-[var(--ks-border)]">
-                  <td className="p-2.5 font-extrabold">{row.city}</td>
-                  <td className="p-2.5">{row.workers}</td>
-                  <td className="p-2.5 font-bold text-[var(--ks-teal)]">{row.avgTrust}/100</td>
-                  <td className="p-2.5 font-bold">{formatInr(row.avgDailyRateInr)}/day</td>
+      {session ? (
+        <Card>
+          <h2 className="text-lg font-extrabold">City-Wise Live Worker Cohort Breakdown</h2>
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full border-collapse text-left text-sm">
+              <thead>
+                <tr className="border-b border-[var(--ks-border)] text-xs uppercase text-[var(--ks-text-secondary)]">
+                  <th className="p-2.5">City</th>
+                  <th className="p-2.5">Live Workers</th>
+                  <th className="p-2.5">Avg Trust Score</th>
+                  <th className="p-2.5">Avg Daily Rate</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Card>
+              </thead>
+              <tbody>
+                {metrics.cityBreakdown.map((row) => (
+                  <tr key={row.city} className="border-b border-[var(--ks-border)]">
+                    <td className="p-2.5 font-extrabold">{row.city}</td>
+                    <td className="p-2.5">{row.workers}</td>
+                    <td className="p-2.5 font-bold text-[var(--ks-teal)]">{row.avgTrust}/100</td>
+                    <td className="p-2.5 font-bold">{formatInr(row.avgDailyRateInr)}/day</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      ) : (
+        <Card className="flex flex-wrap items-center justify-between gap-3 border-2 border-[var(--ks-teal)]/35">
+          <div className="flex items-center gap-2.5 text-sm font-bold">
+            <Lock className="h-5 w-5 text-[var(--ks-saffron)]" aria-hidden="true" />
+            <span>City-wise cohort & rate analytics are hidden until sign-in.</span>
+          </div>
+          <Link
+            href="/auth?next=/impact"
+            className="ks-touch-target inline-flex items-center rounded-xl bg-[var(--ks-teal)] px-4 text-xs font-extrabold text-white"
+          >
+            Sign In to View Analytics
+          </Link>
+        </Card>
+      )}
     </div>
   );
 }

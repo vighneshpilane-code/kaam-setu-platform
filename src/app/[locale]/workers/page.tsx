@@ -1,9 +1,25 @@
+import { redirect } from "next/navigation";
 import { WorkerDiscoveryClient } from "@/components/workers/WorkerDiscoveryClient";
 import { PageHelpBanner } from "@/components/ui/PageHelpBanner";
+import { getActiveSession } from "@/lib/auth/session";
 import { demoStore } from "@/lib/demo/store";
+import { maskPhone } from "@/lib/security/sanitize";
 
 export default async function WorkersPage() {
-  const workers = demoStore.getWorkers();
+  const session = await getActiveSession();
+  if (!session) {
+    redirect("/auth?role=customer&next=/workers");
+  }
+
+  const sanitizedWorkers = demoStore.getWorkers().map((w) => {
+    const canPhone = demoStore.canViewPhone(w, session);
+    return {
+      ...w,
+      phoneE164: canPhone ? w.phoneE164 : maskPhone(w.phoneE164),
+      ekycLast4: session.userId === w.profileId ? w.ekycLast4 : null,
+    };
+  });
+
   return (
     <div className="space-y-4">
       <div>
@@ -21,7 +37,7 @@ export default async function WorkersPage() {
           "Click 'QR Lite' or 'Passport' to inspect before/after proof; phone numbers remain hidden until a hire is confirmed.",
         ]}
       />
-      <WorkerDiscoveryClient initialWorkers={workers} />
+      <WorkerDiscoveryClient initialWorkers={sanitizedWorkers} />
     </div>
   );
 }

@@ -146,42 +146,72 @@ export function SiteHeader({ session }: { session: DemoSession | null }) {
         </Link>
 
         <nav aria-label="Primary navigation" className="hidden items-center gap-1 md:flex">
-          <Link
-            href="/workers"
-            className="ks-touch-target inline-flex items-center rounded-xl px-3 text-sm font-semibold hover:bg-[var(--ks-bg-subtle)]"
-          >
-            {t("findWorkers")}
-          </Link>
-          <Link
-            href="/jobs"
-            className="ks-touch-target inline-flex items-center rounded-xl px-3 text-sm font-semibold hover:bg-[var(--ks-bg-subtle)]"
-          >
-            {t("jobs")}
-          </Link>
-          <Link
-            href="/onboarding"
-            className="ks-touch-target inline-flex items-center rounded-xl px-3 text-sm font-semibold hover:bg-[var(--ks-bg-subtle)]"
-          >
-            {t("voiceOnboard")}
-          </Link>
-          <Link
-            href="/dashboard/worker"
-            className="ks-touch-target inline-flex items-center rounded-xl px-3 text-sm font-semibold hover:bg-[var(--ks-bg-subtle)]"
-          >
-            {t("workerDash")}
-          </Link>
-          <Link
-            href="/dashboard/customer"
-            className="ks-touch-target inline-flex items-center rounded-xl px-3 text-sm font-semibold hover:bg-[var(--ks-bg-subtle)]"
-          >
-            {t("customerDash")}
-          </Link>
-          <Link
-            href="/impact"
-            className="ks-touch-target inline-flex items-center rounded-xl px-3 text-sm font-semibold hover:bg-[var(--ks-bg-subtle)]"
-          >
-            {t("impact")}
-          </Link>
+          {session ? (
+            <>
+              <Link
+                href="/workers"
+                className="ks-touch-target inline-flex items-center rounded-xl px-3 text-sm font-semibold hover:bg-[var(--ks-bg-subtle)]"
+              >
+                {t("findWorkers")}
+              </Link>
+              <Link
+                href="/jobs"
+                className="ks-touch-target inline-flex items-center rounded-xl px-3 text-sm font-semibold hover:bg-[var(--ks-bg-subtle)]"
+              >
+                {t("jobs")}
+              </Link>
+              {session.role === "worker" ? (
+                <>
+                  <Link
+                    href="/onboarding"
+                    className="ks-touch-target inline-flex items-center rounded-xl px-3 text-sm font-semibold hover:bg-[var(--ks-bg-subtle)]"
+                  >
+                    {t("voiceOnboard")}
+                  </Link>
+                  <Link
+                    href="/dashboard/worker"
+                    className="ks-touch-target inline-flex items-center rounded-xl px-3 text-sm font-semibold hover:bg-[var(--ks-bg-subtle)]"
+                  >
+                    {t("workerDash")}
+                  </Link>
+                </>
+              ) : (
+                <Link
+                  href="/dashboard/customer"
+                  className="ks-touch-target inline-flex items-center rounded-xl px-3 text-sm font-semibold hover:bg-[var(--ks-bg-subtle)]"
+                >
+                  {t("customerDash")}
+                </Link>
+              )}
+              <Link
+                href="/impact"
+                className="ks-touch-target inline-flex items-center rounded-xl px-3 text-sm font-semibold hover:bg-[var(--ks-bg-subtle)]"
+              >
+                {t("impact")}
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link
+                href="/"
+                className="ks-touch-target inline-flex items-center rounded-xl px-3 text-sm font-semibold hover:bg-[var(--ks-bg-subtle)]"
+              >
+                {t("home")}
+              </Link>
+              <Link
+                href="/auth?role=worker&next=/onboarding"
+                className="ks-touch-target inline-flex items-center rounded-xl px-3 text-sm font-semibold hover:bg-[var(--ks-bg-subtle)]"
+              >
+                {t("voiceOnboard")}
+              </Link>
+              <Link
+                href="/auth?role=customer&next=/workers"
+                className="ks-touch-target inline-flex items-center rounded-xl px-3 text-sm font-semibold hover:bg-[var(--ks-bg-subtle)]"
+              >
+                {t("findWorkers")}
+              </Link>
+            </>
+          )}
         </nav>
 
         <div className="flex items-center gap-2">

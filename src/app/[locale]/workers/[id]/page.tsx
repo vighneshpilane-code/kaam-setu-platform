@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { WorkerPassportView } from "@/components/workers/WorkerPassportView";
 import { getActiveSession } from "@/lib/auth/session";
 import { demoStore } from "@/lib/demo/store";
@@ -10,6 +10,13 @@ export async function generateMetadata({
 }: {
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
+  const session = await getActiveSession();
+  if (!session) {
+    return {
+      title: "Sign In Required — KAAM-SETU Work Passport",
+      description: "Sign in with Mobile OTP to view verified KAAM-SETU worker passports.",
+    };
+  }
   const { id } = await params;
   const worker = demoStore.getWorkerByIdOrCode(id);
   if (!worker) return { title: "Worker Not Found" };
@@ -31,36 +38,46 @@ export default async function WorkerPassportPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  const session = await getActiveSession();
+  if (!session) {
+    redirect(`/auth?next=/workers/${encodeURIComponent(id)}`);
+  }
+
   const worker = demoStore.getWorkerByIdOrCode(id);
   if (!worker) notFound();
 
-  const session = await getActiveSession();
   const phoneUnlocked = demoStore.canViewPhone(worker, session);
   const maskedPhone = phoneUnlocked ? worker.phoneE164 || "" : maskPhone(worker.phoneE164);
-  const editable = Boolean(session && session.userId === worker.profileId);
+  const editable = session.userId === worker.profileId;
+
+  const safeWorker = {
+    ...worker,
+    phoneE164: maskedPhone,
+    ekycLast4: editable ? worker.ekycLast4 : null,
+  };
 
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Person",
-    name: worker.displayName,
-    identifier: worker.workerCode,
-    jobTitle: worker.primaryTrade,
+    name: safeWorker.displayName,
+    identifier: safeWorker.workerCode,
+    jobTitle: safeWorker.primaryTrade,
     address: {
       "@type": "PostalAddress",
-      addressLocality: `${worker.area}, ${worker.city}`,
+      addressLocality: `${safeWorker.area}, ${safeWorker.city}`,
       addressCountry: "IN",
     },
     makesOffer: {
       "@type": "Service",
-      serviceType: worker.primaryTrade,
-      areaServed: worker.city,
+      serviceType: safeWorker.primaryTrade,
+      areaServed: safeWorker.city,
     },
     aggregateRating:
-      worker.totalReviews > 0
+      safeWorker.totalReviews > 0
         ? {
             "@type": "AggregateRating",
-            ratingValue: worker.avgRating,
-            reviewCount: worker.totalReviews,
+            ratingValue: safeWorker.avgRating,
+            reviewCount: safeWorker.totalReviews,
             bestRating: 5,
             worstRating: 1,
           }
@@ -74,7 +91,7 @@ export default async function WorkerPassportPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <WorkerPassportView
-        worker={worker}
+        worker={safeWorker}
         phoneUnlocked={phoneUnlocked}
         maskedPhone={maskedPhone}
         editable={editable}

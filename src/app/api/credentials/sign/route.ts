@@ -1,14 +1,25 @@
 import { NextResponse } from "next/server";
 import QRCode from "qrcode";
 import { z } from "zod";
+import { requireSession } from "@/lib/auth/session";
 import { signWorkerCredential } from "@/lib/credential/ed25519";
 import { demoStore } from "@/lib/demo/store";
+import { verifyCsrfRequest } from "@/lib/security/csrf";
 
 const signSchema = z.object({
   workerId: z.string().min(3),
 });
 
 export async function POST(request: Request) {
+  const csrf = verifyCsrfRequest(request);
+  if (!csrf.ok) {
+    return NextResponse.json({ error: csrf.reason || "Invalid CSRF token" }, { status: 403 });
+  }
+  const auth = await requireSession();
+  if ("error" in auth) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status });
+  }
+
   try {
     const { workerId } = signSchema.parse(await request.json());
     const worker = demoStore.getWorkerByIdOrCode(workerId);

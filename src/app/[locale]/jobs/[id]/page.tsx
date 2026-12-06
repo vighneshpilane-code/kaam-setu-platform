@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { JobDetailClient } from "@/components/jobs/JobDetailClient";
 import { PageHelpBanner } from "@/components/ui/PageHelpBanner";
@@ -12,26 +12,32 @@ export default async function JobDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  const session = await getActiveSession();
+  if (!session) {
+    redirect(`/auth?role=customer&next=/jobs/${encodeURIComponent(id)}`);
+  }
+
   const job = demoStore.getJobById(id);
   if (!job) notFound();
 
-  const [applications, matches, session] = await Promise.all([
-    demoStore.getApplicationsForJob(job.id),
-    rankWorkersSmartMatch({
-      query: `${job.title} ${job.description} ${job.area} ${job.city}`,
-      workers: demoStore.getWorkers(),
-      tradeFilter: job.trade,
-      refLat: job.lat,
-      refLng: job.lng,
-      maxDistanceKm: 60,
-      limit: 5,
-    }),
-    getActiveSession(),
-  ]);
+  const allApps = demoStore.getApplicationsForJob(job.id);
+  const isOwningCustomer = session.role === "customer" && session.userId === job.customerId;
+  // Strictly scope visible applications to owning customer or applying worker
+  const visibleApps = isOwningCustomer
+    ? allApps
+    : allApps.filter((a) => a.workerId === session.workerId);
 
-  const isOwningCustomer = Boolean(
-    session?.role === "customer" && session.userId === job.customerId
-  );
+  const matches = isOwningCustomer
+    ? await rankWorkersSmartMatch({
+        query: `${job.title} ${job.description} ${job.area} ${job.city}`,
+        workers: demoStore.getWorkers(),
+        tradeFilter: job.trade,
+        refLat: job.lat,
+        refLng: job.lng,
+        maxDistanceKm: 60,
+        limit: 5,
+      })
+    : [];
 
   return (
     <div className="space-y-4">
@@ -47,21 +53,21 @@ export default async function JobDetailPage({
       {!isOwningCustomer && (
         <aside className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-300 bg-amber-50 p-3.5 text-xs font-bold text-amber-950">
           <span>
-            Viewing in read-only mode. Sign in as the owning customer to shortlist, hire, or confirm
-            completion on this job.
+            Signed in as {session.displayName}. Only the customer who posted this job can manage
+            hiring stages and view all applicants.
           </span>
           <Link
             href={`/auth?role=customer&next=/jobs/${job.id}`}
             className="rounded-xl bg-[var(--ks-teal)] px-3.5 py-2 text-white"
           >
-            Customer OTP Sign In
+            Switch to Customer Account
           </Link>
         </aside>
       )}
 
       <JobDetailClient
         job={job}
-        initialApplications={applications}
+        initialApplications={visibleApps}
         initialMatches={matches.map((m) => ({
           worker: {
             id: m.worker.id,

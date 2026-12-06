@@ -65,6 +65,7 @@ Open [http://localhost:3000](http://localhost:3000). Demo Mode works out of the 
    - `supabase/migrations/0003_functions_and_rls.sql`
    - `supabase/migrations/0004_storage_and_realtime.sql`
    - `supabase/migrations/0005_advanced_security.sql`
+   - `supabase/migrations/0006_auth_gated_rls.sql`
    - `supabase/seed.sql`
 2. Populate `.env.local` with `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, and set `NEXT_PUBLIC_DEMO_MODE=false`.
 3. Generate VAPID keys if using Web Push (`npx web-push generate-vapid-keys`).
@@ -80,7 +81,8 @@ Open [http://localhost:3000](http://localhost:3000). Demo Mode works out of the 
 
 ### Real-Web Flow & Interactive New-User Tutor Guide
 - **First-Visit Interactive Tutor Guide (`? Guide`)**: New visitors receive a 5-step multilingual walkthrough (`EN | हिं | मर`) with Voice Read-Aloud (`SpeechSynthesis`), progress tracking, and 1-click navigation across the platform, plus collapsible *"How This Page Works"* helpers on every workspace.
-- **Public Discovery vs Role-Gated Dashboards**: Anyone can browse workers (`/workers`), inspect Work Passports (`/workers/[id]`), scan QR Lite credentials (`/verify/[id]`), and view Impact telemetry (`/impact`). Protected workspaces (`/dashboard/worker`, `/dashboard/customer`, `/onboarding`, posting, applying, hiring, and reviewing) require Phone OTP or Passkey authentication (`/auth`).
+- **Zero-Public-Leak Policy (Authenticated Data Only)**: Unauthenticated visitors on `/` see only the product overview, target audience, trade categories, and aggregate totals — **zero worker profiles, portfolios, rates, localities, job listings, or cohort tables are sent in HTML or API responses before login**.
+- **Public Overview vs Auth-Gated Workspaces**: `/workers`, `/workers/[id]`, `/jobs`, `/jobs/[id]`, `/onboarding`, `/dashboard/worker`, `/dashboard/customer`, `/api/workers`, `/api/workers/match`, `/api/jobs`, and `/api/credentials/sign` strictly require an authenticated OTP/Passkey session (`401` on APIs, redirect to `/auth?next=...` on pages). Even Postgres `SELECT` policies (`0006_auth_gated_rls.sql`) require `auth.role() = 'authenticated'`. On-site QR scans (`/verify/[id]?t=...`) verify the Ed25519 signature cryptographically while masking full worker PII until the viewer signs in.
 - **Multi-Step OTP & Smart Routing**: Choose **Sign In** or **Create Account**, pick your role (`Worker` / `Customer`), accept DPDP consent, receive an HMAC-protected OTP (with 30s resend timer & 5-attempt lockout), and verify:
   - **New Workers** automatically route into `/onboarding` (60s Voice Setup).
   - **Returning Workers & Customers** route directly to their role hub and Security & Privacy Center.
@@ -103,7 +105,7 @@ KAAM-SETU enforces multi-layered security across the PostgreSQL database (`0003_
 | **WebAuthn Challenge Replay** | Signed single-use `5m` challenge cookie deleted immediately upon verification | `src/app/api/auth/webauthn/route.ts` |
 | **Fake / Premature Reviews** | Postgres trigger (`enforce_confirmed_review`) + API guard + pipeline state-machine trigger (`applied → shortlisted → hired → in_progress → completed`) | `0003_functions_and_rls.sql`, `0005_advanced_security.sql` |
 | **QR Credential Spoofing / Stale Print** | `jose` Ed25519 (`EdDSA`) JWS with `jti`, `nbf`, `exp`, and SHA-256 `passportHash` snapshot verified via Web Crypto API & server public JWK | `src/lib/credential/ed25519.ts`, `VerifyPassportClient.tsx` |
-| **Data Leaks (Phone / Aadhaar)** | Private phones isolated in `private_contacts` with RLS hiding phone until `hired`/`completed`; `public_workers_safe` uses `security_invoker = true` | `0002_core_tables.sql`, `0003_functions_and_rls.sql`, `0005` |
+| **Data Leaks (Phone / Aadhaar / Unauth Scraping)** | Zero pre-login data sent in RSC/APIs (`401` / `/auth` redirect); Postgres `0006` restricts `SELECT` to `authenticated`; phones isolated in `private_contacts` until `hired` | `0002`, `0003`, `0006_auth_gated_rls.sql`, API & RSC gates |
 | **AI Prompt Injection & Abuse** | Delimiter & directive sanitization (`sanitizeAiUntrustedText`), strict Zod JSON parsing, sliding-window IP rate limiting | `src/lib/security/upload.ts`, `rate-limit.ts`, `services.ts` |
 | **Audit Log Tampering** | Append-only `security_audit_logs` with Postgres trigger (`reject_audit_mutation`) blocking all `UPDATE`/`DELETE` statements | `0005_advanced_security.sql`, `src/lib/security/audit.ts` |
 | **Clickjacking / MIME Sniffing** | `HSTS`, `COOP: same-origin`, `CORP: same-origin`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Permissions-Policy` | `next.config.ts` |

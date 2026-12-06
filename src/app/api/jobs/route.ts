@@ -8,6 +8,11 @@ import { sanitizePlainText } from "@/lib/security/sanitize";
 import { jobCreateSchema } from "@/lib/types";
 
 export async function GET(request: Request) {
+  const auth = await requireSession();
+  if ("error" in auth) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status });
+  }
+
   const { searchParams } = new URL(request.url);
   const jobId = searchParams.get("jobId");
   const workerId = searchParams.get("workerId");
@@ -15,15 +20,24 @@ export async function GET(request: Request) {
   if (jobId) {
     const job = demoStore.getJobById(jobId);
     if (!job) return NextResponse.json({ error: "Job not found" }, { status: 404 });
+    const allApps = demoStore.getApplicationsForJob(job.id);
+    // Only owning customer or applying worker sees applications
+    const visibleApps =
+      auth.session.role === "customer" && job.customerId === auth.session.userId
+        ? allApps
+        : allApps.filter((a) => a.workerId === auth.session.workerId);
     return NextResponse.json({
       job,
-      applications: demoStore.getApplicationsForJob(job.id),
+      applications: visibleApps,
     });
   }
 
   return NextResponse.json({
     jobs: demoStore.getJobs(),
-    applications: workerId ? demoStore.getApplicationsForWorker(workerId) : undefined,
+    applications:
+      workerId && workerId === auth.session.workerId
+        ? demoStore.getApplicationsForWorker(workerId)
+        : undefined,
   });
 }
 

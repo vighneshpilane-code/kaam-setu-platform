@@ -1,24 +1,35 @@
 import { expect, test } from "@playwright/test";
 
-test("KAAM-SETU real-web end-to-end flow: tour guide -> auth gate -> worker OTP onboarding -> discovery -> customer OTP hire -> review -> trust rises", async ({
+test("KAAM-SETU zero-leak & real-web E2E flow: unauth blocked -> tour guide -> worker OTP onboarding -> discovery -> customer OTP hire -> review -> trust rises", async ({
   page,
+  request,
 }) => {
-  // 1. First-visit Landing page shows Target Audience + Interactive Tour Guide
+  // 0. Zero-Public-Leak check: unauthenticated APIs return 401 and send zero worker/job data
+  const workersApi = await request.get("/api/workers");
+  expect(workersApi.status()).toBe(401);
+  const jobsApi = await request.get("/api/jobs");
+  expect(jobsApi.status()).toBe(401);
+
+  // 1. First-visit Landing page shows Target Audience + Interactive Tour Guide, with NO worker PII leaked
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(/verifiable credential/i);
   await expect(page.getByText(/Who Is KAAM-SETU Built For/i)).toBeVisible();
+  await expect(page.getByText("Ramesh Kamble")).toHaveCount(0);
 
   // Dismiss the first-visit interactive tutor guide cleanly
   const skipGuideBtn = page.getByRole("button", { name: /Skip Guide/i });
   await expect(skipGuideBtn).toBeVisible();
   await skipGuideBtn.click();
 
-  // 2. Unauthenticated visit to /dashboard/worker redirects to /auth gate
-  await page.goto("/dashboard/worker");
+  // 2. Unauthenticated visit to /workers or /dashboard/worker redirects to /auth gate
+  await page.goto("/workers");
   await page.waitForURL(/\/auth/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText(/Sign In|Create Verified/i);
 
-  // 3. New Worker signs in with real multi-step OTP flow (empty OTP input, DPDP consent, then redirects to /onboarding)
+  await page.goto("/dashboard/worker");
+  await page.waitForURL(/\/auth/);
+
+  // 3. New Worker signs in with real multi-step OTP flow -> automatically routed to /onboarding
   await page.fill("#auth-phone", "+919822998877");
   await page.locator('input[type="checkbox"]').first().check();
   await page.getByRole("button", { name: /Send Verification OTP/i }).click();
@@ -27,7 +38,6 @@ test("KAAM-SETU real-web end-to-end flow: tour guide -> auth gate -> worker OTP 
   await page.fill("#auth-otp", "123456");
   await page.getByRole("button", { name: /Verify OTP & Continue/i }).click();
 
-  // New worker automatically lands on /onboarding
   await page.waitForURL(/\/onboarding/);
   await page.getByRole("button", { name: /Try Sample/i }).click();
   await expect(page.locator("#onb-name")).not.toHaveValue("");
@@ -38,7 +48,7 @@ test("KAAM-SETU real-web end-to-end flow: tour guide -> auth gate -> worker OTP 
   await expect(page.locator("ks-trust-meter")).toBeVisible();
   await expect(page.locator("ks-qr-card")).toBeVisible();
 
-  // 4. Semantic Discovery & Smart Match
+  // 4. Authenticated Semantic Discovery & Smart Match
   await page.goto("/workers");
   await page.fill("#semantic-search", "someone who fixes bathroom leaks near Hadapsar");
   await page.getByRole("button", { name: "Smart Match" }).click();
@@ -65,7 +75,7 @@ test("KAAM-SETU real-web end-to-end flow: tour guide -> auth gate -> worker OTP 
   await page.getByRole("button", { name: /Publish Verified Review/i }).click();
   await expect(page.getByText(/Verified 5★ review recorded/i)).toBeVisible();
 
-  // 6. Impact Dashboard
+  // 6. Authenticated Impact Dashboard shows city cohort analytics
   await page.goto("/impact");
-  await expect(page.getByText(/Workers Onboarded/i)).toBeVisible();
+  await expect(page.getByText(/City-Wise Live Worker Cohort Breakdown/i)).toBeVisible();
 });
