@@ -1,14 +1,15 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import { ArrowRight, HardHat, Lock, Mic, QrCode, Search, ShieldCheck, Sparkles, Star, Users } from "lucide-react";
+import { ArrowRight, HardHat, Lock, Mic, QrCode, Search, ShieldCheck, Sparkles, Users } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { TradeIcon } from "@/components/icons/TradeIcons";
 import { HeroPassportLoader } from "@/components/home/HeroPassportLoader";
 import { InteractiveIntroPlayer } from "@/components/home/InteractiveIntroPlayer";
+import { WorkerSpotlights } from "@/components/home/WorkerSpotlights";
 import { Badge, Card } from "@/components/ui/Primitives";
 import { QrScanner } from "@/components/workers/QrScanner";
 import { getActiveSession } from "@/lib/auth/session";
 import { demoStore } from "@/lib/demo/store";
-import { formatInr } from "@/lib/format";
+import { selectSpotlightWorkers } from "@/lib/home/spotlights";
 import { TRADES, type LocaleCode } from "@/lib/types";
 
 export default async function HomePage() {
@@ -19,7 +20,15 @@ export default async function HomePage() {
   ]);
 
   const impact = demoStore.getImpactMetrics();
-  const featuredWorkers = session ? demoStore.getWorkers().slice(0, 3) : [];
+  // Zero-Public-Leak Policy: Never query/serialize worker spotlight cards before authentication
+  const spotlightWorkers = session
+    ? selectSpotlightWorkers(demoStore.getWorkers(), {
+        limit: 6,
+        minTrustScore: 80,
+        diversifyTrades: true,
+        isAuthenticated: true,
+      })
+    : [];
 
   return (
     <div className="space-y-10">
@@ -179,60 +188,14 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Conditional Member Content: Full profiles shown ONLY AFTER login */}
+      {/* Conditional Member Content: Worker Spotlights, QR Scanner & Impact shown ONLY AFTER login */}
       {session ? (
         <>
-          <section aria-labelledby="featured-heading" className="ks-scroll-reveal space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 id="featured-heading" className="text-xl font-extrabold">
-                  {t("homeExtra.verifiedPassportsHeading")}
-                </h2>
-                <p className="text-sm text-[var(--ks-text-secondary)]">
-                  {t("homeExtra.verifiedPassportsSub")}
-                </p>
-              </div>
-              <Link
-                href="/workers"
-                className="inline-flex items-center gap-1 text-sm font-bold text-[var(--ks-teal)]"
-              >
-                {t("homeExtra.openMapLink")} <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </div>
-
-            <div className="grid gap-4 md:grid-cols-3">
-              {featuredWorkers.map((w) => (
-                <Card key={w.id} className="flex flex-col justify-between gap-3">
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <span className="ks-verified-ribbon">Trust {w.trustScore}/100</span>
-                      <span className="font-mono text-xs text-[var(--ks-text-secondary)]">
-                        {w.workerCode}
-                      </span>
-                    </div>
-                    <h3 className="mt-3 text-lg font-extrabold">{w.displayName}</h3>
-                    <p className="text-xs font-semibold capitalize text-[var(--ks-text-secondary)]">
-                      {w.primaryTrade} · {w.area}, {w.city} · {w.yearsExperience} yrs
-                    </p>
-                    <p className="mt-2 line-clamp-2 text-sm">{w.bio}</p>
-                  </div>
-                  <div className="flex items-center justify-between border-t border-[var(--ks-border)] pt-3 text-sm">
-                    <span className="flex items-center gap-1 font-bold">
-                      <Star className="h-4 w-4 fill-amber-400 text-amber-500" aria-hidden="true" />
-                      {w.avgRating.toFixed(1)} · {formatInr(w.dailyRateInr, locale)}/day
-                    </span>
-                    <Link
-                      href={`/workers/${w.workerCode}`}
-                      className="font-extrabold text-[var(--ks-saffron)] underline"
-                    >
-                      {t("homeExtra.openPassportLink")}
-                    </Link>
-                  </div>
-                </Card>
-              ))}
-            </div>
-          </section>
-
+          <WorkerSpotlights
+            spotlights={spotlightWorkers}
+            locale={locale}
+            isAuthenticated={true}
+          />
           <div className="grid gap-6 lg:grid-cols-2">
             <QrScanner />
             <Card className="flex flex-col justify-between bg-gradient-to-br from-[#14212B] to-[#0D6E6E] text-white">
