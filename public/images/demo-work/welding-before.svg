@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420">
+  <rect width="640" height="420" fill="#DDD4CC"/>
+  <rect x="80" y="90" width="480" height="240" fill="none" stroke="#8B4513" stroke-width="10" stroke-dasharray="18 10"/>
+  <path d="M120 110 L520 310" stroke="#7A3B2E" stroke-width="8"/>
+  <rect x="24" y="24" width="158" height="34" rx="8" fill="#14212B" opacity="0.82"/>
+  <text x="40" y="47" fill="#FFD166" font-family="sans-serif" font-size="16" font-weight="700">BEFORE · RUSTED</text>
+</svg>

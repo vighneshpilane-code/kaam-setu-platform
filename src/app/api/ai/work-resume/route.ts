@@ -1,0 +1,31 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { runWorkResumeAI } from "@/lib/ai/services";
+import { demoStore } from "@/lib/demo/store";
+import { checkRateLimit } from "@/lib/security/rate-limit";
+import { LOCALES } from "@/lib/types";
+
+const resumeSchema = z.object({
+  workerId: z.string().min(3),
+  locale: z.enum(LOCALES).default("en"),
+});
+
+export async function POST(request: Request) {
+  const ip = request.headers.get("x-forwarded-for") || "local-demo";
+  const rl = checkRateLimit(`resume:${ip}`);
+  if (!rl.allowed) {
+    return NextResponse.json({ error: "Rate limit exceeded" }, { status: 429 });
+  }
+  try {
+    const body = resumeSchema.parse(await request.json());
+    const worker = demoStore.getWorkerByIdOrCode(body.workerId);
+    if (!worker) return NextResponse.json({ error: "Worker not found" }, { status: 404 });
+    const resume = await runWorkResumeAI({ worker, locale: body.locale });
+    return NextResponse.json({ ok: true, resume, worker });
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Resume generation failed" },
+      { status: 400 }
+    );
+  }
+}

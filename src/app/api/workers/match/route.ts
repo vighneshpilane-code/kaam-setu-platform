@@ -1,0 +1,59 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { rankWorkersSmartMatch } from "@/lib/ai/services";
+import { getActiveSession } from "@/lib/auth/session";
+import { demoStore } from "@/lib/demo/store";
+import { checkRateLimit } from "@/lib/security/rate-limit";
+import { maskPhone } from "@/lib/security/sanitize";
+import { TRADES } from "@/lib/types";
+
+const matchRequestSchema = z.object({
+  query: z.string().trim().min(2).max(400),
+  trade: z.enum(["all", ...TRADES]).optional().default("all"),
+  refLat: z.number().optional(),
+  refLng: z.number().optional(),
+  maxDistanceKm: z.number().min(5).max(500).optional().default(45),
+  limit: z.number().int().min(1).max(10).optional().default(5),
+});
+
+export async function POST(request: Request) {
+  const ip = request.headers.get("x-forwarded-for") || "local-demo";
+  const rl = checkRateLimit(`match:${ip}`);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Rate limit exceeded. Retry shortly." },
+      { status: 429, headers: { "Retry-After": String(rl.retryAfterSeconds) } }
+    );
+  }
+
+  try {
+    const body = matchRequestSchema.parse(await request.json());
+    const session = await getActiveSession();
+    const matches = await rankWorkersSmartMatch({
+      query: body.query,
+      workers: demoStore.getWorkers(),
+      tradeFilter: body.trade,
+      refLat: body.refLat,
+      refLng: body.refLng,
+      maxDistanceKm: body.maxDistanceKm,
+      limit: body.limit,
+    });
+
+    const sanitized = matches.map((m) => ({
+      ...m,
+      worker: {
+        ...m.worker,
+        phoneE164: demoStore.canViewPhone(m.worker, session)
+          ? m.worker.phoneE164
+          : maskPhone(m.worker.phoneE164),
+      },
+    }));
+
+    return NextResponse.json({ matches: sanitized });
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Match request failed" },
+      { status: 400 }
+    );
+  }
+}

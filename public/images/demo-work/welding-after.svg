@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420">
+  <rect width="640" height="420" fill="#F2F6F7"/>
+  <g stroke="#14212B" stroke-width="10">
+    <rect x="90" y="80" width="460" height="260" fill="none" rx="6"/>
+    <line x1="166" y1="80" x2="166" y2="340"/><line x1="242" y1="80" x2="242" y2="340"/>
+    <line x1="318" y1="80" x2="318" y2="340"/><line x1="394" y1="80" x2="394" y2="340"/>
+    <line x1="470" y1="80" x2="470" y2="340"/>
+    <line x1="90" y1="210" x2="550" y2="210" stroke="#0D6E6E" stroke-width="8"/>
+  </g>
+  <rect x="24" y="24" width="184" height="34" rx="8" fill="#0D6E6E"/>
+  <text x="40" y="47" fill="#FFFFFF" font-family="sans-serif" font-size="16" font-weight="700">AFTER · POWDER COAT</text>
+</svg>

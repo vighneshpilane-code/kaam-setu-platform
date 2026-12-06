@@ -1,0 +1,75 @@
+{
+  "brand": {
+    "name": "KAAM-SETU",
+    "tagline": "Har Hunar Ki Pehchaan. Har Worker Ko Kaam.",
+    "subtitle": "Verifiable Digital Work Passport & Fair Hiring for India's Skilled Workforce"
+  },
+  "nav": {
+    "home": "Home",
+    "findWorkers": "Find Workers",
+    "jobs": "Jobs",
+    "voiceOnboard": "Voice Setup",
+    "workerDash": "Worker Hub",
+    "customerDash": "Hire Hub",
+    "impact": "Impact",
+    "login": "Sign In"
+  },
+  "hero": {
+    "badge": "Ed25519 Signed Work Passport · Voice-First",
+    "title": "A worker's skill is a verifiable credential, not a claim.",
+    "description": "Speak in Hindi, Marathi, or English to create a tamper-proof QR Work Passport in 60 seconds. Customers verify real site work, fair wages, and confirmed job reviews before hiring.",
+    "ctaVoice": "Create Profile by Voice (60s)",
+    "ctaDiscover": "Find Verified Workers",
+    "ctaScanQr": "Scan Worker QR"
+  },
+  "trades": {
+    "all": "All Trades",
+    "mason": "Mason",
+    "carpenter": "Carpenter",
+    "electrician": "Electrician",
+    "plumber": "Plumber",
+    "painter": "Painter",
+    "welder": "Welder",
+    "labourer": "Labourer"
+  },
+  "onboarding": {
+    "title": "60-Second Voice Onboarding",
+    "subtitle": "Tap the mic and speak naturally in Hindi, Marathi, or English. Zero typing required.",
+    "micStart": "Tap to Speak",
+    "micStop": "Stop & Extract Profile",
+    "readAloud": "Read Back Aloud",
+    "confirmSave": "Confirm & Create Work Passport",
+    "manualFallback": "Prefer quick form? Edit details below"
+  },
+  "trust": {
+    "scoreLabel": "Transparent Trust Score",
+    "noBlackBox": "Every single point explained — zero black box.",
+    "identity": "Identity Verified (Simulated eKYC)",
+    "portfolio": "Portfolio Authenticity",
+    "jobs": "Completed & Confirmed Jobs",
+    "ratings": "Recency-Weighted Ratings",
+    "completeness": "Profile Completeness",
+    "response": "Response Rate"
+  },
+  "jobs": {
+    "title": "Local Jobs & AI Smart Match",
+    "postRough": "Describe the work you need (Hindi / Marathi / English)",
+    "generateJob": "AI Structure & Fair-Wage Check",
+    "fairWageAlert": "Fair-Wage Guard Alert",
+    "apply": "Apply Now",
+    "shortlist": "Shortlist",
+    "hire": "Hire Worker",
+    "complete": "Confirm Completion",
+    "review": "Submit Verified Review"
+  },
+  "privacy": {
+    "phoneHidden": "Phone number hidden until hire is accepted (DPDP Privacy)",
+    "dpdpTitle": "DPDP Consent & Worker Data Ownership",
+    "simKycBadge": "Simulated DigiLocker/Aadhaar eKYC (Demo)"
+  },
+  "offline": {
+    "offlineBanner": "Patchy network mode active — actions save to offline queue and auto-sync.",
+    "lowBandwidth": "Low-bandwidth 3G mode enabled",
+    "syncNow": "Sync Queue"
+  }
+}

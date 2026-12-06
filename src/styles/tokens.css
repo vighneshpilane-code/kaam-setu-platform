@@ -1,0 +1,135 @@
+/* ==========================================================================
+   KAAM-SETU Design Tokens
+   Saffron & Teal palette, fluid clamp() typography, safe-area insets,
+   color-mix(), light-dark(), prefers-color-scheme & prefers-contrast.
+   ========================================================================== */
+
+@font-face {
+  font-family: "KAAM-SETU Fallback";
+  src: local("Arial"), local("Roboto"), local("Segoe UI");
+  size-adjust: 100%;
+  ascent-override: 95%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
+
+:root {
+  color-scheme: light dark;
+
+  /* Core Brand Palette (WCAG 2.2 AA checked pairs) */
+  --ks-saffron: #d95d00;
+  --ks-saffron-strong: #b84b00;
+  --ks-saffron-soft: #fff1e5;
+  --ks-teal: #0d6e6e;
+  --ks-teal-strong: #084d4d;
+  --ks-teal-soft: #e6f4f4;
+  --ks-gold: #ffd166;
+  --ks-ink: #14212b;
+  --ks-ink-muted: #455663;
+  --ks-paper: #fffbf5;
+  --ks-surface: #ffffff;
+  --ks-surface-alt: #f5efe6;
+  --ks-border: #d9cfc2;
+  --ks-success: #137333;
+  --ks-warning: #b06000;
+  --ks-danger: #b3261e;
+
+  /* Adaptive tokens via light-dark() when supported */
+  --ks-bg-page: var(--ks-paper);
+  --ks-bg-card: var(--ks-surface);
+  --ks-bg-subtle: var(--ks-surface-alt);
+  --ks-text-primary: var(--ks-ink);
+  --ks-text-secondary: var(--ks-ink-muted);
+
+  /* Fluid Type & Spacing Scale */
+  --ks-font-sans: var(--font-noto-devanagari), "Noto Sans Devanagari", "KAAM-SETU Fallback", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --ks-text-xs: clamp(0.75rem, 0.72rem + 0.15vw, 0.84rem);
+  --ks-text-sm: clamp(0.875rem, 0.84rem + 0.2vw, 0.96rem);
+  --ks-text-base: clamp(1rem, 0.96rem + 0.25vw, 1.08rem);
+  --ks-text-lg: clamp(1.125rem, 1.05rem + 0.4vw, 1.32rem);
+  --ks-text-xl: clamp(1.35rem, 1.2rem + 0.8vw, 1.85rem);
+  --ks-text-2xl: clamp(1.75rem, 1.45rem + 1.5vw, 2.75rem);
+
+  --ks-space-1: clamp(0.25rem, 0.2rem + 0.15vw, 0.35rem);
+  --ks-space-2: clamp(0.5rem, 0.45rem + 0.25vw, 0.7rem);
+  --ks-space-3: clamp(0.75rem, 0.68rem + 0.35vw, 1rem);
+  --ks-space-4: clamp(1rem, 0.9rem + 0.5vw, 1.4rem);
+  --ks-space-6: clamp(1.5rem, 1.3rem + 0.9vw, 2.25rem);
+  --ks-space-8: clamp(2rem, 1.65rem + 1.4vw, 3.25rem);
+
+  --ks-radius-sm: 0.5rem;
+  --ks-radius-md: 0.875rem;
+  --ks-radius-lg: 1.25rem;
+  --ks-radius-pill: 9999px;
+
+  --ks-shadow-sm: 0 1px 2px rgb(20 33 43 / 0.06), 0 1px 3px rgb(20 33 43 / 0.08);
+  --ks-shadow-md: 0 6px 18px rgb(20 33 43 / 0.08), 0 2px 6px rgb(20 33 43 / 0.05);
+  --ks-shadow-glow: 0 10px 30px color-mix(in srgb, var(--ks-saffron) 18%, transparent);
+
+  --ks-touch-min: 48px;
+  --ks-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --ks-safe-top: env(safe-area-inset-top, 0px);
+}
+
+@supports (color: light-dark(white, black)) {
+  @font-face {
+  font-family: "KAAM-SETU Fallback";
+  src: local("Arial"), local("Roboto"), local("Segoe UI");
+  size-adjust: 100%;
+  ascent-override: 95%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
+
+:root {
+    --ks-bg-page: light-dark(#fffbf5, #0e171d);
+    --ks-bg-card: light-dark(#ffffff, #15222b);
+    --ks-bg-subtle: light-dark(#f5efe6, #1c2d38);
+    --ks-text-primary: light-dark(#14212b, #f3f6f8);
+    --ks-text-secondary: light-dark(#455663, #b8c7d1);
+    --ks-border: light-dark(#d9cfc2, #2a3e4b);
+    --ks-saffron-soft: light-dark(#fff1e5, #3a1f0a);
+    --ks-teal-soft: light-dark(#e6f4f4, #0d2f31);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  @font-face {
+  font-family: "KAAM-SETU Fallback";
+  src: local("Arial"), local("Roboto"), local("Segoe UI");
+  size-adjust: 100%;
+  ascent-override: 95%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
+
+:root {
+    --ks-bg-page: #0e171d;
+    --ks-bg-card: #15222b;
+    --ks-bg-subtle: #1c2d38;
+    --ks-text-primary: #f3f6f8;
+    --ks-text-secondary: #b8c7d1;
+    --ks-border: #2a3e4b;
+    --ks-saffron: #ff8533;
+    --ks-saffron-soft: #3a1f0a;
+    --ks-teal: #2eb8b8;
+    --ks-teal-soft: #0d2f31;
+  }
+}
+
+@media (prefers-contrast: more) {
+  @font-face {
+  font-family: "KAAM-SETU Fallback";
+  src: local("Arial"), local("Roboto"), local("Segoe UI");
+  size-adjust: 100%;
+  ascent-override: 95%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
+
+:root {
+    --ks-border: currentColor;
+    --ks-shadow-sm: 0 0 0 2px currentColor;
+    --ks-shadow-md: 0 0 0 2px currentColor;
+  }
+}

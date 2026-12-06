@@ -1,0 +1,66 @@
+{
+  "name": "KAAM-SETU — Digital Work Passport",
+  "short_name": "KAAM-SETU",
+  "description": "Har Hunar Ki Pehchaan. Har Worker Ko Kaam. Verified skills, signed QR Work Passport, and fair local hiring for India's informal workers.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FFFBF5",
+  "theme_color": "#D95D00",
+  "lang": "hi-IN",
+  "dir": "ltr",
+  "categories": ["business", "productivity", "utilities"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "My QR",
+      "short_name": "My QR",
+      "description": "Open my verified Work Passport QR card",
+      "url": "/verify/KS-MH-PUN-000101",
+      "icons": [{ "src": "/icons/badge-96.svg", "sizes": "96x96", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "Find Work",
+      "short_name": "Find Work",
+      "description": "Browse nearby jobs with fair wage indicator",
+      "url": "/jobs",
+      "icons": [{ "src": "/icons/badge-96.svg", "sizes": "96x96", "type": "image/svg+xml" }]
+    }
+  ],
+  "share_target": {
+    "action": "/api/share-target",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url",
+      "files": [
+        {
+          "name": "media",
+          "accept": ["image/*", "video/mp4", "video/webm"]
+        }
+      ]
+    }
+  }
+}

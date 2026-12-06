@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="ksGrad512" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E66400"/>
+      <stop offset="55%" stop-color="#C85300"/>
+      <stop offset="100%" stop-color="#0D6E6E"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#ksGrad512)"/>
+  <path d="M100 356c44-96 268-96 312 0" fill="none" stroke="#FFFBF5" stroke-width="30" stroke-linecap="round"/>
+  <path d="M148 356V268m108 88V234m108 122V268" stroke="#FFFBF5" stroke-width="24" stroke-linecap="round"/>
+  <circle cx="256" cy="146" r="46" fill="#FFD166"/>
+  <path d="M235 146l15 15 30-30" fill="none" stroke="#14212B" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

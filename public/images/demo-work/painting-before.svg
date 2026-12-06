@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420">
+  <rect width="640" height="420" fill="#C9C5B9"/>
+  <path d="M90 80 C160 140, 120 260, 210 310 C280 230, 390 290, 480 220" fill="#9E9889" opacity="0.7"/>
+  <rect x="24" y="24" width="160" height="34" rx="8" fill="#14212B" opacity="0.82"/>
+  <text x="40" y="47" fill="#FFD166" font-family="sans-serif" font-size="16" font-weight="700">BEFORE · PEELING</text>
+</svg>

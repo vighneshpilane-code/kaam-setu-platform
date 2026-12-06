@@ -1,0 +1,266 @@
+@layer reset, tokens, base, components, utilities, print;
+
+@import "./../styles/tokens.css" layer(tokens);
+@import "tailwindcss";
+
+@layer reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    font-family: var(--ks-font-sans);
+    background-color: var(--ks-bg-page);
+    color: var(--ks-text-primary);
+    line-height: 1.55;
+    overscroll-behavior-y: contain;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@layer base {
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 3px solid var(--ks-saffron);
+    outline-offset: 2px;
+  }
+
+  :where(input, select, textarea):user-invalid {
+    border-color: var(--ks-danger);
+    background-color: color-mix(in srgb, var(--ks-danger) 6%, var(--ks-bg-card));
+  }
+
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="range"] {
+    accent-color: var(--ks-saffron);
+  }
+
+  ul.ks-checklist li::marker {
+    color: var(--ks-teal);
+    font-weight: 700;
+  }
+
+  dialog::backdrop {
+    background: rgb(14 23 29 / 0.65);
+    backdrop-filter: blur(6px);
+  }
+}
+
+@layer components {
+  .ks-skip-link {
+    position: absolute;
+    inset-block-start: -120px;
+    inset-inline-start: var(--ks-space-4);
+    z-index: 100;
+    padding: 0.75rem 1.25rem;
+    border-radius: var(--ks-radius-md);
+    background: var(--ks-ink);
+    color: #ffffff;
+    font-weight: 700;
+    text-decoration: none;
+    transition: transform 0.2s ease, inset-block-start 0.2s ease;
+  }
+
+  .ks-skip-link:focus {
+    inset-block-start: var(--ks-space-3);
+  }
+
+  .ks-touch-target {
+    min-height: var(--ks-touch-min);
+    min-width: var(--ks-touch-min);
+    touch-action: manipulation;
+  }
+
+  .ks-header-glass {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 40;
+    padding-block-start: var(--ks-safe-top);
+    background: color-mix(in srgb, var(--ks-bg-page) 86%, transparent);
+    backdrop-filter: blur(14px);
+    border-block-end: 1px solid var(--ks-border);
+  }
+
+  .ks-bottom-nav {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 40;
+    padding-block-end: calc(0.35rem + var(--ks-safe-bottom));
+    background: color-mix(in srgb, var(--ks-bg-card) 94%, transparent);
+    backdrop-filter: blur(12px);
+    border-block-start: 1px solid var(--ks-border);
+  }
+
+  /* Container Query + Subgrid Worker Cards + :has() highlight */
+  .ks-worker-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 305px), 1fr));
+    gap: var(--ks-space-4);
+  }
+
+  .ks-card-container {
+    container-type: inline-size;
+    container-name: worker-card;
+    border: 1.5px solid var(--ks-border);
+    border-radius: var(--ks-radius-lg);
+    background: var(--ks-bg-card);
+    box-shadow: var(--ks-shadow-sm);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+
+  .ks-card-container:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--ks-shadow-md);
+  }
+
+  .ks-card-container:has(input[data-compare-toggle]:checked) {
+    border-color: var(--ks-saffron);
+    box-shadow: var(--ks-shadow-glow);
+    background: color-mix(in srgb, var(--ks-saffron-soft) 35%, var(--ks-bg-card));
+  }
+
+  .ks-card-inner {
+    display: grid;
+    gap: var(--ks-space-3);
+    padding: var(--ks-space-4);
+
+    & .ks-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--ks-space-3);
+    }
+  }
+
+  @container worker-card (min-width: 24rem) {
+    .ks-card-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--ks-space-2);
+    }
+  }
+
+  /* Verified ribbon using clip-path */
+  .ks-verified-ribbon {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding-inline: 0.75rem 1rem;
+    padding-block: 0.25rem;
+    background: linear-gradient(135deg, var(--ks-teal), var(--ks-teal-strong));
+    color: #ffffff;
+    font-size: var(--ks-text-xs);
+    font-weight: 700;
+    clip-path: polygon(0 0, 100% 0, 92% 50%, 100% 100%, 0 100%);
+  }
+
+  /* Horizontal scroll-snap carousel for mobile trade shortcuts & portfolio */
+  .ks-snap-carousel {
+    display: flex;
+    gap: var(--ks-space-3);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-block-end: var(--ks-space-2);
+    scrollbar-width: thin;
+  }
+
+  .ks-snap-carousel > * {
+    scroll-snap-align: start;
+    flex: 0 0 auto;
+  }
+
+  .ks-hero-gradient {
+    background:
+      radial-gradient(circle at 85% 15%, color-mix(in srgb, var(--ks-saffron) 18%, transparent), transparent 45%),
+      radial-gradient(circle at 12% 85%, color-mix(in srgb, var(--ks-teal) 18%, transparent), transparent 48%),
+      var(--ks-bg-page);
+  }
+
+  @keyframes ksFadeLift {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    .ks-scroll-reveal {
+      animation: ksFadeLift linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 24%;
+    }
+  }
+
+  /* Native <dialog> modal styling */
+  dialog.ks-dialog {
+    margin: auto;
+    width: min(94vw, 680px);
+    max-height: 90svh;
+    overflow-y: auto;
+    border: 1.5px solid var(--ks-border);
+    border-radius: var(--ks-radius-lg);
+    padding: var(--ks-space-6);
+    background: var(--ks-bg-card);
+    color: var(--ks-text-primary);
+    box-shadow: 0 24px 64px rgb(0 0 0 / 0.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Print Stylesheet: CR80 ID Card (85.6mm x 53.98mm) and Work Resume (A4) */
+@layer print {
+  @media print {
+    body {
+      background: #ffffff !important;
+      color: #000000 !important;
+    }
+
+    header,
+    nav,
+    footer,
+    .ks-no-print,
+    .ks-bottom-nav {
+      display: none !important;
+    }
+
+    .ks-print-cr80 {
+      width: 85.6mm !important;
+      height: 53.98mm !important;
+      page-break-inside: avoid;
+      border: 1px solid #14212b !important;
+      box-shadow: none !important;
+    }
+
+    .ks-print-a4 {
+      width: 100% !important;
+      max-width: 210mm !important;
+      margin: 0 auto !important;
+      padding: 8mm !important;
+      box-shadow: none !important;
+      border: none !important;
+    }
+  }
+}

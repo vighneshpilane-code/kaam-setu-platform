@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420">
+  <rect width="640" height="420" fill="#D7CFC4"/>
+  <g stroke="#9B8E7E" stroke-width="2">
+    <line x1="0" y1="105" x2="640" y2="105"/><line x1="0" y1="210" x2="640" y2="210"/><line x1="0" y1="315" x2="640" y2="315"/>
+    <line x1="160" y1="0" x2="160" y2="420"/><line x1="320" y1="0" x2="320" y2="420"/><line x1="480" y1="0" x2="480" y2="420"/>
+  </g>
+  <ellipse cx="320" cy="240" rx="145" ry="95" fill="#7D6E5C" opacity="0.65"/>
+  <path d="M210 175l65 40-35 55 95 25" fill="none" stroke="#4D4236" stroke-width="10" stroke-linecap="round"/>
+  <rect x="275" y="130" width="90" height="22" rx="6" fill="#A44D3A"/>
+  <rect x="24" y="24" width="132" height="34" rx="8" fill="#14212B" opacity="0.82"/>
+  <text x="42" y="47" fill="#FFD166" font-family="sans-serif" font-size="16" font-weight="700">BEFORE · LEAK</text>
+</svg>

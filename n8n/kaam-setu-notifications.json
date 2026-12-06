@@ -1,0 +1,184 @@
+{
+  "name": "KAAM-SETU Multi-Channel Job & Trust Notifications",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "kaamsetu-events",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-trigger-1",
+      "name": "KAAM-SETU Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 320],
+      "webhookId": "kaamsetu-events"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.headers['x-kaamsetu-secret'] }}",
+              "operation": "equal",
+              "value2": "={{ $env.KAAMSETU_WEBHOOK_SECRET }}"
+            }
+          ]
+        }
+      },
+      "id": "verify-secret-2",
+      "name": "Verify Webhook Secret",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [440, 320]
+    },
+    {
+      "parameters": {
+        "dataType": "string",
+        "value1": "={{ $json.body.event }}",
+        "rules": {
+          "rules": [
+            { "value2": "job.posted", "output": 0 },
+            { "value2": "application.shortlisted", "output": 1 },
+            { "value2": "job.hired", "output": 2 },
+            { "value2": "review.received", "output": 3 }
+          ]
+        }
+      },
+      "id": "route-event-3",
+      "name": "Route Lifecycle Event",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const payload = $input.first().json.body;\nconst locale = payload.locale || 'hi';\nconst templates = {\n  hi: `नया काम: ${payload.jobTitle} (${payload.area}, ₹${payload.budgetMin}-₹${payload.budgetMax}/दिन)। KAAM-SETU पर अभी आवेदन करें।`,\n  mr: `नवीन काम: ${payload.jobTitle} (${payload.area}, ₹${payload.budgetMin}-₹${payload.budgetMax}/दिवस). KAAM-SETU वर अर्ज करा.`,\n  en: `New matching job: ${payload.jobTitle} in ${payload.area} (₹${payload.budgetMin}-₹${payload.budgetMax}/day). Apply on KAAM-SETU.`\n};\nreturn [{ json: { ...payload, message: templates[locale] || templates.en, channel: 'whatsapp_and_push' } }];"
+      },
+      "id": "format-job-posted-4",
+      "name": "Format Job Posted (hi/mr/en)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [940, 120]
+    },
+    {
+      "parameters": {
+        "jsCode": "const payload = $input.first().json.body;\nconst locale = payload.locale || 'hi';\nconst templates = {\n  hi: `बधाई हो! ${payload.jobTitle} के लिए आपको शॉर्टलिस्ट किया गया है।`,\n  mr: `अभिनंदन! ${payload.jobTitle} कामासाठी तुमची निवड यादीत समाविष्ट झाली आहे.`,\n  en: `Good news! You have been shortlisted for ${payload.jobTitle}.`\n};\nreturn [{ json: { ...payload, message: templates[locale] || templates.en, channel: 'push_sms' } }];"
+      },
+      "id": "format-shortlisted-5",
+      "name": "Format Shortlisted Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [940, 260]
+    },
+    {
+      "parameters": {
+        "jsCode": "const payload = $input.first().json.body;\nconst locale = payload.locale || 'hi';\nconst templates = {\n  hi: `काम पक्का हुआ! ${payload.jobTitle} के लिए आपको हायर किया गया है। ग्राहक का संपर्क अब अनलॉक है।`,\n  mr: `काम निश्चित झाले! ${payload.jobTitle} साठी तुमची नियुक्ती झाली आहे. ग्राहकाचा संपर्क आता उपलब्ध आहे.`,\n  en: `You are hired for ${payload.jobTitle}! Contact details and Dispute-Safe Summary are unlocked.`\n};\nreturn [{ json: { ...payload, message: templates[locale] || templates.en, channel: 'whatsapp_priority' } }];"
+      },
+      "id": "format-hired-6",
+      "name": "Format Hired Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [940, 400]
+    },
+    {
+      "parameters": {
+        "jsCode": "const payload = $input.first().json.body;\nconst locale = payload.locale || 'hi';\nconst templates = {\n  hi: `आपको ${payload.rating}★ सत्यापित समीक्षा मिली! आपका नया ट्रस्ट स्कोर: ${payload.trustScore}/100.`,\n  mr: `तुम्हाला ${payload.rating}★ सत्यापित पुनरावलोकन मिळाले! तुमचा नवीन ट्रस्ट स्कोर: ${payload.trustScore}/100.`,\n  en: `Verified ${payload.rating}★ review received! Updated Trust Score: ${payload.trustScore}/100.`\n};\nreturn [{ json: { ...payload, message: templates[locale] || templates.en, channel: 'push_whatsapp' } }];"
+      },
+      "id": "format-review-7",
+      "name": "Format Review & Trust Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [940, 540]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.WHATSAPP_OR_TWILIO_GATEWAY_URL }}",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            { "name": "to", "value": "={{ $json.recipientPhone }}" },
+            { "name": "body", "value": "={{ $json.message }}" },
+            { "name": "event", "value": "={{ $json.event }}" }
+          ]
+        },
+        "options": {
+          "timeout": 5000
+        }
+      },
+      "id": "dispatch-message-8",
+      "name": "Dispatch Notification Gateway",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1220, 320],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: true, event: $json.event, dispatchedAt: $now } }}",
+        "options": { "responseCode": 200 }
+      },
+      "id": "respond-ok-9",
+      "name": "Respond 200 OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1460, 320]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"ok\": false, \"error\": \"Unauthorized webhook signature\" }",
+        "options": { "responseCode": 401 }
+      },
+      "id": "respond-401-10",
+      "name": "Respond 401 Unauthorized",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [680, 540]
+    }
+  ],
+  "connections": {
+    "KAAM-SETU Webhook Trigger": {
+      "main": [[{ "node": "Verify Webhook Secret", "type": "main", "index": 0 }]]
+    },
+    "Verify Webhook Secret": {
+      "main": [
+        [{ "node": "Route Lifecycle Event", "type": "main", "index": 0 }],
+        [{ "node": "Respond 401 Unauthorized", "type": "main", "index": 0 }]
+      ]
+    },
+    "Route Lifecycle Event": {
+      "main": [
+        [{ "node": "Format Job Posted (hi/mr/en)", "type": "main", "index": 0 }],
+        [{ "node": "Format Shortlisted Alert", "type": "main", "index": 0 }],
+        [{ "node": "Format Hired Alert", "type": "main", "index": 0 }],
+        [{ "node": "Format Review & Trust Alert", "type": "main", "index": 0 }]
+      ]
+    },
+    "Format Job Posted (hi/mr/en)": {
+      "main": [[{ "node": "Dispatch Notification Gateway", "type": "main", "index": 0 }]]
+    },
+    "Format Shortlisted Alert": {
+      "main": [[{ "node": "Dispatch Notification Gateway", "type": "main", "index": 0 }]]
+    },
+    "Format Hired Alert": {
+      "main": [[{ "node": "Dispatch Notification Gateway", "type": "main", "index": 0 }]]
+    },
+    "Format Review & Trust Alert": {
+      "main": [[{ "node": "Dispatch Notification Gateway", "type": "main", "index": 0 }]]
+    },
+    "Dispatch Notification Gateway": {
+      "main": [[{ "node": "Respond 200 OK", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

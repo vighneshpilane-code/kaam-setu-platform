@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#14212B"/>
+      <stop offset="100%" stop-color="#0D6E6E"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <circle cx="650" cy="110" r="140" fill="#E66400" opacity="0.22"/>
+  <rect x="64" y="84" width="672" height="282" rx="24" fill="#FFFBF5" opacity="0.08" stroke="#FFD166" stroke-width="2"/>
+  <text x="104" y="176" fill="#FFD166" font-family="sans-serif" font-size="22" font-weight="700">KAAM-SETU VERIFIED PASSPORT</text>
+  <text x="104" y="232" fill="#FFFFFF" font-family="sans-serif" font-size="38" font-weight="800">Har Hunar Ki Pehchaan</text>
+  <text x="104" y="280" fill="#D5ECEA" font-family="sans-serif" font-size="22">60-second Voice Onboarding · Signed Ed25519 QR · Fair Wages</text>
+</svg>
