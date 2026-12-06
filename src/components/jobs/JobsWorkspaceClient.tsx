@@ -343,15 +343,10 @@ export function JobsWorkspaceClient({
                   <Badge tone="saffron" className="capitalize">
                     {job.trade}
                   </Badge>
-                  <Badge tone={job.status === "completed" ? "success" : "teal"}>
-                    {job.status}
-                  </Badge>
+                  <Badge tone={job.status === "completed" ? "success" : "teal"}>{job.status}</Badge>
                   {job.fairWageFlag && <Badge tone="danger">Below Fair Floor</Badge>}
                 </div>
-                <time
-                  dateTime={job.createdAt}
-                  className="text-xs text-[var(--ks-text-secondary)]"
-                >
+                <time dateTime={job.createdAt} className="text-xs text-[var(--ks-text-secondary)]">
                   {formatDateLocalized(job.createdAt, locale)}
                 </time>
               </div>

@@ -18,7 +18,10 @@ import {
 } from "lucide-react";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { BrandBridgeIcon } from "@/components/icons/TradeIcons";
-import { InteractiveTourGuide, TourTriggerButton } from "@/components/onboarding/InteractiveTourGuide";
+import {
+  InteractiveTourGuide,
+  TourTriggerButton,
+} from "@/components/onboarding/InteractiveTourGuide";
 import { detectBrowserCapabilities, runWithViewTransition } from "@/lib/web/capabilities";
 import { flushOfflineQueue, listOfflineQueue } from "@/lib/web/idb-queue";
 import { secureFetch } from "@/lib/web/secure-fetch";
@@ -172,10 +175,7 @@ export function SiteHeader({ session }: { session: DemoSession | null }) {
   return (
     <header className="ks-header-glass ks-no-print">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-2.5">
-        <Link
-          href="/"
-          className="ks-touch-target flex items-center gap-2 text-left no-underline"
-        >
+        <Link href="/" className="ks-touch-target flex items-center gap-2 text-left no-underline">
           <BrandBridgeIcon size={34} />
           <div>
             <span className="block text-base font-extrabold tracking-tight text-[var(--ks-text-primary)]">
@@ -304,7 +304,9 @@ export function SiteHeader({ session }: { session: DemoSession | null }) {
           >
             <UserCheck className="h-4 w-4 text-[var(--ks-teal)]" aria-hidden="true" />
             <span className="max-w-[84px] truncate">
-              {session ? `${session.displayName.split(" ")[0]} (${session.role === "worker" ? "W" : "C"})` : t("login")}
+              {session
+                ? `${session.displayName.split(" ")[0]} (${session.role === "worker" ? "W" : "C"})`
+                : t("login")}
             </span>
           </Link>
 

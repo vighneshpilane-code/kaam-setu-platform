@@ -127,9 +127,7 @@ export function WorkerDiscoveryClient({
     return initialWorkers
       .map((w) => ({
         worker: w,
-        distanceKm: refPoint
-          ? haversineDistanceKm(refPoint, { lat: w.lat, lng: w.lng })
-          : null,
+        distanceKm: refPoint ? haversineDistanceKm(refPoint, { lat: w.lat, lng: w.lng }) : null,
       }))
       .filter(({ worker, distanceKm }) => {
         if (trade !== "all" && worker.primaryTrade !== trade) return false;
@@ -190,7 +188,9 @@ export function WorkerDiscoveryClient({
     if (loc) {
       setUserLocation({ lat: loc.lat, lng: loc.lng });
       setCity("all");
-      setGeoNotice(`Using live GPS (${loc.lat.toFixed(3)}, ${loc.lng.toFixed(3)}) within ${maxKm} km`);
+      setGeoNotice(
+        `Using live GPS (${loc.lat.toFixed(3)}, ${loc.lng.toFixed(3)}) within ${maxKm} km`
+      );
     } else {
       setCity("Pune");
       setGeoNotice("GPS denied or unavailable — fell back to manual Pune area filter.");
@@ -214,7 +214,10 @@ export function WorkerDiscoveryClient({
     <div className="space-y-6">
       <Card className="border-2 border-[var(--ks-teal)]/30">
         <form onSubmit={handleSemanticSearch} className="space-y-3">
-          <label htmlFor="semantic-search" className="flex items-center gap-2 text-base font-extrabold">
+          <label
+            htmlFor="semantic-search"
+            className="flex items-center gap-2 text-base font-extrabold"
+          >
             <Sparkles className="h-5 w-5 text-[var(--ks-saffron)]" aria-hidden="true" />
             AI Semantic Search & Top-5 Smart Match
           </label>
@@ -362,12 +365,19 @@ export function WorkerDiscoveryClient({
                 onChange={(e) => setMaxKm(Number(e.target.value))}
               />
             </label>
-            {geoNotice && <span className="text-xs font-semibold text-[var(--ks-teal)]">{geoNotice}</span>}
+            {geoNotice && (
+              <span className="text-xs font-semibold text-[var(--ks-teal)]">{geoNotice}</span>
+            )}
           </div>
 
           <div className="flex items-center gap-2">
             {compareCodes.length > 0 && (
-              <Button type="button" size="sm" variant="secondary" onClick={() => setCompareOpen(true)}>
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                onClick={() => setCompareOpen(true)}
+              >
                 <Scale className="h-4 w-4" aria-hidden="true" />
                 Compare ({compareCodes.length}/3)
               </Button>
@@ -438,7 +448,10 @@ export function WorkerDiscoveryClient({
 
       {smartMatches && (
         <section aria-labelledby="smart-match-heading" className="space-y-3">
-          <h2 id="smart-match-heading" className="text-xl font-extrabold text-[var(--ks-teal-strong)]">
+          <h2
+            id="smart-match-heading"
+            className="text-xl font-extrabold text-[var(--ks-teal-strong)]"
+          >
             Top {smartMatches.length} AI Smart Matches
           </h2>
           <div className="grid gap-3">
@@ -447,7 +460,9 @@ export function WorkerDiscoveryClient({
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2">
-                      <Badge tone="saffron">#{idx + 1} Match · {m.totalScore}%</Badge>
+                      <Badge tone="saffron">
+                        #{idx + 1} Match · {m.totalScore}%
+                      </Badge>
                       <Badge tone="teal">Trust {m.worker.trustScore}/100</Badge>
                     </div>
                     <h3 className="mt-1 text-lg font-extrabold">{m.worker.displayName}</h3>
@@ -486,10 +501,7 @@ export function WorkerDiscoveryClient({
       )}
 
       {viewMode === "map" ? (
-        <DynamicWorkerMap
-          workers={filteredWorkers.map((x) => x.worker)}
-          center={refPoint}
-        />
+        <DynamicWorkerMap workers={filteredWorkers.map((x) => x.worker)} center={refPoint} />
       ) : filteredWorkers.length === 0 ? (
         <Card className="space-y-3 py-10 text-center">
           <p className="text-base font-extrabold text-[var(--ks-text-primary)]">
@@ -519,94 +531,99 @@ export function WorkerDiscoveryClient({
       ) : (
         <div data-testid="worker-discovery-grid" className="ks-worker-grid">
           {filteredWorkers.map(({ worker, distanceKm }) => {
-            const displaySkills = orderWorkerSkillsForDisplay(
-              worker.skills,
-              selectedSkills,
-              3
-            );
+            const displaySkills = orderWorkerSkillsForDisplay(worker.skills, selectedSkills, 3);
             return (
-            <article key={worker.id} className="ks-card-container">
-              <div className="ks-card-inner">
-                <div className="ks-card-header">
-                  <div className="flex items-center gap-3">
-                    <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[var(--ks-saffron-soft)] text-[var(--ks-saffron-strong)]">
-                      <TradeIcon trade={worker.primaryTrade} size={24} />
+              <article key={worker.id} className="ks-card-container">
+                <div className="ks-card-inner">
+                  <div className="ks-card-header">
+                    <div className="flex items-center gap-3">
+                      <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[var(--ks-saffron-soft)] text-[var(--ks-saffron-strong)]">
+                        <TradeIcon trade={worker.primaryTrade} size={24} />
+                      </div>
+                      <div>
+                        <h3 className="text-base font-extrabold">{worker.displayName}</h3>
+                        <p className="text-xs font-semibold capitalize text-[var(--ks-text-secondary)]">
+                          {worker.primaryTrade} · {worker.area}, {worker.city}
+                          {distanceKm !== null ? ` (${distanceKm.toFixed(1)} km)` : ""}
+                        </p>
+                      </div>
+                    </div>
+                    <Badge tone={worker.trustScore >= 80 ? "teal" : "saffron"}>
+                      {worker.trustScore}/100
+                    </Badge>
+                  </div>
+
+                  <div className="ks-card-metrics grid grid-cols-3 gap-2 rounded-xl bg-[var(--ks-bg-subtle)] p-2.5 text-center text-xs">
+                    <div>
+                      <span className="block text-[10px] text-[var(--ks-text-secondary)]">
+                        Rate
+                      </span>
+                      <strong>{formatInr(worker.dailyRateInr, locale)}</strong>
                     </div>
                     <div>
-                      <h3 className="text-base font-extrabold">{worker.displayName}</h3>
-                      <p className="text-xs font-semibold capitalize text-[var(--ks-text-secondary)]">
-                        {worker.primaryTrade} · {worker.area}, {worker.city}
-                        {distanceKm !== null ? ` (${distanceKm.toFixed(1)} km)` : ""}
-                      </p>
+                      <span className="block text-[10px] text-[var(--ks-text-secondary)]">
+                        Jobs
+                      </span>
+                      <strong>{worker.completedJobsCount}</strong>
+                    </div>
+                    <div>
+                      <span className="block text-[10px] text-[var(--ks-text-secondary)]">
+                        Rating
+                      </span>
+                      <strong className="inline-flex items-center gap-0.5">
+                        <Star
+                          className="h-3 w-3 fill-amber-400 text-amber-500"
+                          aria-hidden="true"
+                        />
+                        {worker.avgRating.toFixed(1)}
+                      </strong>
                     </div>
                   </div>
-                  <Badge tone={worker.trustScore >= 80 ? "teal" : "saffron"}>
-                    {worker.trustScore}/100
-                  </Badge>
-                </div>
 
-                <div className="ks-card-metrics grid grid-cols-3 gap-2 rounded-xl bg-[var(--ks-bg-subtle)] p-2.5 text-center text-xs">
-                  <div>
-                    <span className="block text-[10px] text-[var(--ks-text-secondary)]">Rate</span>
-                    <strong>{formatInr(worker.dailyRateInr, locale)}</strong>
+                  <div className="flex flex-wrap gap-1">
+                    {worker.kycVerified && (
+                      <Badge tone="success">
+                        <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+                        eKYC (Sim)
+                      </Badge>
+                    )}
+                    <Badge tone="neutral">{worker.availability}</Badge>
+                    {displaySkills.map(({ skill, matched }) => (
+                      <Badge key={skill} tone={matched ? "teal" : "neutral"}>
+                        {skill}
+                      </Badge>
+                    ))}
                   </div>
-                  <div>
-                    <span className="block text-[10px] text-[var(--ks-text-secondary)]">Jobs</span>
-                    <strong>{worker.completedJobsCount}</strong>
-                  </div>
-                  <div>
-                    <span className="block text-[10px] text-[var(--ks-text-secondary)]">Rating</span>
-                    <strong className="inline-flex items-center gap-0.5">
-                      <Star className="h-3 w-3 fill-amber-400 text-amber-500" aria-hidden="true" />
-                      {worker.avgRating.toFixed(1)}
-                    </strong>
-                  </div>
-                </div>
 
-                <div className="flex flex-wrap gap-1">
-                  {worker.kycVerified && (
-                    <Badge tone="success">
-                      <ShieldCheck className="h-3 w-3" aria-hidden="true" />
-                      eKYC (Sim)
-                    </Badge>
-                  )}
-                  <Badge tone="neutral">{worker.availability}</Badge>
-                  {displaySkills.map(({ skill, matched }) => (
-                    <Badge key={skill} tone={matched ? "teal" : "neutral"}>
-                      {skill}
-                    </Badge>
-                  ))}
-                </div>
+                  <div className="flex items-center justify-between gap-2 pt-1">
+                    <label className="ks-touch-target flex cursor-pointer items-center gap-2 text-xs font-bold">
+                      <input
+                        type="checkbox"
+                        data-compare-toggle="true"
+                        checked={compareCodes.includes(worker.workerCode)}
+                        onChange={() => toggleCompare(worker.workerCode)}
+                        className="h-5 w-5"
+                      />
+                      Compare
+                    </label>
 
-                <div className="flex items-center justify-between gap-2 pt-1">
-                  <label className="ks-touch-target flex cursor-pointer items-center gap-2 text-xs font-bold">
-                    <input
-                      type="checkbox"
-                      data-compare-toggle="true"
-                      checked={compareCodes.includes(worker.workerCode)}
-                      onChange={() => toggleCompare(worker.workerCode)}
-                      className="h-5 w-5"
-                    />
-                    Compare
-                  </label>
-
-                  <div className="flex gap-2">
-                    <Link
-                      href={`/verify/${worker.workerCode}`}
-                      className="ks-touch-target inline-flex items-center rounded-xl border border-[var(--ks-border)] px-3 text-xs font-bold"
-                    >
-                      QR Lite
-                    </Link>
-                    <Link
-                      href={`/workers/${worker.workerCode}`}
-                      className="ks-touch-target inline-flex items-center rounded-xl bg-[var(--ks-saffron)] px-3.5 text-xs font-bold text-white"
-                    >
-                      Passport
-                    </Link>
+                    <div className="flex gap-2">
+                      <Link
+                        href={`/verify/${worker.workerCode}`}
+                        className="ks-touch-target inline-flex items-center rounded-xl border border-[var(--ks-border)] px-3 text-xs font-bold"
+                      >
+                        QR Lite
+                      </Link>
+                      <Link
+                        href={`/workers/${worker.workerCode}`}
+                        className="ks-touch-target inline-flex items-center rounded-xl bg-[var(--ks-saffron)] px-3.5 text-xs font-bold text-white"
+                      >
+                        Passport
+                      </Link>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </article>
+              </article>
             );
           })}
         </div>

@@ -28,7 +28,10 @@ export async function POST(request: Request) {
   const ip = getClientIpFromRequest(request);
   const rl = checkRateLimit(`report:${ip}`, 15, 60_000);
   if (!rl.allowed) {
-    return NextResponse.json({ error: "Too many reports submitted. Wait briefly." }, { status: 429 });
+    return NextResponse.json(
+      { error: "Too many reports submitted. Wait briefly." },
+      { status: 429 }
+    );
   }
 
   try {

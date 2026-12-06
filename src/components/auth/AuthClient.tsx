@@ -327,7 +327,9 @@ export function AuthClient({
     try {
       const caps = detectBrowserCapabilities();
       if (!caps.webAuthn) {
-        throw new Error("WebAuthn Passkeys are unsupported in this browser. Use Email or Mobile OTP.");
+        throw new Error(
+          "WebAuthn Passkeys are unsupported in this browser. Use Email or Mobile OTP."
+        );
       }
       const challengeRes = await fetch("/api/auth/webauthn", { credentials: "same-origin" });
       const challengeJson = (await challengeRes.json()) as { challenge: string };
@@ -341,7 +343,8 @@ export function AuthClient({
         },
       })) as PublicKeyCredential | null;
 
-      if (!cred) throw new Error("No Passkey selected. Sign in via OTP once to register a Passkey.");
+      if (!cred)
+        throw new Error("No Passkey selected. Sign in via OTP once to register a Passkey.");
       const assertion = cred.response as AuthenticatorAssertionResponse;
 
       const res = await secureFetch("/api/auth/webauthn", {
@@ -503,7 +506,10 @@ export function AuthClient({
         </div>
 
         {/* Sign In vs Create Account */}
-        <div role="tablist" className="mt-4 grid grid-cols-2 rounded-xl bg-[var(--ks-bg-subtle)] p-1">
+        <div
+          role="tablist"
+          className="mt-4 grid grid-cols-2 rounded-xl bg-[var(--ks-bg-subtle)] p-1"
+        >
           <button
             type="button"
             role="tab"
@@ -803,9 +809,9 @@ export function AuthClient({
             <div className="mt-2 space-y-1 text-[var(--ks-text-secondary)]">
               <p>
                 <strong>Real-Time Email OTP:</strong> Generates a fresh random 6-digit HMAC code.
-                Set <code>RESEND_API_KEY</code> or <code>SMTP_HOST/USER/PASS</code> (e.g. Gmail
-                App Password) for real inbox dispatch, or test instantly via the Sandbox Inbox
-                preview above.
+                Set <code>RESEND_API_KEY</code> or <code>SMTP_HOST/USER/PASS</code> (e.g. Gmail App
+                Password) for real inbox dispatch, or test instantly via the Sandbox Inbox preview
+                above.
               </p>
               <p>
                 <strong>Phone Sandbox:</strong> Worker <code>+919822100001</code> · Customer{" "}

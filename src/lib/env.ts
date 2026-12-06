@@ -38,8 +38,7 @@ export function isEmailDeliveryConfigured(): boolean {
   const smtpUser = process.env.SMTP_USER ?? "";
   const smtpPass = process.env.SMTP_PASS ?? "";
   return Boolean(
-    (resend.length > 10 && !resend.includes("your-resend")) ||
-      (smtpHost && smtpUser && smtpPass)
+    (resend.length > 10 && !resend.includes("your-resend")) || (smtpHost && smtpUser && smtpPass)
   );
 }
 
@@ -69,7 +68,7 @@ export function isGeminiConfigured(): boolean {
 export function isPushConfigured(): boolean {
   return Boolean(
     process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY &&
-      process.env.VAPID_PRIVATE_KEY &&
-      process.env.VAPID_SUBJECT
+    process.env.VAPID_PRIVATE_KEY &&
+    process.env.VAPID_SUBJECT
   );
 }

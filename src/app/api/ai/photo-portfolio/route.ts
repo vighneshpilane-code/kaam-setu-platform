@@ -47,15 +47,16 @@ export async function POST(request: Request) {
         kind: "media",
       });
       if (!check.ok) {
-        return NextResponse.json({ error: check.reason || "Invalid media payload" }, { status: 400 });
+        return NextResponse.json(
+          { error: check.reason || "Invalid media payload" },
+          { status: 400 }
+        );
       }
     }
 
     const existingItems = demoStore.getWorkers().flatMap((w) => w.portfolio);
     const isDuplicate = existingItems.some(
-      (item) =>
-        item.sha256Hash === body.sha256Hash ||
-        item.perceptualHash === body.perceptualHash
+      (item) => item.sha256Hash === body.sha256Hash || item.perceptualHash === body.perceptualHash
     );
 
     const analysis = await runPhotoPortfolioAI(body);

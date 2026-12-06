@@ -57,9 +57,7 @@ export function CustomerDashboardClient({
                 className="flex items-center justify-between gap-3 rounded-xl border border-[var(--ks-border)] p-3"
               >
                 <div>
-                  <Badge tone={job.status === "completed" ? "success" : "teal"}>
-                    {job.status}
-                  </Badge>
+                  <Badge tone={job.status === "completed" ? "success" : "teal"}>{job.status}</Badge>
                   <h3 className="mt-1 text-sm font-extrabold">{job.title}</h3>
                   <p className="text-xs text-[var(--ks-text-secondary)]">
                     {job.area}, {job.city} · {formatInr(job.budgetMinInr)}–

@@ -1,5 +1,15 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import { ArrowRight, HardHat, Lock, Mic, QrCode, Search, ShieldCheck, Sparkles, Users } from "lucide-react";
+import {
+  ArrowRight,
+  HardHat,
+  Lock,
+  Mic,
+  QrCode,
+  Search,
+  ShieldCheck,
+  Sparkles,
+  Users,
+} from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { TradeIcon } from "@/components/icons/TradeIcons";
 import { HeroPassportLoader } from "@/components/home/HeroPassportLoader";
@@ -49,7 +59,9 @@ export default async function HomePage() {
 
             <div className="flex flex-wrap gap-3 pt-2">
               <Link
-                href={session?.role === "worker" ? "/onboarding" : "/auth?role=worker&next=/onboarding"}
+                href={
+                  session?.role === "worker" ? "/onboarding" : "/auth?role=worker&next=/onboarding"
+                }
                 className="ks-touch-target inline-flex items-center gap-2 rounded-2xl bg-[var(--ks-saffron)] px-6 py-3.5 text-base font-extrabold text-white shadow-[var(--ks-shadow-glow)] transition hover:bg-[var(--ks-saffron-strong)]"
               >
                 <Mic className="h-5 w-5" aria-hidden="true" />
@@ -87,7 +99,11 @@ export default async function HomePage() {
             <HeroPassportLoader />
             <figure className="space-y-2 rounded-2xl border border-[var(--ks-border)] bg-[var(--ks-bg-card)] p-3">
               <picture>
-                <source srcSet="/images/hero-poster.svg" sizes="(max-width: 768px) 100vw, 45vw" type="image/svg+xml" />
+                <source
+                  srcSet="/images/hero-poster.svg"
+                  sizes="(max-width: 768px) 100vw, 45vw"
+                  type="image/svg+xml"
+                />
                 <img
                   src="/images/hero-poster.svg"
                   srcSet="/images/hero-poster.svg 800w"
@@ -133,7 +149,11 @@ export default async function HomePage() {
               <p className="text-sm leading-relaxed">{t("audience.workerDesc")}</p>
             </div>
             <Link
-              href={session?.role === "worker" ? "/dashboard/worker" : "/auth?role=worker&next=/onboarding"}
+              href={
+                session?.role === "worker"
+                  ? "/dashboard/worker"
+                  : "/auth?role=worker&next=/onboarding"
+              }
               className="ks-touch-target mt-4 inline-flex items-center gap-1.5 text-sm font-extrabold text-[var(--ks-saffron-strong)] underline"
             >
               {t("audience.workerCta")} <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -149,7 +169,11 @@ export default async function HomePage() {
               <p className="text-sm leading-relaxed">{t("audience.customerDesc")}</p>
             </div>
             <Link
-              href={session?.role === "customer" ? "/dashboard/customer" : "/auth?role=customer&next=/workers"}
+              href={
+                session?.role === "customer"
+                  ? "/dashboard/customer"
+                  : "/auth?role=customer&next=/workers"
+              }
               className="ks-touch-target mt-4 inline-flex items-center gap-1.5 text-sm font-extrabold text-[var(--ks-teal-strong)] underline"
             >
               {t("audience.customerCta")} <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -175,7 +199,11 @@ export default async function HomePage() {
           {TRADES.map((trade, index) => (
             <Link
               key={trade}
-              href={session ? `/workers?trade=${trade}` : `/auth?role=customer&next=/workers?trade=${trade}`}
+              href={
+                session
+                  ? `/workers?trade=${trade}`
+                  : `/auth?role=customer&next=/workers?trade=${trade}`
+              }
               style={{ "--ks-stagger": index } as React.CSSProperties}
               className="ks-touch-target ks-stagger-item ks-trade-card flex min-w-[132px] flex-col items-center gap-2 rounded-2xl border border-[var(--ks-border)] bg-[var(--ks-bg-card)] p-4 text-center shadow-[var(--ks-shadow-sm)] hover:border-[var(--ks-saffron)]"
             >
@@ -191,11 +219,7 @@ export default async function HomePage() {
       {/* Conditional Member Content: Worker Spotlights, QR Scanner & Impact shown ONLY AFTER login */}
       {session ? (
         <>
-          <WorkerSpotlights
-            spotlights={spotlightWorkers}
-            locale={locale}
-            isAuthenticated={true}
-          />
+          <WorkerSpotlights spotlights={spotlightWorkers} locale={locale} isAuthenticated={true} />
           <div className="grid gap-6 lg:grid-cols-2">
             <QrScanner />
             <Card className="flex flex-col justify-between bg-gradient-to-br from-[#14212B] to-[#0D6E6E] text-white">
@@ -204,29 +228,39 @@ export default async function HomePage() {
                   <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                   {t("homeExtra.impactBadge")}
                 </Badge>
-                <h2 className="text-2xl font-extrabold">
-                  {t("homeExtra.impactHeading")}
-                </h2>
+                <h2 className="text-2xl font-extrabold">{t("homeExtra.impactHeading")}</h2>
                 <div className="grid grid-cols-2 gap-3 pt-2">
                   <div className="rounded-xl bg-white/10 p-3">
-                    <span className="block text-xs text-teal-100">{t("homeExtra.workersOnboarded")}</span>
+                    <span className="block text-xs text-teal-100">
+                      {t("homeExtra.workersOnboarded")}
+                    </span>
                     <strong className="text-2xl font-extrabold">
                       {impact.workersOnboardedTotal.toLocaleString("en-IN")}
                     </strong>
                   </div>
                   <div className="rounded-xl bg-white/10 p-3">
-                    <span className="block text-xs text-teal-100">{t("homeExtra.earningsUplift")}</span>
+                    <span className="block text-xs text-teal-100">
+                      {t("homeExtra.earningsUplift")}
+                    </span>
                     <strong className="text-2xl font-extrabold">
                       +{impact.avgEarningsUpliftPercent}%
                     </strong>
                   </div>
                   <div className="rounded-xl bg-white/10 p-3">
-                    <span className="block text-xs text-teal-100">{t("homeExtra.voiceCreated")}</span>
-                    <strong className="text-2xl font-extrabold">{impact.voiceCreatedPercent}%</strong>
+                    <span className="block text-xs text-teal-100">
+                      {t("homeExtra.voiceCreated")}
+                    </span>
+                    <strong className="text-2xl font-extrabold">
+                      {impact.voiceCreatedPercent}%
+                    </strong>
                   </div>
                   <div className="rounded-xl bg-white/10 p-3">
-                    <span className="block text-xs text-teal-100">{t("homeExtra.avgOnboarding")}</span>
-                    <strong className="text-2xl font-extrabold">{impact.avgOnboardingSeconds}s</strong>
+                    <span className="block text-xs text-teal-100">
+                      {t("homeExtra.avgOnboarding")}
+                    </span>
+                    <strong className="text-2xl font-extrabold">
+                      {impact.avgOnboardingSeconds}s
+                    </strong>
                   </div>
                 </div>
               </div>
@@ -247,12 +281,8 @@ export default async function HomePage() {
                 <Lock className="h-3.5 w-3.5" aria-hidden="true" />
                 {t("homeExtra.privacyBadge")}
               </Badge>
-              <h2 className="text-2xl font-extrabold">
-                {t("homeExtra.privacyHeading")}
-              </h2>
-              <p className="text-sm text-teal-50">
-                {t("homeExtra.privacyDesc")}
-              </p>
+              <h2 className="text-2xl font-extrabold">{t("homeExtra.privacyHeading")}</h2>
+              <p className="text-sm text-teal-50">{t("homeExtra.privacyDesc")}</p>
               <div className="flex flex-wrap gap-3 pt-1">
                 <Link
                   href="/auth"
@@ -270,7 +300,9 @@ export default async function HomePage() {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="rounded-xl bg-white/10 p-3">
-                <span className="block text-xs text-teal-100">{t("homeExtra.workersOnboarded")}</span>
+                <span className="block text-xs text-teal-100">
+                  {t("homeExtra.workersOnboarded")}
+                </span>
                 <strong className="text-2xl font-extrabold">
                   {impact.workersOnboardedTotal.toLocaleString("en-IN")}
                 </strong>

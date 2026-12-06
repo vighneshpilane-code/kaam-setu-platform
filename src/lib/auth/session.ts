@@ -48,7 +48,7 @@ export async function revokeSessionJti(
   profileId?: string,
   expUnix?: number
 ): Promise<void> {
-  const expMs = (expUnix ? expUnix * 1000 : Date.now() + SESSION_TTL_SECONDS * 1000);
+  const expMs = expUnix ? expUnix * 1000 : Date.now() + SESSION_TTL_SECONDS * 1000;
   getRevokedJtiMap().set(jti, expMs);
 
   const admin = createSupabaseAdminClient();
@@ -219,8 +219,7 @@ export function resolveSessionForIdentity(params: {
       (cleanPhone && w.phoneE164 === cleanPhone) ||
       (cleanEmail &&
         ((w.email && w.email.toLowerCase() === cleanEmail) ||
-          (cleanEmail === "ramesh.kamble@kaamsetu.demo" &&
-            w.workerCode === "KS-MH-PUN-000101")))
+          (cleanEmail === "ramesh.kamble@kaamsetu.demo" && w.workerCode === "KS-MH-PUN-000101")))
   );
 
   if (!matchedWorker) {

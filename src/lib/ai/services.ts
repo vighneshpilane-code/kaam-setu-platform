@@ -42,7 +42,10 @@ import type { LocaleCode, TradeType, WorkerProfile } from "@/lib/types";
 
 function extractJsonText(raw: string | undefined): unknown {
   if (!raw) throw new Error("Empty model response");
-  const clean = raw.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
+  const clean = raw
+    .replace(/^```json\s*/i, "")
+    .replace(/```$/i, "")
+    .trim();
   return JSON.parse(clean);
 }
 
@@ -65,10 +68,9 @@ export async function runVoiceOnboardingAI(params: {
 
   try {
     const prompt = buildVoiceOnboardPrompt(params.locale, cleanTranscript);
-    const parts: Array<
-      | { text: string }
-      | { inlineData: { mimeType: string; data: string } }
-    > = [{ text: prompt }];
+    const parts: Array<{ text: string } | { inlineData: { mimeType: string; data: string } }> = [
+      { text: prompt },
+    ];
 
     if (params.audioBase64 && params.mimeType) {
       parts.push({
@@ -259,7 +261,9 @@ export async function rankWorkersSmartMatch(params: {
 
       const whyMatch = [
         `${distanceKm < 100 ? `${distanceKm.toFixed(1)} km away` : `${worker.area}, ${worker.city}`}`,
-        matchedSkill ? `skill match (${matchedSkill})` : `${worker.yearsExperience} yrs ${worker.primaryTrade}`,
+        matchedSkill
+          ? `skill match (${matchedSkill})`
+          : `${worker.yearsExperience} yrs ${worker.primaryTrade}`,
         `Trust ${worker.trustScore}/100`,
         worker.availability === "available" ? "available now" : worker.availability,
       ].join(" · ");

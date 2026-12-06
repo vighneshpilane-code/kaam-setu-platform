@@ -22,16 +22,16 @@ export async function processImageOffThread(
   if (typeof Worker !== "undefined") {
     try {
       const workerResult = await new Promise<WorkerImageResponse>((resolve, reject) => {
-        const worker = new Worker(
-          new URL("../workers/image-processor.worker.ts", import.meta.url)
-        );
+        const worker = new Worker(new URL("../workers/image-processor.worker.ts", import.meta.url));
         const id = `img-${Date.now()}`;
         const timer = window.setTimeout(() => {
           worker.terminate();
           reject(new Error("Image worker timeout"));
         }, 12000);
 
-        worker.onmessage = (e: MessageEvent<{ ok: boolean; data?: WorkerImageResponse; error?: string }>) => {
+        worker.onmessage = (
+          e: MessageEvent<{ ok: boolean; data?: WorkerImageResponse; error?: string }>
+        ) => {
           window.clearTimeout(timer);
           worker.terminate();
           if (e.data.ok && e.data.data) resolve(e.data.data);

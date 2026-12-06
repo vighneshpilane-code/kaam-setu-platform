@@ -35,9 +35,7 @@ export function SkillsMultiSelectTrigger({
       <span className="inline-flex items-center gap-2">
         <SlidersHorizontal className="h-4 w-4 shrink-0" aria-hidden="true" />
         <span className="tabular-nums">
-          {selectedCount > 0
-            ? `Skills (${selectedCount})`
-            : `Skills (${availableCount})`}
+          {selectedCount > 0 ? `Skills (${selectedCount})` : `Skills (${availableCount})`}
         </span>
       </span>
       {open ? (
@@ -75,10 +73,7 @@ export function SkillsMultiSelectPanel({
     [selectedSkills]
   );
 
-  const visibleFacets = useMemo(
-    () => filterSkillFacets(facets, search),
-    [facets, search]
-  );
+  const visibleFacets = useMemo(() => filterSkillFacets(facets, search), [facets, search]);
 
   return (
     <div

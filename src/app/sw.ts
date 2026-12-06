@@ -39,7 +39,10 @@ self.addEventListener("push", (event) => {
     try {
       return event.data?.json() as { title?: string; body?: string; url?: string };
     } catch {
-      return { title: "KAAM-SETU Update", body: event.data?.text() ?? "New activity on your Work Passport." };
+      return {
+        title: "KAAM-SETU Update",
+        body: event.data?.text() ?? "New activity on your Work Passport.",
+      };
     }
   })();
 

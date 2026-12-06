@@ -13,7 +13,10 @@ export async function POST(request: Request) {
     if (title) params.set("sharedTitle", title.slice(0, 100));
     if (text) params.set("sharedText", text.slice(0, 200));
     params.set("fromShare", "1");
-    return NextResponse.redirect(new URL(`/dashboard/worker?${params.toString()}`, request.url), 303);
+    return NextResponse.redirect(
+      new URL(`/dashboard/worker?${params.toString()}`, request.url),
+      303
+    );
   } catch {
     return NextResponse.redirect(new URL("/dashboard/worker", request.url), 303);
   }

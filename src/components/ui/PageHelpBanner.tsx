@@ -1,13 +1,7 @@
 import React from "react";
 import { Info } from "lucide-react";
 
-export function PageHelpBanner({
-  title,
-  steps,
-}: {
-  title: string;
-  steps: string[];
-}) {
+export function PageHelpBanner({ title, steps }: { title: string; steps: string[] }) {
   return (
     <details className="rounded-2xl border border-[var(--ks-teal)]/35 bg-[var(--ks-teal-soft)]/50 px-4 py-3 text-sm">
       <summary className="flex cursor-pointer items-center gap-2 font-extrabold text-[var(--ks-teal-strong)]">

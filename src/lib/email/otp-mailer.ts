@@ -207,7 +207,8 @@ export async function sendEmailOtp(params: {
     return {
       ok: false,
       deliveredVia: "demo_inbox",
-      error: "Live Email OTP requires RESEND_API_KEY or SMTP_HOST/SMTP_USER/SMTP_PASS in environment variables.",
+      error:
+        "Live Email OTP requires RESEND_API_KEY or SMTP_HOST/SMTP_USER/SMTP_PASS in environment variables.",
     };
   }
 

@@ -54,10 +54,7 @@ test("pruneUnavailableSkills drops skills outside the newly selected trade", () 
   const plumberSkill = plumberFacets[0]!.skill;
   const electricianSkill = electricianFacets[0]!.skill;
 
-  const pruned = pruneUnavailableSkills(
-    [plumberSkill, electricianSkill],
-    electricianFacets
-  );
+  const pruned = pruneUnavailableSkills([plumberSkill, electricianSkill], electricianFacets);
   assert.deepEqual(pruned, [electricianSkill]);
 });
 

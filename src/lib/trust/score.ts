@@ -1,9 +1,4 @@
-import type {
-  PortfolioItem,
-  ReviewItem,
-  TrustComponent,
-  TrustScoreResult,
-} from "@/lib/types";
+import type { PortfolioItem, ReviewItem, TrustComponent, TrustScoreResult } from "@/lib/types";
 
 export interface TrustScoreInput {
   kycVerified: boolean;

@@ -7,12 +7,7 @@ import { Link } from "@/i18n/navigation";
 import { Badge, Button, Card, NativeDialog } from "@/components/ui/Primitives";
 import { formatInr } from "@/lib/format";
 import { secureFetch } from "@/lib/web/secure-fetch";
-import type {
-  ApplicationStatus,
-  JobApplication,
-  JobPosting,
-  LocaleCode,
-} from "@/lib/types";
+import type { ApplicationStatus, JobApplication, JobPosting, LocaleCode } from "@/lib/types";
 
 interface MatchCandidate {
   worker: {
@@ -67,7 +62,12 @@ export function JobDetailClient({
         .channel(`job-${job.id}`)
         .on(
           "postgres_changes",
-          { event: "*", schema: "public", table: "job_applications", filter: `job_id=eq.${job.id}` },
+          {
+            event: "*",
+            schema: "public",
+            table: "job_applications",
+            filter: `job_id=eq.${job.id}`,
+          },
           async () => {
             const res = await fetch(`/api/jobs?jobId=${job.id}`);
             const json = (await res.json()) as { applications?: JobApplication[] };
@@ -205,7 +205,9 @@ export function JobDetailClient({
             <Badge tone="saffron" className="capitalize">
               {job.trade}
             </Badge>
-            <Badge tone="teal">{job.area}, {job.city}</Badge>
+            <Badge tone="teal">
+              {job.area}, {job.city}
+            </Badge>
             <Badge tone="neutral">{job.durationDays} day(s)</Badge>
           </div>
           <strong className="text-lg font-extrabold text-[var(--ks-teal-strong)]">
@@ -435,9 +437,7 @@ export function JobDetailClient({
               type="button"
               className="w-full"
               disabled={
-                !checklist.fairWageAgreed ||
-                !checklist.safeWorkspace ||
-                !checklist.timelyUpiPayment
+                !checklist.fairWageAgreed || !checklist.safeWorkspace || !checklist.timelyUpiPayment
               }
               onClick={() => {
                 const id = hireTarget.id;

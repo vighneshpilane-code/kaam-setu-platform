@@ -37,7 +37,10 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: "Forbidden: not your job posting." }, { status: 403 });
       }
       if (!body.workerId) {
-        return NextResponse.json({ error: "workerId is required to invite a worker." }, { status: 400 });
+        return NextResponse.json(
+          { error: "workerId is required to invite a worker." },
+          { status: 400 }
+        );
       }
       targetWorkerId = body.workerId;
     } else if (!targetWorkerId) {

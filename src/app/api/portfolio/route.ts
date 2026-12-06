@@ -63,7 +63,10 @@ export async function POST(request: Request) {
         userAgent: ua,
         outcome: "blocked",
       });
-      return NextResponse.json({ error: "Forbidden: cannot modify another worker's portfolio." }, { status: 403 });
+      return NextResponse.json(
+        { error: "Forbidden: cannot modify another worker's portfolio." },
+        { status: 403 }
+      );
     }
 
     if (body.afterUrl.startsWith("data:")) {
@@ -83,7 +86,10 @@ export async function POST(request: Request) {
           outcome: "blocked",
           details: { reason: check.reason },
         });
-        return NextResponse.json({ error: check.reason || "Unsafe upload blocked" }, { status: 400 });
+        return NextResponse.json(
+          { error: check.reason || "Unsafe upload blocked" },
+          { status: 400 }
+        );
       }
     }
 
@@ -101,7 +107,9 @@ export async function POST(request: Request) {
       exifTimestamp: body.exifTimestamp || null,
       aiQualityScore: body.aiQualityScore,
       aiAuthenticityScore: body.aiAuthenticityScore,
-      authenticityNotes: body.authenticityNotes ? sanitizePlainText(body.authenticityNotes, 300) : null,
+      authenticityNotes: body.authenticityNotes
+        ? sanitizePlainText(body.authenticityNotes, 300)
+        : null,
       verifiedBySite: body.exifGeoPresent && body.aiAuthenticityScore >= 75,
       language: body.language,
     });

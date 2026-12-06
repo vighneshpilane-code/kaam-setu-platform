@@ -2,14 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import {
-  ArrowRight,
-  ChevronDown,
-  ChevronUp,
-  Lock,
-  ShieldCheck,
-  Star,
-} from "lucide-react";
+import { ArrowRight, ChevronDown, ChevronUp, Lock, ShieldCheck, Star } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { TradeIcon } from "@/components/icons/TradeIcons";
 import { formatInr } from "@/lib/format";
@@ -26,11 +19,7 @@ interface WorkerSpotlightsProps {
   isAuthenticated: boolean;
 }
 
-export function WorkerSpotlights({
-  spotlights,
-  locale,
-  isAuthenticated,
-}: WorkerSpotlightsProps) {
+export function WorkerSpotlights({ spotlights, locale, isAuthenticated }: WorkerSpotlightsProps) {
   const t = useTranslations();
   const [selectedTrade, setSelectedTrade] = useState<TradeType | "all">("all");
   const [showAll, setShowAll] = useState(false);
@@ -54,13 +43,9 @@ export function WorkerSpotlights({
     [spotlights, selectedTrade]
   );
 
-  const visibleWorkers =
-    selectedTrade === "all" && !showAll ? filtered.slice(0, 3) : filtered;
+  const visibleWorkers = selectedTrade === "all" && !showAll ? filtered.slice(0, 3) : filtered;
 
-  const stats = useMemo(
-    () => computeSpotlightCohortStats(spotlights),
-    [spotlights]
-  );
+  const stats = useMemo(() => computeSpotlightCohortStats(spotlights), [spotlights]);
 
   const toggleBreakdown = (workerId: string) => {
     setExpandedIds((prev) => ({ ...prev, [workerId]: !prev[workerId] }));
@@ -173,9 +158,7 @@ export function WorkerSpotlights({
           {visibleWorkers.map((worker) => {
             const isExpanded = Boolean(expandedIds[worker.id]);
             const imgFailed = Boolean(failedImages[worker.id]);
-            const locationLabel = worker.area
-              ? `${worker.area}, ${worker.city}`
-              : worker.city;
+            const locationLabel = worker.area ? `${worker.area}, ${worker.city}` : worker.city;
             const passportHref = isAuthenticated
               ? `/workers/${worker.workerCode}`
               : `/auth?role=customer&next=/workers/${worker.workerCode}`;
@@ -199,9 +182,7 @@ export function WorkerSpotlights({
                       referrerPolicy="no-referrer"
                       loading="lazy"
                       decoding="async"
-                      onError={() =>
-                        setFailedImages((prev) => ({ ...prev, [worker.id]: true }))
-                      }
+                      onError={() => setFailedImages((prev) => ({ ...prev, [worker.id]: true }))}
                       className="h-full w-full object-cover"
                     />
                   ) : (
@@ -221,9 +202,7 @@ export function WorkerSpotlights({
                       <p className="truncate text-xs font-semibold text-white/90">
                         {worker.featuredWorkTitle || t(`trades.${worker.primaryTrade}`)}
                       </p>
-                      <p className="font-mono text-[11px] text-white/75">
-                        {worker.workerCode}
-                      </p>
+                      <p className="font-mono text-[11px] text-white/75">{worker.workerCode}</p>
                     </div>
                     <div className="shrink-0 text-right tabular-nums">
                       <span className="block text-lg font-extrabold leading-none text-[#FFD166]">

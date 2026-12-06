@@ -22,14 +22,9 @@ export function extractSkillFacets(
   tradeFilter: TradeType | "all" = "all"
 ): SkillFacet[] {
   const scoped =
-    tradeFilter === "all"
-      ? workers
-      : workers.filter((w) => w.primaryTrade === tradeFilter);
+    tradeFilter === "all" ? workers : workers.filter((w) => w.primaryTrade === tradeFilter);
 
-  const map = new Map<
-    string,
-    { skill: string; count: number; trades: Set<TradeType> }
-  >();
+  const map = new Map<string, { skill: string; count: number; trades: Set<TradeType> }>();
 
   for (const worker of scoped) {
     const seenOnWorker = new Set<string>();
@@ -70,10 +65,7 @@ export function extractSkillFacets(
 /**
  * Filters available skill facets by a user search query.
  */
-export function filterSkillFacets(
-  facets: SkillFacet[],
-  query: string
-): SkillFacet[] {
+export function filterSkillFacets(facets: SkillFacet[], query: string): SkillFacet[] {
   const q = normalizeSkillKey(query);
   if (!q) return facets;
   return facets.filter((f) => f.normalizedKey.includes(q));
@@ -91,9 +83,7 @@ export function workerMatchesSkills(
 ): boolean {
   if (selectedSkills.length === 0) return true;
 
-  const workerKeySet = new Set(
-    workerSkills.map(normalizeSkillKey).filter(Boolean)
-  );
+  const workerKeySet = new Set(workerSkills.map(normalizeSkillKey).filter(Boolean));
   const selectedKeys = selectedSkills.map(normalizeSkillKey).filter(Boolean);
   if (selectedKeys.length === 0) return true;
 

@@ -94,7 +94,11 @@ export default async function LocaleLayout({
           <SkipLink />
           <SiteHeader session={session} />
           <OfflineBanner />
-          <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
+          <main
+            id="main-content"
+            tabIndex={-1}
+            className="mx-auto w-full max-w-6xl flex-1 px-4 py-6"
+          >
             {children}
           </main>
           <SiteFooter />

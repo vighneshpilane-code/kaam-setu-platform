@@ -47,11 +47,13 @@ export function QrScanner() {
           videoRef.current.srcObject = stream;
           await videoRef.current.play();
         }
-        const BarcodeDetectorCtor = (window as unknown as {
-          BarcodeDetector: new (opts: { formats: string[] }) => {
-            detect: (img: HTMLVideoElement) => Promise<Array<{ rawValue: string }>>;
-          };
-        }).BarcodeDetector;
+        const BarcodeDetectorCtor = (
+          window as unknown as {
+            BarcodeDetector: new (opts: { formats: string[] }) => {
+              detect: (img: HTMLVideoElement) => Promise<Array<{ rawValue: string }>>;
+            };
+          }
+        ).BarcodeDetector;
         const detector = new BarcodeDetectorCtor({ formats: ["qr_code"] });
         let running = true;
 
@@ -101,7 +103,9 @@ export function QrScanner() {
         void qr.stop().catch(() => undefined);
       };
     } catch {
-      setErrorMsg("Camera unavailable in this browser — enter Worker ID (e.g. KS-MH-PUN-000101) below.");
+      setErrorMsg(
+        "Camera unavailable in this browser — enter Worker ID (e.g. KS-MH-PUN-000101) below."
+      );
       setScanning(false);
     }
   };

@@ -6,7 +6,11 @@ import { demoStore } from "@/lib/demo/store";
 import { dispatchLifecycleNotification } from "@/lib/notifications/dispatch";
 import { getClientIpFromRequest, recordSecurityEvent } from "@/lib/security/audit";
 import { verifyCsrfRequest } from "@/lib/security/csrf";
-import { syncApplicationToSupabase, syncJobToSupabase, syncWorkerToSupabase } from "@/lib/supabase/sync";
+import {
+  syncApplicationToSupabase,
+  syncJobToSupabase,
+  syncWorkerToSupabase,
+} from "@/lib/supabase/sync";
 import { APPLICATION_STATUSES, type ApplicationStatus, LOCALES } from "@/lib/types";
 
 const ALLOWED_TRANSITIONS: Record<ApplicationStatus, ApplicationStatus[]> = {
@@ -26,10 +30,7 @@ const transitionSchema = z.object({
   locale: z.enum(LOCALES).default("en"),
 });
 
-export async function POST(
-  request: Request,
-  context: { params: Promise<{ id: string }> }
-) {
+export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   const csrf = verifyCsrfRequest(request);
   if (!csrf.ok) {
     return NextResponse.json({ error: csrf.reason || "Invalid CSRF token" }, { status: 403 });

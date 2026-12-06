@@ -65,10 +65,16 @@ export function validateMediaPayload(params: {
   ) {
     return { ok: false, reason: "Invalid WebP binary header." };
   }
-  if ((mime === "video/webm" || mime === "audio/webm") && !startsWithBytes(buf, [0x1a, 0x45, 0xdf, 0xa3])) {
+  if (
+    (mime === "video/webm" || mime === "audio/webm") &&
+    !startsWithBytes(buf, [0x1a, 0x45, 0xdf, 0xa3])
+  ) {
     return { ok: false, reason: "Invalid WebM binary header." };
   }
-  if ((mime === "video/mp4" || mime === "audio/mp4" || mime === "image/avif") && !headText.includes("ftyp")) {
+  if (
+    (mime === "video/mp4" || mime === "audio/mp4" || mime === "image/avif") &&
+    !headText.includes("ftyp")
+  ) {
     return { ok: false, reason: "Invalid ISO BMFF container header." };
   }
 

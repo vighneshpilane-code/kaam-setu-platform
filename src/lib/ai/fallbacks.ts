@@ -11,22 +11,69 @@ import type { LocaleCode, TradeType, WorkerProfile } from "@/lib/types";
 const TRADE_KEYWORDS: Array<{ trade: TradeType; words: string[]; defaultSkills: string[] }> = [
   {
     trade: "plumber",
-    words: ["plumb", "pipe", "leak", "bathroom", "tap", "water", "नल", "प्लंबर", "गळती", "पाइप", "बाथरूम"],
+    words: [
+      "plumb",
+      "pipe",
+      "leak",
+      "bathroom",
+      "tap",
+      "water",
+      "नल",
+      "प्लंबर",
+      "गळती",
+      "पाइप",
+      "बाथरूम",
+    ],
     defaultSkills: ["pipe fitting", "bathroom waterproofing", "leak repair"],
   },
   {
     trade: "electrician",
-    words: ["electri", "wire", "wiring", "mcb", "inverter", "switch", "fan", "बिजली", "इलेक्ट्रीशियन", "वायर", "वीज"],
+    words: [
+      "electri",
+      "wire",
+      "wiring",
+      "mcb",
+      "inverter",
+      "switch",
+      "fan",
+      "बिजली",
+      "इलेक्ट्रीशियन",
+      "वायर",
+      "वीज",
+    ],
     defaultSkills: ["MCB panel", "inverter wiring", "switchboard repair"],
   },
   {
     trade: "mason",
-    words: ["mason", "tile", "brick", "plaster", "cement", "mistri", "गवंडी", "मिस्त्री", "टाईल", "ईंट", "प्लास्टर"],
+    words: [
+      "mason",
+      "tile",
+      "brick",
+      "plaster",
+      "cement",
+      "mistri",
+      "गवंडी",
+      "मिस्त्री",
+      "टाईल",
+      "ईंट",
+      "प्लास्टर",
+    ],
     defaultSkills: ["tile laying", "brickwork", "plastering"],
   },
   {
     trade: "carpenter",
-    words: ["carpen", "wood", "furniture", "door", "kitchen", "ply", "सुतार", "बढ़ई", "लकड़ी", "दरवाजा"],
+    words: [
+      "carpen",
+      "wood",
+      "furniture",
+      "door",
+      "kitchen",
+      "ply",
+      "सुतार",
+      "बढ़ई",
+      "लकड़ी",
+      "दरवाजा",
+    ],
     defaultSkills: ["door framing", "modular carpentry", "wood repair"],
   },
   {
@@ -71,7 +118,10 @@ const AREAS = [
   "Alambagh",
 ];
 
-function detectTrade(text: string, fallback: TradeType = "mason"): { trade: TradeType; skills: string[] } {
+function detectTrade(
+  text: string,
+  fallback: TradeType = "mason"
+): { trade: TradeType; skills: string[] } {
   const lower = text.toLowerCase();
   for (const entry of TRADE_KEYWORDS) {
     if (entry.words.some((w) => lower.includes(w))) {
@@ -146,13 +196,19 @@ export function fallbackVoiceOnboard(params: {
   const expMatch = transcript.match(/(\d{1,2})\s*(?:year|yr|yrs|साल|वर्ष|वर्षे|वर्षांपासून)/i);
   const yearsExperience = expMatch ? Math.min(45, Number(expMatch[1])) : 7;
 
-  const rateMatch = transcript.match(/(?:₹|rs\.?|inr)?\s*(\d{3,4})\s*(?:rs|rupees|रुपये|दिवस|day|daily)?/i);
+  const rateMatch = transcript.match(
+    /(?:₹|rs\.?|inr)?\s*(\d{3,4})\s*(?:rs|rupees|रुपये|दिवस|day|daily)?/i
+  );
   const benchmark = lookupWageBenchmark(city, trade);
   const rawRate = rateMatch ? Number(rateMatch[1]) : benchmark.indicativeFairDailyInr;
-  const dailyRateInr = Math.max(400, Math.min(4000, rawRate >= 300 ? rawRate : benchmark.indicativeFairDailyInr));
+  const dailyRateInr = Math.max(
+    400,
+    Math.min(4000, rawRate >= 300 ? rawRate : benchmark.indicativeFairDailyInr)
+  );
 
-  const nameMatch =
-    transcript.match(/(?:my name is|i am|naam|नाम|नाव)\s+([a-zA-Z\u0900-\u097F]+(?:\s+[a-zA-Z\u0900-\u097F]+)?)/i);
+  const nameMatch = transcript.match(
+    /(?:my name is|i am|naam|नाम|नाव)\s+([a-zA-Z\u0900-\u097F]+(?:\s+[a-zA-Z\u0900-\u097F]+)?)/i
+  );
   const displayName = nameMatch?.[1]?.trim() || "Ajay Kumar";
 
   const bioMap: Record<LocaleCode, string> = {
@@ -293,16 +349,14 @@ export function fallbackDisputeSummary(params: {
     ],
     paymentSchedule: `Agreed pay: ₹${params.rateInr}/day × ${params.durationDays} day(s) = ₹${total} via UPI or cash.`,
     toolsAndMaterials: "Worker brings standard trade tools; site materials provided by customer.",
-    cancellationAndSafety: "Safe workspace, drinking water access, and 24-hour cancellation notice.",
+    cancellationAndSafety:
+      "Safe workspace, drinking water access, and 24-hour cancellation notice.",
     language: "en",
     generatedBy: "deterministic-fallback",
   };
 }
 
-export function fallbackWorkResume(
-  worker: WorkerProfile,
-  locale: LocaleCode
-): WorkResumeOutput {
+export function fallbackWorkResume(worker: WorkerProfile, locale: LocaleCode): WorkResumeOutput {
   if (locale === "hi") {
     return {
       headline: `${worker.displayName} — सत्यापित ${worker.primaryTrade} (${worker.city})`,

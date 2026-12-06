@@ -35,10 +35,7 @@ export function ImpactAnalyticsClient() {
     });
   }, [selectedCity]);
 
-  const maxWage = useMemo(
-    () => Math.max(...wageRows.map((r) => r.skilled), 1600),
-    [wageRows]
-  );
+  const maxWage = useMemo(() => Math.max(...wageRows.map((r) => r.skilled), 1600), [wageRows]);
 
   const liveTrust = useMemo(() => {
     const portfolio = Array.from({ length: simPhotos }, (_, idx) => ({
@@ -240,9 +237,7 @@ export function ImpactAnalyticsClient() {
               <Award className="h-3.5 w-3.5" aria-hidden="true" />
               Fair-Wage Guard Tester
             </Badge>
-            <h2 className="text-lg font-extrabold">
-              Test Wage Floor Protection ({selectedCity})
-            </h2>
+            <h2 className="text-lg font-extrabold">Test Wage Floor Protection ({selectedCity})</h2>
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="text-xs font-bold">
                 Trade
@@ -324,14 +319,18 @@ export function ImpactAnalyticsClient() {
 
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 text-xs">
           <div className="rounded-xl border border-[var(--ks-border)] bg-[var(--ks-bg-subtle)] p-3">
-            <strong className="block text-[var(--ks-saffron-strong)]">1. Voice & Email Identity</strong>
+            <strong className="block text-[var(--ks-saffron-strong)]">
+              1. Voice & Email Identity
+            </strong>
             <p className="mt-1 text-[var(--ks-text-secondary)]">
               60s Gemini Flash extraction in EN/HI/MR + Real-Time Email OTP / Mobile OTP with HMAC
               challenge digests & 5-attempt lockout.
             </p>
           </div>
           <div className="rounded-xl border border-[var(--ks-border)] bg-[var(--ks-bg-subtle)] p-3">
-            <strong className="block text-[var(--ks-teal-strong)]">2. Anti-Fake Proof Engine</strong>
+            <strong className="block text-[var(--ks-teal-strong)]">
+              2. Anti-Fake Proof Engine
+            </strong>
             <p className="mt-1 text-[var(--ks-text-secondary)]">
               Web Worker image compression, SHA-256 + 64-bit perceptual dHash dedupe, EXIF GPS audit
               & SVG/XSS magic-byte firewall.
@@ -347,8 +346,8 @@ export function ImpactAnalyticsClient() {
           <div className="rounded-xl border border-[var(--ks-border)] bg-[var(--ks-bg-subtle)] p-3">
             <strong className="block text-[var(--ks-teal-strong)]">4. Hardened Postgres RLS</strong>
             <p className="mt-1 text-[var(--ks-text-secondary)]">
-              Authenticated-only RLS (`0006`), immutable audit triggers (`0005`), CSRF Double-Submit,
-              UA-bound HttpOnly JWTs & Simulated UPI Escrow.
+              Authenticated-only RLS (`0006`), immutable audit triggers (`0005`), CSRF
+              Double-Submit, UA-bound HttpOnly JWTs & Simulated UPI Escrow.
             </p>
           </div>
         </div>

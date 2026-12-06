@@ -29,7 +29,8 @@ export function getEmbeddingModel(): string {
 
 export const FAIR_WAGE_TOOL_DECLARATION: FunctionDeclaration = {
   name: "lookup_fair_wage_band",
-  description: "Returns indicative daily wage floor, fair band, and skilled rate in INR for a city and trade.",
+  description:
+    "Returns indicative daily wage floor, fair band, and skilled rate in INR for a city and trade.",
   parameters: {
     type: Type.OBJECT,
     properties: {
@@ -59,7 +60,10 @@ export async function withTimeoutAndRetry<T>(
 
   for (let attempt = 0; attempt <= retries; attempt += 1) {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(new Error("Gemini request timeout")), timeoutMs);
+    const timer = setTimeout(
+      () => controller.abort(new Error("Gemini request timeout")),
+      timeoutMs
+    );
     try {
       const result = await Promise.race([
         task(controller.signal),

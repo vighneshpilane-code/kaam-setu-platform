@@ -59,7 +59,12 @@ export function toPublicSpotlightWorker(
   const rawWorkTitle = leadWork?.title ?? null;
   const sanitizedWorkTitle =
     rawWorkTitle && !isAuthenticated && worker.area
-      ? rawWorkTitle.replace(new RegExp(`\\s*[—–-]\\s*${worker.area.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i"), "").trim()
+      ? rawWorkTitle
+          .replace(
+            new RegExp(`\\s*[—–-]\\s*${worker.area.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i"),
+            ""
+          )
+          .trim()
       : rawWorkTitle;
 
   return {

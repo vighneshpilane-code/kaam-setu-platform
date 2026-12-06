@@ -246,8 +246,7 @@ export const demoStore = {
     const allItems = db.workers.flatMap((w) => w.portfolio);
     const isDuplicate = allItems.some(
       (existing) =>
-        existing.sha256Hash === item.sha256Hash ||
-        existing.perceptualHash === item.perceptualHash
+        existing.sha256Hash === item.sha256Hash || existing.perceptualHash === item.perceptualHash
     );
 
     const newItem: PortfolioItem = {
@@ -362,9 +361,7 @@ export const demoStore = {
     const worker = this.getWorkerByIdOrCode(params.workerId);
     if (!job || !worker) return null;
 
-    const existing = db.applications.find(
-      (a) => a.jobId === job.id && a.workerId === worker.id
-    );
+    const existing = db.applications.find((a) => a.jobId === job.id && a.workerId === worker.id);
     if (existing) return existing;
 
     const app: JobApplication = {
@@ -444,14 +441,16 @@ export const demoStore = {
         app.escrowStatus = "held_demo";
         app.escrowAmountInr = app.escrowAmountInr ?? escrowTotal;
         app.escrowUpiRef =
-          app.escrowUpiRef ?? `UPI-KS-${job.id.slice(-4).toUpperCase()}-${app.id.slice(-4).toUpperCase()}`;
+          app.escrowUpiRef ??
+          `UPI-KS-${job.id.slice(-4).toUpperCase()}-${app.id.slice(-4).toUpperCase()}`;
       } else if (params.nextStatus === "completed") {
         app.customerConfirmedComplete = true;
         job.status = "completed";
         app.escrowStatus = "released_demo";
         app.escrowAmountInr = app.escrowAmountInr ?? escrowTotal;
         app.escrowUpiRef =
-          app.escrowUpiRef ?? `UPI-KS-${job.id.slice(-4).toUpperCase()}-${app.id.slice(-4).toUpperCase()}`;
+          app.escrowUpiRef ??
+          `UPI-KS-${job.id.slice(-4).toUpperCase()}-${app.id.slice(-4).toUpperCase()}`;
         if (worker) {
           worker.completedJobsCount += 1;
           recomputeWorkerTrust(worker);
@@ -598,9 +597,7 @@ export const demoStore = {
       .map((w) => w.onboardingSeconds)
       .filter((s): s is number => typeof s === "number" && s > 0);
     const avgOnboardingSeconds = onboardingDurations.length
-      ? Math.round(
-          onboardingDurations.reduce((a, b) => a + b, 0) / onboardingDurations.length
-        )
+      ? Math.round(onboardingDurations.reduce((a, b) => a + b, 0) / onboardingDurations.length)
       : 45;
 
     const liveCompletedJobs = db.workers.reduce((sum, w) => sum + w.completedJobsCount, 0);

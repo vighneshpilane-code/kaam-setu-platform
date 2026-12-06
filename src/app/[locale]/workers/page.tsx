@@ -22,9 +22,7 @@ export default async function WorkersPage({
   }
 
   const initialTrade: TradeType | "all" =
-    sp.trade && (TRADES as readonly string[]).includes(sp.trade)
-      ? (sp.trade as TradeType)
-      : "all";
+    sp.trade && (TRADES as readonly string[]).includes(sp.trade) ? (sp.trade as TradeType) : "all";
 
   const sanitizedWorkers = demoStore
     .getWorkers()
@@ -43,10 +41,7 @@ export default async function WorkersPage({
         title={tHelp("title")}
         steps={[tHelp("step1"), tHelp("step2"), tHelp("step3")]}
       />
-      <WorkerDiscoveryClient
-        initialWorkers={sanitizedWorkers}
-        initialTrade={initialTrade}
-      />
+      <WorkerDiscoveryClient initialWorkers={sanitizedWorkers} initialTrade={initialTrade} />
     </div>
   );
 }

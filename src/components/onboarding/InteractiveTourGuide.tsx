@@ -2,7 +2,17 @@
 
 import React, { useEffect, useState } from "react";
 import { useLocale } from "next-intl";
-import { ArrowRight, BookOpen, CheckCircle2, Compass, HelpCircle, Mic, QrCode, ShieldCheck, Volume2 } from "lucide-react";
+import {
+  ArrowRight,
+  BookOpen,
+  CheckCircle2,
+  Compass,
+  HelpCircle,
+  Mic,
+  QrCode,
+  ShieldCheck,
+  Volume2,
+} from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
 import { Badge, Button, NativeDialog } from "@/components/ui/Primitives";
 import { speakText, stopSpeaking } from "@/lib/web/capabilities";
@@ -226,7 +236,9 @@ export function InteractiveTourGuide() {
               type="button"
               size="sm"
               variant="outline"
-              onClick={() => speakText(`${step.title[locale]}. ${step.description[locale]}`, locale)}
+              onClick={() =>
+                speakText(`${step.title[locale]}. ${step.description[locale]}`, locale)
+              }
             >
               <Volume2 className="h-4 w-4" aria-hidden="true" />
               Listen ({locale.toUpperCase()})
@@ -247,12 +259,7 @@ export function InteractiveTourGuide() {
         </div>
 
         <div className="flex items-center justify-between gap-2 pt-1">
-          <Button
-            type="button"
-            size="sm"
-            variant="ghost"
-            onClick={dismissTour}
-          >
+          <Button type="button" size="sm" variant="ghost" onClick={dismissTour}>
             Skip Guide
           </Button>
           <div className="flex gap-2">

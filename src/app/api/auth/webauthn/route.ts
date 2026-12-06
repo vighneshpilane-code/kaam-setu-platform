@@ -48,10 +48,7 @@ function getWebAuthnSecret(): string {
 }
 
 function signChallenge(payloadB64: string): string {
-  return crypto
-    .createHmac("sha256", getWebAuthnSecret())
-    .update(payloadB64)
-    .digest("base64url");
+  return crypto.createHmac("sha256", getWebAuthnSecret()).update(payloadB64).digest("base64url");
 }
 
 const registerSchema = z.object({
@@ -250,7 +247,10 @@ export async function POST(request: Request) {
         userAgent: ua,
         outcome: "blocked",
       });
-      return NextResponse.json({ error: "Cryptographic Passkey signature invalid." }, { status: 401 });
+      return NextResponse.json(
+        { error: "Cryptographic Passkey signature invalid." },
+        { status: 401 }
+      );
     }
 
     const { session, isNewWorker } = resolveSessionForIdentity({

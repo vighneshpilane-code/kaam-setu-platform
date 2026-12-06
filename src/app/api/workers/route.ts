@@ -25,8 +25,7 @@ export async function GET(request: Request) {
         .map((s) => s.trim())
         .filter(Boolean)
     : [];
-  const skillMode: SkillMatchMode =
-    searchParams.get("skillMode") === "any" ? "any" : "all";
+  const skillMode: SkillMatchMode = searchParams.get("skillMode") === "any" ? "any" : "all";
   const city = searchParams.get("city");
   const availability = searchParams.get("availability");
   const minTrust = Number(searchParams.get("minTrust") || 0);

@@ -21,8 +21,7 @@ export function Button({
       "bg-[var(--ks-bg-card)] text-[var(--ks-text-primary)] border border-[var(--ks-border)] hover:bg-[var(--ks-bg-subtle)]",
     ghost:
       "bg-transparent text-[var(--ks-text-primary)] hover:bg-[var(--ks-bg-subtle)] border border-transparent",
-    danger:
-      "bg-[var(--ks-danger)] text-white hover:opacity-90 border border-transparent",
+    danger: "bg-[var(--ks-danger)] text-white hover:opacity-90 border border-transparent",
   };
 
   const sizeClasses: Record<string, string> = {
@@ -51,9 +50,11 @@ export function Badge({
   children: React.ReactNode;
 }) {
   const toneStyles: Record<string, string> = {
-    saffron: "bg-[var(--ks-saffron-soft)] text-[var(--ks-saffron-strong)] border-[var(--ks-saffron)]/30",
+    saffron:
+      "bg-[var(--ks-saffron-soft)] text-[var(--ks-saffron-strong)] border-[var(--ks-saffron)]/30",
     teal: "bg-[var(--ks-teal-soft)] text-[var(--ks-teal-strong)] border-[var(--ks-teal)]/30",
-    success: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950 dark:text-emerald-200",
+    success:
+      "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950 dark:text-emerald-200",
     warning: "bg-amber-50 text-amber-900 border-amber-200 dark:bg-amber-950 dark:text-amber-200",
     danger: "bg-red-50 text-red-800 border-red-200 dark:bg-red-950 dark:text-red-200",
     neutral: "bg-[var(--ks-bg-subtle)] text-[var(--ks-text-secondary)] border-[var(--ks-border)]",

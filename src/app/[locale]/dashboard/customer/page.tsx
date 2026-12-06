@@ -15,9 +15,7 @@ export default async function CustomerDashboardPage() {
     redirect("/auth?role=customer&next=/dashboard/customer");
   }
 
-  const jobs = demoStore
-    .getJobs()
-    .filter((j) => j.customerId === session.userId);
+  const jobs = demoStore.getJobs().filter((j) => j.customerId === session.userId);
   const notifications = demoStore.getNotificationsForUser(session.userId);
 
   return (

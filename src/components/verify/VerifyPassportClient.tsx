@@ -9,7 +9,10 @@ import { cacheWorkerPassport } from "@/lib/web/idb-queue";
 import type { WorkerProfile } from "@/lib/types";
 
 function base64UrlToBytes(b64u: string): Uint8Array {
-  const b64 = b64u.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(b64u.length / 4) * 4, "=");
+  const b64 = b64u
+    .replace(/-/g, "+")
+    .replace(/_/g, "/")
+    .padEnd(Math.ceil(b64u.length / 4) * 4, "=");
   const str = atob(b64);
   const out = new Uint8Array(str.length);
   for (let i = 0; i < str.length; i += 1) out[i] = str.charCodeAt(i);

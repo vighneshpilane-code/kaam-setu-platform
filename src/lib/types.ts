@@ -238,7 +238,11 @@ export const workerOnboardingSchema = z.object({
   bio: z.string().trim().max(500).default(""),
   voiceCreated: z.boolean().default(false),
   onboardingSeconds: z.coerce.number().int().min(1).max(600).optional(),
-  phoneE164: z.string().trim().regex(/^\+?[1-9]\d{7,14}$/).optional(),
+  phoneE164: z
+    .string()
+    .trim()
+    .regex(/^\+?[1-9]\d{7,14}$/)
+    .optional(),
   dpdpConsent: z.boolean().default(true),
 });
 

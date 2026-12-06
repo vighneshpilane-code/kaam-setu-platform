@@ -97,7 +97,10 @@ export function IdCardExporter({ worker }: { worker: WorkerProfile }) {
             import("html2canvas"),
             import("jspdf"),
           ]);
-          const canvas = await html2canvas(resumeRef.current, { scale: 2, backgroundColor: "#ffffff" });
+          const canvas = await html2canvas(resumeRef.current, {
+            scale: 2,
+            backgroundColor: "#ffffff",
+          });
           const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
           const width = 190;
           const height = (canvas.height * width) / canvas.width;

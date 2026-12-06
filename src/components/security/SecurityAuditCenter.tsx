@@ -56,8 +56,8 @@ export function SecurityAuditCenter({ session }: { session: DemoSession }) {
           </Badge>
           <h2 className="mt-1.5 text-lg font-extrabold">Active Session & Immutable Audit Log</h2>
           <p className="text-xs text-[var(--ks-text-secondary)]">
-            Protected by HttpOnly HMAC-SHA256 + UA binding, JTI revocation, Double-Submit CSRF,
-            and Postgres column/state triggers.
+            Protected by HttpOnly HMAC-SHA256 + UA binding, JTI revocation, Double-Submit CSRF, and
+            Postgres column/state triggers.
           </p>
         </div>
 
@@ -82,9 +82,7 @@ export function SecurityAuditCenter({ session }: { session: DemoSession }) {
           <KeyRound className="h-3 w-3" aria-hidden="true" />
           Auth: {session.authMethod.toUpperCase()}
         </Badge>
-        {session.jti && (
-          <Badge tone="neutral">JTI: {session.jti.slice(0, 8)}…</Badge>
-        )}
+        {session.jti && <Badge tone="neutral">JTI: {session.jti.slice(0, 8)}…</Badge>}
       </div>
 
       <div className="mt-4 space-y-2">
@@ -104,9 +102,7 @@ export function SecurityAuditCenter({ session }: { session: DemoSession }) {
               >
                 <span className="font-mono font-bold">{ev.eventType}</span>
                 <div className="flex items-center gap-2">
-                  <Badge tone={ev.outcome === "allowed" ? "success" : "danger"}>
-                    {ev.outcome}
-                  </Badge>
+                  <Badge tone={ev.outcome === "allowed" ? "success" : "danger"}>{ev.outcome}</Badge>
                   <span className="text-[11px] text-[var(--ks-text-secondary)]">
                     IP#{ev.ipHash.slice(0, 6)} · {formatDateLocalized(ev.createdAt, "en")}
                   </span>

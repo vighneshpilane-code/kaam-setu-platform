@@ -151,7 +151,10 @@ export async function POST(request: Request) {
             outcome: "failed",
             details: { error: mail.error },
           });
-          return NextResponse.json({ error: mail.error || "Email dispatch failed" }, { status: 500 });
+          return NextResponse.json(
+            { error: mail.error || "Email dispatch failed" },
+            { status: 500 }
+          );
         }
 
         await recordSecurityEvent({

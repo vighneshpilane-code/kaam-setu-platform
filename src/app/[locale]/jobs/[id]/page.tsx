@@ -6,11 +6,7 @@ import { rankWorkersSmartMatch } from "@/lib/ai/services";
 import { getActiveSession } from "@/lib/auth/session";
 import { demoStore } from "@/lib/demo/store";
 
-export default async function JobDetailPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default async function JobDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const session = await getActiveSession();
   if (!session) {

@@ -11,7 +11,10 @@ import { TRADES } from "@/lib/types";
 
 const matchRequestSchema = z.object({
   query: z.string().trim().min(2).max(400),
-  trade: z.enum(["all", ...TRADES]).optional().default("all"),
+  trade: z
+    .enum(["all", ...TRADES])
+    .optional()
+    .default("all"),
   refLat: z.number().optional(),
   refLng: z.number().optional(),
   maxDistanceKm: z.number().min(5).max(500).optional().default(45),

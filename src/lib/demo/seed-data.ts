@@ -943,7 +943,8 @@ export const SEED_APPLICATIONS: JobApplication[] = [
     workerNote: "Can bring CPVC pressure gauge and epoxy grout today.",
     proposedRateInr: 1000,
     matchScore: 95.4,
-    matchReason: "Hadapsar local (0.2 km) with verified bathroom waterproofing portfolio & 93 Trust Score",
+    matchReason:
+      "Hadapsar local (0.2 km) with verified bathroom waterproofing portfolio & 93 Trust Score",
     fairChecklistConfirmed: true,
     disputeSummary: {
       plainTitle: "Kitchen Sink Trap Replacement — Agreed Terms",
@@ -952,7 +953,8 @@ export const SEED_APPLICATIONS: JobApplication[] = [
         "Run 20-minute pressure test before handover.",
       ],
       paymentSchedule: "₹1,000/day × 2 days (₹2,000 total) via UPI/Cash upon daily completion.",
-      toolsAndMaterials: "Worker brings standard plumbing wrench set; customer supplies spare trap.",
+      toolsAndMaterials:
+        "Worker brings standard plumbing wrench set; customer supplies spare trap.",
       cancellationAndSafety: "Safe workspace access guaranteed; 24-hr notice for schedule changes.",
       language: "en",
       generatedBy: "deterministic-fallback",

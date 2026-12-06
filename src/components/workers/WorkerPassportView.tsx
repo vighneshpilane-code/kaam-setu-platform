@@ -165,7 +165,8 @@ export function WorkerPassportView({
           Confirmed-Job Reviews ({worker.reviews.length})
         </h2>
         <p className="text-xs text-[var(--ks-text-secondary)]">
-          Reviews are cryptographically & SQL-trigger locked to completed, customer-confirmed jobs only.
+          Reviews are cryptographically & SQL-trigger locked to completed, customer-confirmed jobs
+          only.
         </p>
         {worker.reviews.length === 0 ? (
           <Card>
@@ -232,8 +233,8 @@ export function WorkerPassportView({
               />
             </label>
             <p className="rounded-xl bg-[var(--ks-bg-subtle)] p-2.5 text-xs">
-              Payment Dispute Guidance: Always confirm the Dispute-Safe Terms Summary before starting
-              and request daily UPI confirmation.
+              Payment Dispute Guidance: Always confirm the Dispute-Safe Terms Summary before
+              starting and request daily UPI confirmation.
             </p>
             <Button type="submit" className="w-full">
               Submit Safety Report

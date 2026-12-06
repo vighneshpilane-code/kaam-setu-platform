@@ -42,7 +42,9 @@
   --ks-text-secondary: var(--ks-ink-muted);
 
   /* Fluid Type & Spacing Scale */
-  --ks-font-sans: var(--font-noto-devanagari), "Noto Sans Devanagari", "KAAM-SETU Fallback", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --ks-font-sans:
+    var(--font-noto-devanagari), "Noto Sans Devanagari", "KAAM-SETU Fallback", system-ui,
+    -apple-system, "Segoe UI", Roboto, sans-serif;
   --ks-text-xs: clamp(0.75rem, 0.72rem + 0.15vw, 0.84rem);
   --ks-text-sm: clamp(0.875rem, 0.84rem + 0.2vw, 0.96rem);
   --ks-text-base: clamp(1rem, 0.96rem + 0.25vw, 1.08rem);

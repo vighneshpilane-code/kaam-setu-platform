@@ -34,10 +34,9 @@ function getPrivateJwk(): JWK {
  * Computes a deterministic SHA-256 snapshot digest of immutable worker trust/KYC
  * fields so QR verifiers detect stale or superseded printed cards.
  */
-export function computePassportSnapshotHash(worker: Pick<
-  WorkerProfile,
-  "workerCode" | "kycVerified" | "completedJobsCount" | "trustScore"
->): string {
+export function computePassportSnapshotHash(
+  worker: Pick<WorkerProfile, "workerCode" | "kycVerified" | "completedJobsCount" | "trustScore">
+): string {
   const canonical = `${worker.workerCode}|${worker.kycVerified}|${worker.completedJobsCount}|${worker.trustScore}`;
   return crypto.createHash("sha256").update(canonical).digest("hex").slice(0, 24);
 }
@@ -90,7 +89,10 @@ export async function signWorkerCredential(worker: WorkerProfile): Promise<strin
 
 export async function verifyWorkerCredential(
   token: string,
-  liveWorker?: Pick<WorkerProfile, "workerCode" | "kycVerified" | "completedJobsCount" | "trustScore">
+  liveWorker?: Pick<
+    WorkerProfile,
+    "workerCode" | "kycVerified" | "completedJobsCount" | "trustScore"
+  >
 ): Promise<{
   valid: boolean;
   stale?: boolean;
@@ -106,8 +108,8 @@ export async function verifyWorkerCredential(
     const claims = payload as unknown as CredentialClaims;
     const stale = Boolean(
       liveWorker &&
-        claims.passportHash &&
-        claims.passportHash !== computePassportSnapshotHash(liveWorker)
+      claims.passportHash &&
+      claims.passportHash !== computePassportSnapshotHash(liveWorker)
     );
     return {
       valid: true,

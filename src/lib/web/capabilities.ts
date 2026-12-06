@@ -193,9 +193,11 @@ export async function writePassportToNfcTag(url: string): Promise<{ ok: boolean;
     };
   }
   try {
-    const NDEFReaderCtor = (window as unknown as {
-      NDEFReader: new () => { write: (msg: unknown) => Promise<void> };
-    }).NDEFReader;
+    const NDEFReaderCtor = (
+      window as unknown as {
+        NDEFReader: new () => { write: (msg: unknown) => Promise<void> };
+      }
+    ).NDEFReader;
     const ndef = new NDEFReaderCtor();
     await ndef.write({ records: [{ recordType: "url", data: url }] });
     return { ok: true, reason: "NFC tag written with signed KAAM-SETU URL." };

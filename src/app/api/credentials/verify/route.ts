@@ -15,9 +15,7 @@ export async function POST(request: Request) {
     if (!preliminary.valid || !preliminary.claims) {
       return NextResponse.json({ valid: false, error: preliminary.error }, { status: 400 });
     }
-    const worker = demoStore.getWorkerByIdOrCode(
-      body.workerCode || preliminary.claims.workerCode
-    );
+    const worker = demoStore.getWorkerByIdOrCode(body.workerCode || preliminary.claims.workerCode);
     const checked = await verifyWorkerCredential(body.token, worker);
     return NextResponse.json({
       valid: checked.valid,

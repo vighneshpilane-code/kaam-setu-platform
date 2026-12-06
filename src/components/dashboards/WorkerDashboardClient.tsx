@@ -157,7 +157,8 @@ export function WorkerDashboardClient({
             <Card className="border-emerald-300 bg-emerald-50/50 dark:bg-emerald-950/30">
               <p className="flex items-center gap-2 text-sm font-extrabold text-emerald-900 dark:text-emerald-200">
                 <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
-                Identity Verified (Simulated DigiLocker •••• {worker.ekycLast4 || "8812"}) — 20/20 pts
+                Identity Verified (Simulated DigiLocker •••• {worker.ekycLast4 || "8812"}) — 20/20
+                pts
               </p>
             </Card>
           )}

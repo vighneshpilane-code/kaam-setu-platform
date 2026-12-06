@@ -108,7 +108,14 @@ export function BrandBridgeIcon({ size = 32, className = "" }: IconProps) {
     >
       <rect width="40" height="40" rx="10" fill="url(#ksBrandGrad)" />
       <defs>
-        <linearGradient id="ksBrandGrad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+        <linearGradient
+          id="ksBrandGrad"
+          x1="0"
+          y1="0"
+          x2="40"
+          y2="40"
+          gradientUnits="userSpaceOnUse"
+        >
           <stop stopColor="#D95D00" />
           <stop offset="1" stopColor="#0D6E6E" />
         </linearGradient>

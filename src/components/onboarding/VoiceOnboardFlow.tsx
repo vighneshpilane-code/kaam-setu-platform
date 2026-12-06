@@ -5,11 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { CheckCircle2, MessageSquare, Mic, MicOff, Shield, Sparkles, Volume2 } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
 import { Badge, Button, Card, NativeDialog } from "@/components/ui/Primitives";
-import {
-  detectBrowserCapabilities,
-  speakText,
-  stopSpeaking,
-} from "@/lib/web/capabilities";
+import { detectBrowserCapabilities, speakText, stopSpeaking } from "@/lib/web/capabilities";
 import { secureFetch } from "@/lib/web/secure-fetch";
 import { TRADES, type LocaleCode, type TradeType, type WorkPreference } from "@/lib/types";
 
@@ -90,7 +86,11 @@ export function VoiceOnboardFlow({
     };
   }, []);
 
-  const runExtraction = async (opts: { audioBase64?: string; mimeType?: string; text?: string }) => {
+  const runExtraction = async (opts: {
+    audioBase64?: string;
+    mimeType?: string;
+    text?: string;
+  }) => {
     setExtracting(true);
     setErrorMsg(null);
     try {
@@ -283,12 +283,7 @@ export function VoiceOnboardFlow({
             {sessionEmail || sessionPhone || "Authenticated Session"}
           </strong>
         </span>
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          onClick={() => setWaBotOpen((v) => !v)}
-        >
+        <Button type="button" size="sm" variant="outline" onClick={() => setWaBotOpen((v) => !v)}>
           <MessageSquare className="h-4 w-4 text-emerald-700" aria-hidden="true" />
           WhatsApp Voice Bot Preview (Demo)
         </Button>
@@ -308,7 +303,8 @@ export function VoiceOnboardFlow({
           </div>
           <div className="mt-3 space-y-2 rounded-xl border border-emerald-200 bg-[var(--ks-bg-card)] p-3">
             <p className="rounded-lg bg-emerald-100/70 p-2 font-semibold text-emerald-950 dark:bg-emerald-900/40 dark:text-emerald-100">
-              <strong>Worker (Voice Note 0:24):</strong> &ldquo;{SAMPLE_VOICE_SCRIPTS[locale]}&rdquo;
+              <strong>Worker (Voice Note 0:24):</strong> &ldquo;{SAMPLE_VOICE_SCRIPTS[locale]}
+              &rdquo;
             </p>
             <p className="rounded-lg bg-[var(--ks-bg-subtle)] p-2">
               <strong>KAAM-SETU Bot:</strong> Work Passport minted! Verified Trade:{" "}
@@ -426,9 +422,7 @@ export function VoiceOnboardFlow({
           {readBackSummary && (
             <output className="block rounded-xl border border-[var(--ks-teal)]/40 bg-[var(--ks-teal-soft)] p-3 text-sm font-semibold">
               {readBackSummary}{" "}
-              {providerTag && (
-                <span className="ml-2 text-xs opacity-75">({providerTag})</span>
-              )}
+              {providerTag && <span className="ml-2 text-xs opacity-75">({providerTag})</span>}
             </output>
           )}
         </div>
@@ -618,8 +612,8 @@ export function VoiceOnboardFlow({
                 className="h-5 w-5"
               />
               <span>
-                DPDP Consent: I own my Work Passport and agree to hide my phone until a job hire
-                is confirmed.
+                DPDP Consent: I own my Work Passport and agree to hide my phone until a job hire is
+                confirmed.
               </span>
             </label>
             <button
@@ -651,8 +645,14 @@ export function VoiceOnboardFlow({
             You control your digital Work Passport.
           </p>
           <ul className="ks-checklist list-disc space-y-1.5 pl-5">
-            <li>Your mobile number stays masked on public discovery & QR scans until you accept a hire.</li>
-            <li>Simulated eKYC badge never stores raw Aadhaar numbers — only a demo verification token.</li>
+            <li>
+              Your mobile number stays masked on public discovery & QR scans until you accept a
+              hire.
+            </li>
+            <li>
+              Simulated eKYC badge never stores raw Aadhaar numbers — only a demo verification
+              token.
+            </li>
             <li>You can export your portable Work Resume PDF and QR credential anytime.</li>
           </ul>
           <Button
