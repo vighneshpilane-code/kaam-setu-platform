@@ -2,7 +2,16 @@
 
 import React, { useRef, useState } from "react";
 import { useLocale } from "next-intl";
-import { Camera, GripVertical, Maximize2, ShieldAlert, Sparkles, Upload } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  Camera,
+  GripVertical,
+  Maximize2,
+  ShieldAlert,
+  Sparkles,
+  Upload,
+} from "lucide-react";
 import { Badge, Button, Card } from "@/components/ui/Primitives";
 import { detectBrowserCapabilities } from "@/lib/web/capabilities";
 import { enqueueOfflineAction } from "@/lib/web/idb-queue";
@@ -150,17 +159,8 @@ export function PortfolioManager({
     }
   };
 
-  const handleDrop = async (targetId: string) => {
-    if (!draggedId || draggedId === targetId) return;
-    const next = [...items];
-    const fromIdx = next.findIndex((i) => i.id === draggedId);
-    const toIdx = next.findIndex((i) => i.id === targetId);
-    if (fromIdx < 0 || toIdx < 0) return;
-    const [moved] = next.splice(fromIdx, 1);
-    next.splice(toIdx, 0, moved!);
+  const persistOrder = async (next: PortfolioItem[]) => {
     setItems(next);
-    setDraggedId(null);
-
     await secureFetch("/api/portfolio", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -169,6 +169,27 @@ export function PortfolioManager({
         orderedIds: next.map((i) => i.id),
       }),
     });
+  };
+
+  const handleDrop = async (targetId: string) => {
+    if (!draggedId || draggedId === targetId) return;
+    const next = [...items];
+    const fromIdx = next.findIndex((i) => i.id === draggedId);
+    const toIdx = next.findIndex((i) => i.id === targetId);
+    if (fromIdx < 0 || toIdx < 0) return;
+    const [moved] = next.splice(fromIdx, 1);
+    next.splice(toIdx, 0, moved!);
+    setDraggedId(null);
+    await persistOrder(next);
+  };
+
+  const moveItem = async (index: number, delta: -1 | 1) => {
+    const targetIdx = index + delta;
+    if (targetIdx < 0 || targetIdx >= items.length) return;
+    const next = [...items];
+    const [moved] = next.splice(index, 1);
+    next.splice(targetIdx, 0, moved!);
+    await persistOrder(next);
   };
 
   const openFullscreenGallery = async () => {
@@ -258,7 +279,7 @@ export function PortfolioManager({
       )}
 
       <div ref={galleryRef} className="grid gap-4 md:grid-cols-2">
-        {items.map((item) => (
+        {items.map((item, idx) => (
           <article
             key={item.id}
             draggable={editable}
@@ -273,6 +294,7 @@ export function PortfolioManager({
                 preload="metadata"
                 poster={item.videoPosterUrl || "/images/hero-poster.svg"}
                 src={item.afterUrl}
+                aria-label={`Site demonstration video: ${item.title}`}
                 className="aspect-video w-full rounded-xl bg-black object-cover"
               >
                 <track
@@ -298,12 +320,35 @@ export function PortfolioManager({
                 <p className="mt-0.5 text-xs text-[var(--ks-text-secondary)]">{item.description}</p>
               </div>
               {editable && (
-                <span
-                  title="Drag to reorder"
-                  className="cursor-grab rounded-lg border border-[var(--ks-border)] p-1.5 text-[var(--ks-text-secondary)]"
-                >
-                  <GripVertical className="h-4 w-4" aria-hidden="true" />
-                </span>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    disabled={idx === 0}
+                    onClick={() => void moveItem(idx, -1)}
+                    aria-label={`Move ${item.title} earlier`}
+                    title="Move earlier"
+                    className="ks-touch-target inline-flex items-center justify-center rounded-lg border border-[var(--ks-border)] p-1.5 text-[var(--ks-text-secondary)] hover:bg-[var(--ks-bg-subtle)] disabled:opacity-40"
+                  >
+                    <ArrowUp className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={idx === items.length - 1}
+                    onClick={() => void moveItem(idx, 1)}
+                    aria-label={`Move ${item.title} later`}
+                    title="Move later"
+                    className="ks-touch-target inline-flex items-center justify-center rounded-lg border border-[var(--ks-border)] p-1.5 text-[var(--ks-text-secondary)] hover:bg-[var(--ks-bg-subtle)] disabled:opacity-40"
+                  >
+                    <ArrowDown className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                  <span
+                    title="Drag to reorder"
+                    aria-hidden="true"
+                    className="cursor-grab rounded-lg border border-[var(--ks-border)] p-1.5 text-[var(--ks-text-secondary)]"
+                  >
+                    <GripVertical className="h-4 w-4" />
+                  </span>
+                </div>
               )}
             </div>
 

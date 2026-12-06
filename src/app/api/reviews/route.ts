@@ -1,23 +1,19 @@
 import { NextResponse } from "next/server";
-import { requireSession } from "@/lib/auth/session";
 import { demoStore } from "@/lib/demo/store";
 import { dispatchLifecycleNotification } from "@/lib/notifications/dispatch";
 import { getClientIpFromRequest, recordSecurityEvent } from "@/lib/security/audit";
-import { verifyCsrfRequest } from "@/lib/security/csrf";
+import { requireAuthenticatedRoute } from "@/lib/security/route-guard";
 import { sanitizePlainText } from "@/lib/security/sanitize";
 import { syncReviewToSupabase, syncWorkerToSupabase } from "@/lib/supabase/sync";
 import { reviewCreateSchema } from "@/lib/types";
 
 export async function POST(request: Request) {
-  const csrf = verifyCsrfRequest(request);
-  if (!csrf.ok) {
-    return NextResponse.json({ error: csrf.reason || "Invalid CSRF token" }, { status: 403 });
-  }
-
-  const auth = await requireSession("customer");
-  if ("error" in auth) {
-    return NextResponse.json({ error: auth.error }, { status: auth.status });
-  }
+  const guard = await requireAuthenticatedRoute(request, {
+    requireCsrf: true,
+    roles: ["customer"],
+  });
+  if (!guard.ok) return guard.response;
+  const auth = { session: guard.session };
 
   const ip = getClientIpFromRequest(request);
   const ua = request.headers.get("user-agent");

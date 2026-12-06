@@ -141,7 +141,13 @@ export function QrScanner() {
 
       {scanning && (
         <div className="space-y-2">
-          <video ref={videoRef} playsInline muted className="max-h-64 w-full rounded-xl bg-black" />
+          <video
+            ref={videoRef}
+            playsInline
+            muted
+            aria-label="QR code camera scanner viewfinder"
+            className="max-h-64 w-full rounded-xl bg-black"
+          />
           <div id="ks-qr-reader" className="w-full" />
         </div>
       )}

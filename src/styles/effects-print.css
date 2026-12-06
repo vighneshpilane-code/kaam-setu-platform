@@ -1,0 +1,106 @@
+/* View Transitions, Scroll Animations, Dialog & Print Media Styles */
+@layer components {
+  ::view-transition-old(root) {
+    animation: ksVtOut 180ms ease forwards;
+  }
+
+  ::view-transition-new(root) {
+    animation: ksVtIn 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  @keyframes ksVtOut {
+    to {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+
+  @keyframes ksVtIn {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes ksFadeLift {
+    from {
+      opacity: 0;
+      transform: translateY(18px) scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    .ks-scroll-reveal {
+      animation: ksFadeLift linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 26%;
+    }
+  }
+
+  dialog.ks-dialog {
+    margin: auto;
+    width: min(94vw, 680px);
+    max-height: 90svh;
+    overflow-y: auto;
+    border: 1.5px solid var(--ks-border);
+    border-radius: var(--ks-radius-lg);
+    padding: var(--ks-space-6);
+    background: var(--ks-bg-card);
+    color: var(--ks-text-primary);
+    box-shadow: 0 24px 64px rgb(0 0 0 / 0.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Print Stylesheet: CR80 ID Card (85.6mm x 53.98mm) and Work Resume (A4) */
+@layer print {
+  @media print {
+    body {
+      background: #ffffff !important;
+      color: #000000 !important;
+    }
+
+    header,
+    nav,
+    footer,
+    .ks-no-print,
+    .ks-bottom-nav {
+      display: none !important;
+    }
+
+    .ks-print-cr80 {
+      width: 85.6mm !important;
+      height: 53.98mm !important;
+      page-break-inside: avoid;
+      border: 1px solid #14212b !important;
+      box-shadow: none !important;
+    }
+
+    .ks-print-a4 {
+      width: 100% !important;
+      max-width: 210mm !important;
+      margin: 0 auto !important;
+      padding: 8mm !important;
+      box-shadow: none !important;
+      border: none !important;
+    }
+  }
+}

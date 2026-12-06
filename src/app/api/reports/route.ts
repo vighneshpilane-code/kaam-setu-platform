@@ -1,10 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { requireSession } from "@/lib/auth/session";
 import { demoStore } from "@/lib/demo/store";
 import { getClientIpFromRequest, recordSecurityEvent } from "@/lib/security/audit";
-import { verifyCsrfRequest } from "@/lib/security/csrf";
-import { checkRateLimit } from "@/lib/security/rate-limit";
+import { enforceRouteRateLimit, requireAuthenticatedRoute } from "@/lib/security/route-guard";
 import { sanitizePlainText } from "@/lib/security/sanitize";
 
 const reportSchema = z.object({
@@ -15,24 +13,17 @@ const reportSchema = z.object({
 });
 
 export async function POST(request: Request) {
-  const csrf = verifyCsrfRequest(request);
-  if (!csrf.ok) {
-    return NextResponse.json({ error: csrf.reason || "Invalid CSRF token" }, { status: 403 });
-  }
-
-  const auth = await requireSession();
-  if ("error" in auth) {
-    return NextResponse.json({ error: auth.error }, { status: auth.status });
-  }
+  const guard = await requireAuthenticatedRoute(request, { requireCsrf: true });
+  if (!guard.ok) return guard.response;
 
   const ip = getClientIpFromRequest(request);
-  const rl = checkRateLimit(`report:${ip}`, 15, 60_000);
-  if (!rl.allowed) {
-    return NextResponse.json(
-      { error: "Too many reports submitted. Wait briefly." },
-      { status: 429 }
-    );
-  }
+  const limited = enforceRouteRateLimit(
+    `report:${guard.session.userId}:${ip}`,
+    15,
+    60_000,
+    "Too many reports submitted. Wait briefly."
+  );
+  if (limited) return limited;
 
   try {
     const body = reportSchema.parse(await request.json());
@@ -43,8 +34,8 @@ export async function POST(request: Request) {
       details: sanitizePlainText(body.details, 800),
     });
     await recordSecurityEvent({
-      actorId: auth.session.userId,
-      actorRole: auth.session.role,
+      actorId: guard.session.userId,
+      actorRole: guard.session.role,
       eventType: "safety.report_filed",
       targetType: body.targetType,
       targetId: body.targetId,
