@@ -6,11 +6,24 @@ import { useLocale } from "next-intl";
 import { Compass, List, MapPin, Scale, Search, ShieldCheck, Sparkles, Star } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { TradeIcon } from "@/components/icons/TradeIcons";
+import {
+  ActiveSkillsBar,
+  SkillsMultiSelectPanel,
+  SkillsMultiSelectTrigger,
+} from "@/components/workers/SkillsMultiSelect";
 import { Badge, Button, Card, NativeDialog, SkeletonBlock } from "@/components/ui/Primitives";
 import { formatInr } from "@/lib/format";
 import { haversineDistanceKm, resolveCoordinates } from "@/lib/geo/distance";
 import { requestCurrentLocation } from "@/lib/web/capabilities";
 import { secureFetch } from "@/lib/web/secure-fetch";
+import {
+  extractSkillFacets,
+  normalizeSkillKey,
+  orderWorkerSkillsForDisplay,
+  pruneUnavailableSkills,
+  workerMatchesSkills,
+  type SkillMatchMode,
+} from "@/lib/workers/skills-filter";
 import { TRADES, type LocaleCode, type TradeType, type WorkerProfile } from "@/lib/types";
 
 const DynamicWorkerMap = dynamic(() => import("./WorkerMap"), {
@@ -32,9 +45,18 @@ interface SmartMatchHit {
   whyMatch: string;
 }
 
-export function WorkerDiscoveryClient({ initialWorkers }: { initialWorkers: WorkerProfile[] }) {
+export function WorkerDiscoveryClient({
+  initialWorkers,
+  initialTrade = "all",
+}: {
+  initialWorkers: WorkerProfile[];
+  initialTrade?: TradeType | "all";
+}) {
   const locale = useLocale() as LocaleCode;
-  const [trade, setTrade] = useState<TradeType | "all">("all");
+  const [trade, setTrade] = useState<TradeType | "all">(initialTrade);
+  const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
+  const [skillMatchMode, setSkillMatchMode] = useState<SkillMatchMode>("all");
+  const [skillsOpen, setSkillsOpen] = useState<boolean>(false);
   const [city, setCity] = useState<string>("all");
   const [availability, setAvailability] = useState<string>("all");
   const [minTrust, setMinTrust] = useState<number>(0);
@@ -50,6 +72,50 @@ export function WorkerDiscoveryClient({ initialWorkers }: { initialWorkers: Work
   const [smartMatches, setSmartMatches] = useState<SmartMatchHit[] | null>(null);
   const [compareCodes, setCompareCodes] = useState<string[]>([]);
   const [compareOpen, setCompareOpen] = useState(false);
+
+  const skillFacets = useMemo(
+    () => extractSkillFacets(initialWorkers, trade),
+    [initialWorkers, trade]
+  );
+
+  const handleTradeChange = (nextTrade: TradeType | "all") => {
+    setTrade(nextTrade);
+    const nextFacets = extractSkillFacets(initialWorkers, nextTrade);
+    setSelectedSkills((prev) => pruneUnavailableSkills(prev, nextFacets));
+  };
+
+  const toggleSkill = (skill: string) => {
+    const key = normalizeSkillKey(skill);
+    setSelectedSkills((prev) => {
+      const exists = prev.some((s) => normalizeSkillKey(s) === key);
+      if (exists) return prev.filter((s) => normalizeSkillKey(s) !== key);
+      return [...prev, skill];
+    });
+  };
+
+  const resetAllFilters = () => {
+    setTrade("all");
+    setSelectedSkills([]);
+    setSkillMatchMode("all");
+    setCity("all");
+    setAvailability("all");
+    setMinTrust(0);
+    setMinExp(0);
+    setMinRating(0);
+    setMaxKm(50);
+    setUserLocation(null);
+    setGeoNotice(null);
+  };
+
+  const hasActiveFilters =
+    trade !== "all" ||
+    selectedSkills.length > 0 ||
+    city !== "all" ||
+    availability !== "all" ||
+    minTrust > 0 ||
+    minExp > 0 ||
+    minRating > 0 ||
+    userLocation !== null;
 
   const refPoint = useMemo(() => {
     if (userLocation) return userLocation;
@@ -67,6 +133,7 @@ export function WorkerDiscoveryClient({ initialWorkers }: { initialWorkers: Work
       }))
       .filter(({ worker, distanceKm }) => {
         if (trade !== "all" && worker.primaryTrade !== trade) return false;
+        if (!workerMatchesSkills(worker.skills, selectedSkills, skillMatchMode)) return false;
         if (city !== "all" && worker.city.toLowerCase() !== city.toLowerCase()) return false;
         if (availability !== "all" && worker.availability !== availability) return false;
         if (worker.trustScore < minTrust) return false;
@@ -76,7 +143,19 @@ export function WorkerDiscoveryClient({ initialWorkers }: { initialWorkers: Work
         return true;
       })
       .sort((a, b) => b.worker.trustScore - a.worker.trustScore);
-  }, [initialWorkers, trade, city, availability, minTrust, minExp, minRating, maxKm, refPoint]);
+  }, [
+    initialWorkers,
+    trade,
+    selectedSkills,
+    skillMatchMode,
+    city,
+    availability,
+    minTrust,
+    minExp,
+    minRating,
+    maxKm,
+    refPoint,
+  ]);
 
   const handleSemanticSearch = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -187,7 +266,7 @@ export function WorkerDiscoveryClient({ initialWorkers }: { initialWorkers: Work
           <select
             aria-label="Filter by trade"
             value={trade}
-            onChange={(e) => setTrade(e.target.value as TradeType | "all")}
+            onChange={(e) => handleTradeChange(e.target.value as TradeType | "all")}
             className="ks-touch-target rounded-xl border border-[var(--ks-border)] bg-[var(--ks-bg-card)] px-3 text-sm capitalize"
           >
             <option value="all">All Trades</option>
@@ -262,6 +341,12 @@ export function WorkerDiscoveryClient({ initialWorkers }: { initialWorkers: Work
 
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
+            <SkillsMultiSelectTrigger
+              open={skillsOpen}
+              selectedCount={selectedSkills.length}
+              availableCount={skillFacets.length}
+              onToggleOpen={() => setSkillsOpen((prev) => !prev)}
+            />
             <Button type="button" size="sm" variant="outline" onClick={handleNearMe}>
               <Compass className="h-4 w-4 text-[var(--ks-teal)]" aria-hidden="true" />
               Workers Near Me
@@ -307,7 +392,49 @@ export function WorkerDiscoveryClient({ initialWorkers }: { initialWorkers: Work
             </Button>
           </div>
         </div>
+
+        <ActiveSkillsBar
+          selectedSkills={selectedSkills}
+          matchMode={skillMatchMode}
+          onRemoveSkill={toggleSkill}
+          onClear={() => setSelectedSkills([])}
+        />
+
+        {skillsOpen && (
+          <SkillsMultiSelectPanel
+            facets={skillFacets}
+            selectedSkills={selectedSkills}
+            matchMode={skillMatchMode}
+            tradeLabel={trade === "all" ? "all trades" : trade}
+            onToggleSkill={toggleSkill}
+            onChangeMatchMode={setSkillMatchMode}
+            onClear={() => setSelectedSkills([])}
+            onClose={() => setSkillsOpen(false)}
+          />
+        )}
       </Card>
+
+      <div
+        data-testid="discovery-results-summary"
+        className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[var(--ks-text-secondary)] tabular-nums"
+      >
+        <span>
+          Showing{" "}
+          <strong className="font-extrabold text-[var(--ks-text-primary)]">
+            {filteredWorkers.length}
+          </strong>{" "}
+          of {initialWorkers.length} verified workers
+        </span>
+        {hasActiveFilters && (
+          <button
+            type="button"
+            onClick={resetAllFilters}
+            className="font-bold text-[var(--ks-saffron-strong)] underline-offset-2 hover:underline"
+          >
+            Reset all filters
+          </button>
+        )}
+      </div>
 
       {smartMatches && (
         <section aria-labelledby="smart-match-heading" className="space-y-3">
@@ -363,9 +490,41 @@ export function WorkerDiscoveryClient({ initialWorkers }: { initialWorkers: Work
           workers={filteredWorkers.map((x) => x.worker)}
           center={refPoint}
         />
+      ) : filteredWorkers.length === 0 ? (
+        <Card className="space-y-3 py-10 text-center">
+          <p className="text-base font-extrabold text-[var(--ks-text-primary)]">
+            No workers match your current filters
+          </p>
+          <p className="mx-auto max-w-md text-sm text-[var(--ks-text-secondary)]">
+            {selectedSkills.length > 1 && skillMatchMode === "all"
+              ? "Try switching sub-skills to 'Match any' or removing a skill filter to broaden results."
+              : "Try clearing one or more filters to discover more verified workers."}
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+            {selectedSkills.length > 1 && skillMatchMode === "all" && (
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                onClick={() => setSkillMatchMode("any")}
+              >
+                Switch to Match Any Skill
+              </Button>
+            )}
+            <Button type="button" size="sm" variant="outline" onClick={resetAllFilters}>
+              Reset All Filters
+            </Button>
+          </div>
+        </Card>
       ) : (
-        <div className="ks-worker-grid">
-          {filteredWorkers.map(({ worker, distanceKm }) => (
+        <div data-testid="worker-discovery-grid" className="ks-worker-grid">
+          {filteredWorkers.map(({ worker, distanceKm }) => {
+            const displaySkills = orderWorkerSkillsForDisplay(
+              worker.skills,
+              selectedSkills,
+              3
+            );
+            return (
             <article key={worker.id} className="ks-card-container">
               <div className="ks-card-inner">
                 <div className="ks-card-header">
@@ -412,9 +571,9 @@ export function WorkerDiscoveryClient({ initialWorkers }: { initialWorkers: Work
                     </Badge>
                   )}
                   <Badge tone="neutral">{worker.availability}</Badge>
-                  {worker.skills.slice(0, 2).map((sk) => (
-                    <Badge key={sk} tone="neutral">
-                      {sk}
+                  {displaySkills.map(({ skill, matched }) => (
+                    <Badge key={skill} tone={matched ? "teal" : "neutral"}>
+                      {skill}
                     </Badge>
                   ))}
                 </div>
@@ -448,7 +607,8 @@ export function WorkerDiscoveryClient({ initialWorkers }: { initialWorkers: Work
                 </div>
               </div>
             </article>
-          ))}
+            );
+          })}
         </div>
       )}
 
