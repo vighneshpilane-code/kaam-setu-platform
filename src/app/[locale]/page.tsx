@@ -2,6 +2,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { ArrowRight, Mic, QrCode, Search, ShieldCheck, Sparkles, Star } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { TradeIcon } from "@/components/icons/TradeIcons";
+import { HeroPassportLoader } from "@/components/home/HeroPassportLoader";
 import { Badge, Card } from "@/components/ui/Primitives";
 import { QrScanner } from "@/components/workers/QrScanner";
 import { demoStore } from "@/lib/demo/store";
@@ -56,43 +57,46 @@ export default async function HomePage() {
             </div>
           </div>
 
-          {/* Media + Captions showcase */}
-          <figure className="space-y-2 rounded-2xl border border-[var(--ks-border)] bg-[var(--ks-bg-card)] p-3">
-            <picture>
-              <source srcSet="/images/hero-poster.svg" sizes="(max-width: 768px) 100vw, 45vw" type="image/svg+xml" />
-              <img
-                src="/images/hero-poster.svg"
-                srcSet="/images/hero-poster.svg 800w"
-                sizes="(max-width: 768px) 100vw, 45vw"
-                alt="KAAM-SETU Verified Digital Work Passport overview"
-                width={800}
-                height={450}
-                fetchPriority="high"
-                decoding="async"
-                className="aspect-video w-full rounded-xl object-cover"
-              />
-            </picture>
-            <details className="rounded-xl bg-[var(--ks-bg-subtle)] px-3 py-2 text-xs">
-              <summary className="cursor-pointer font-bold text-[var(--ks-teal-strong)]">
-                Multilingual Captions & Site Intro Track (EN / HI / MR)
-              </summary>
-              <video
-                controls
-                preload="metadata"
-                poster="/images/hero-poster.svg"
-                aria-label="KAAM-SETU voice introduction"
-                className="mt-2 aspect-video w-full rounded-lg bg-black"
-              >
-                <track kind="captions" src="/captions/voice-intro-hi.vtt" srcLang="hi" label="हिंदी" default />
-                <track kind="captions" src="/captions/voice-intro-mr.vtt" srcLang="mr" label="मराठी" />
-                <track kind="captions" src="/captions/voice-intro-en.vtt" srcLang="en" label="English" />
-              </video>
-            </details>
-            <figcaption className="flex items-center justify-between px-1 text-xs font-semibold text-[var(--ks-text-secondary)]">
-              <span>{t("brand.tagline")}</span>
-              <span>WCAG 2.2 AA · 3G Ready</span>
-            </figcaption>
-          </figure>
+          {/* Media + Captions showcase + Animated Live Passport Flow */}
+          <div className="space-y-3">
+            <HeroPassportLoader />
+            <figure className="space-y-2 rounded-2xl border border-[var(--ks-border)] bg-[var(--ks-bg-card)] p-3">
+              <picture>
+                <source srcSet="/images/hero-poster.svg" sizes="(max-width: 768px) 100vw, 45vw" type="image/svg+xml" />
+                <img
+                  src="/images/hero-poster.svg"
+                  srcSet="/images/hero-poster.svg 800w"
+                  sizes="(max-width: 768px) 100vw, 45vw"
+                  alt="KAAM-SETU Verified Digital Work Passport overview"
+                  width={800}
+                  height={450}
+                  fetchPriority="high"
+                  decoding="async"
+                  className="aspect-video w-full rounded-xl object-cover"
+                />
+              </picture>
+              <details className="rounded-xl bg-[var(--ks-bg-subtle)] px-3 py-2 text-xs">
+                <summary className="cursor-pointer font-bold text-[var(--ks-teal-strong)]">
+                  Multilingual Captions & Site Intro Track (EN / HI / MR)
+                </summary>
+                <video
+                  controls
+                  preload="metadata"
+                  poster="/images/hero-poster.svg"
+                  aria-label="KAAM-SETU voice introduction"
+                  className="mt-2 aspect-video w-full rounded-lg bg-black"
+                >
+                  <track kind="captions" src="/captions/voice-intro-hi.vtt" srcLang="hi" label="हिंदी" default />
+                  <track kind="captions" src="/captions/voice-intro-mr.vtt" srcLang="mr" label="मराठी" />
+                  <track kind="captions" src="/captions/voice-intro-en.vtt" srcLang="en" label="English" />
+                </video>
+              </details>
+              <figcaption className="flex items-center justify-between px-1 text-xs font-semibold text-[var(--ks-text-secondary)]">
+                <span>{t("brand.tagline")}</span>
+                <span>WCAG 2.2 AA · 3G Ready</span>
+              </figcaption>
+            </figure>
+          </div>
         </div>
       </section>
 
@@ -107,13 +111,14 @@ export default async function HomePage() {
           </Link>
         </div>
         <div className="ks-snap-carousel">
-          {TRADES.map((trade) => (
+          {TRADES.map((trade, index) => (
             <Link
               key={trade}
               href={`/workers?trade=${trade}`}
-              className="ks-touch-target flex min-w-[132px] flex-col items-center gap-2 rounded-2xl border border-[var(--ks-border)] bg-[var(--ks-bg-card)] p-4 text-center shadow-[var(--ks-shadow-sm)] transition hover:border-[var(--ks-saffron)]"
+              style={{ "--ks-stagger": index } as React.CSSProperties}
+              className="ks-touch-target ks-stagger-item ks-trade-card flex min-w-[132px] flex-col items-center gap-2 rounded-2xl border border-[var(--ks-border)] bg-[var(--ks-bg-card)] p-4 text-center shadow-[var(--ks-shadow-sm)] hover:border-[var(--ks-saffron)]"
             >
-              <div className="grid h-12 w-12 place-items-center rounded-xl bg-[var(--ks-saffron-soft)] text-[var(--ks-saffron-strong)]">
+              <div className="ks-trade-icon grid h-12 w-12 place-items-center rounded-xl bg-[var(--ks-saffron-soft)] text-[var(--ks-saffron-strong)]">
                 <TradeIcon trade={trade} size={26} />
               </div>
               <span className="text-sm font-extrabold capitalize">{t(`trades.${trade}`)}</span>

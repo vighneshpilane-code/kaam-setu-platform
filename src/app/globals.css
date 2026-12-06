@@ -179,16 +179,152 @@
   }
 
   .ks-hero-gradient {
+    position: relative;
+    overflow: hidden;
     background:
       radial-gradient(circle at 85% 15%, color-mix(in srgb, var(--ks-saffron) 18%, transparent), transparent 45%),
       radial-gradient(circle at 12% 85%, color-mix(in srgb, var(--ks-teal) 18%, transparent), transparent 48%),
       var(--ks-bg-page);
   }
 
-  @keyframes ksFadeLift {
+  .ks-hero-gradient::before {
+    content: "";
+    position: absolute;
+    inset: -20%;
+    pointer-events: none;
+    background: radial-gradient(
+      circle at 60% 35%,
+      color-mix(in srgb, var(--ks-gold) 14%, transparent),
+      transparent 48%
+    );
+    animation: ksAmbientFloat 12s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+
+  .ks-hero-gradient > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  @keyframes ksAmbientFloat {
+    from {
+      transform: translate3d(-2%, -1%, 0) scale(1);
+    }
+    to {
+      transform: translate3d(2%, 2%, 0) scale(1.06);
+    }
+  }
+
+  /* Staggered tactile trade & card entrance */
+  @keyframes ksPopIn {
     from {
       opacity: 0;
-      transform: translateY(14px);
+      transform: translateY(12px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .ks-stagger-item {
+    animation: ksPopIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--ks-stagger, 0) * 65ms);
+  }
+
+  .ks-trade-card {
+    transition:
+      transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.25s ease,
+      border-color 0.2s ease;
+  }
+
+  .ks-trade-card:hover {
+    transform: translateY(-4px) scale(1.02);
+    box-shadow: var(--ks-shadow-glow);
+  }
+
+  .ks-trade-card:hover .ks-trade-icon {
+    transform: scale(1.1) rotate(-4deg);
+  }
+
+  .ks-trade-icon {
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Acoustic microphone ripple rings */
+  @keyframes ksMicRipple {
+    0% {
+      transform: scale(0.95);
+      opacity: 0.65;
+    }
+    100% {
+      transform: scale(1.55);
+      opacity: 0;
+    }
+  }
+
+  .ks-mic-active {
+    position: relative;
+  }
+
+  .ks-mic-active::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: inherit;
+    border: 2px solid var(--ks-danger);
+    animation: ksMicRipple 1.3s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+    pointer-events: none;
+  }
+
+  /* Metallic shimmer sweep on verified ribbon */
+  @keyframes ksRibbonSweep {
+    0% {
+      transform: translateX(-120%) skewX(-18deg);
+    }
+    45%,
+    100% {
+      transform: translateX(220%) skewX(-18deg);
+    }
+  }
+
+  .ks-verified-ribbon {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .ks-verified-ribbon::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 45%;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.35), transparent);
+    animation: ksRibbonSweep 4.5s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  /* View Transitions API cross-fade & subtle vertical shift */
+  ::view-transition-old(root) {
+    animation: ksVtOut 180ms ease forwards;
+  }
+
+  ::view-transition-new(root) {
+    animation: ksVtIn 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  @keyframes ksVtOut {
+    to {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+
+  @keyframes ksVtIn {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
     }
     to {
       opacity: 1;
@@ -196,11 +332,22 @@
     }
   }
 
+  @keyframes ksFadeLift {
+    from {
+      opacity: 0;
+      transform: translateY(18px) scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
   @supports (animation-timeline: view()) {
     .ks-scroll-reveal {
       animation: ksFadeLift linear both;
       animation-timeline: view();
-      animation-range: entry 0% cover 24%;
+      animation-range: entry 0% cover 26%;
     }
   }
 

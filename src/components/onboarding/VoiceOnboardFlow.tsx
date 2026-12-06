@@ -298,7 +298,7 @@ export function VoiceOnboardFlow() {
               size="lg"
               variant="danger"
               onClick={stopVoiceCapture}
-              className="w-full animate-pulse sm:w-auto"
+              className="ks-mic-active w-full sm:w-auto"
             >
               <MicOff className="h-5 w-5" aria-hidden="true" />
               {t("micStop")}

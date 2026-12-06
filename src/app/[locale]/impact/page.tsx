@@ -1,5 +1,5 @@
 import { Award, Briefcase, Clock, Mic, TrendingUp, Users } from "lucide-react";
-import { MotionReveal } from "@/components/ui/MotionWrap";
+import { MotionStaggerGroup, MotionStaggerItem } from "@/components/ui/MotionWrap";
 import { Badge, Card } from "@/components/ui/Primitives";
 import { demoStore } from "@/lib/demo/store";
 import { formatInr } from "@/lib/format";
@@ -17,77 +17,89 @@ export default function ImpactDashboardPage() {
         <p className="mt-1 text-sm text-[var(--ks-text-secondary)]">{metrics.disclaimer}</p>
       </div>
 
-      <MotionReveal className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <Card>
-          <div className="flex items-center justify-between text-[var(--ks-saffron)]">
-            <span className="text-xs font-extrabold uppercase">Workers Onboarded</span>
-            <Users className="h-5 w-5" aria-hidden="true" />
-          </div>
-          <p className="mt-2 text-3xl font-extrabold">
-            {metrics.workersOnboardedTotal.toLocaleString("en-IN")}
-          </p>
-          <p className="text-xs text-[var(--ks-text-secondary)]">
-            Includes {metrics.liveDemoWorkers} live interactive worker profiles across 6 cities
-          </p>
-        </Card>
+      <MotionStaggerGroup className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <MotionStaggerItem>
+          <Card>
+            <div className="flex items-center justify-between text-[var(--ks-saffron)]">
+              <span className="text-xs font-extrabold uppercase">Workers Onboarded</span>
+              <Users className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <p className="mt-2 text-3xl font-extrabold">
+              {metrics.workersOnboardedTotal.toLocaleString("en-IN")}
+            </p>
+            <p className="text-xs text-[var(--ks-text-secondary)]">
+              Includes {metrics.liveDemoWorkers} live interactive worker profiles across 6 cities
+            </p>
+          </Card>
+        </MotionStaggerItem>
 
-        <Card>
-          <div className="flex items-center justify-between text-[var(--ks-teal)]">
-            <span className="text-xs font-extrabold uppercase">Jobs Completed & Confirmed</span>
-            <Briefcase className="h-5 w-5" aria-hidden="true" />
-          </div>
-          <p className="mt-2 text-3xl font-extrabold">
-            {metrics.jobsCompletedTotal.toLocaleString("en-IN")}
-          </p>
-          <p className="text-xs text-[var(--ks-text-secondary)]">
-            {metrics.liveCompletedJobs} live ledger completions with verified reviews
-          </p>
-        </Card>
+        <MotionStaggerItem>
+          <Card>
+            <div className="flex items-center justify-between text-[var(--ks-teal)]">
+              <span className="text-xs font-extrabold uppercase">Jobs Completed & Confirmed</span>
+              <Briefcase className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <p className="mt-2 text-3xl font-extrabold">
+              {metrics.jobsCompletedTotal.toLocaleString("en-IN")}
+            </p>
+            <p className="text-xs text-[var(--ks-text-secondary)]">
+              {metrics.liveCompletedJobs} live ledger completions with verified reviews
+            </p>
+          </Card>
+        </MotionStaggerItem>
 
-        <Card>
-          <div className="flex items-center justify-between text-emerald-700">
-            <span className="text-xs font-extrabold uppercase">Avg Earnings Uplift</span>
-            <TrendingUp className="h-5 w-5" aria-hidden="true" />
-          </div>
-          <p className="mt-2 text-3xl font-extrabold">+{metrics.avgEarningsUpliftPercent}%</p>
-          <p className="text-xs text-[var(--ks-text-secondary)]">
-            Driven by Fair-Wage Guard & transparent portfolio credibility
-          </p>
-        </Card>
+        <MotionStaggerItem>
+          <Card>
+            <div className="flex items-center justify-between text-emerald-700">
+              <span className="text-xs font-extrabold uppercase">Avg Earnings Uplift</span>
+              <TrendingUp className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <p className="mt-2 text-3xl font-extrabold">+{metrics.avgEarningsUpliftPercent}%</p>
+            <p className="text-xs text-[var(--ks-text-secondary)]">
+              Driven by Fair-Wage Guard & transparent portfolio credibility
+            </p>
+          </Card>
+        </MotionStaggerItem>
 
-        <Card>
-          <div className="flex items-center justify-between text-[var(--ks-saffron)]">
-            <span className="text-xs font-extrabold uppercase">Voice-Created Profiles</span>
-            <Mic className="h-5 w-5" aria-hidden="true" />
-          </div>
-          <p className="mt-2 text-3xl font-extrabold">{metrics.voiceCreatedPercent}%</p>
-          <p className="text-xs text-[var(--ks-text-secondary)]">
-            Zero-typing Hindi/Marathi/English voice onboarding share
-          </p>
-        </Card>
+        <MotionStaggerItem>
+          <Card>
+            <div className="flex items-center justify-between text-[var(--ks-saffron)]">
+              <span className="text-xs font-extrabold uppercase">Voice-Created Profiles</span>
+              <Mic className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <p className="mt-2 text-3xl font-extrabold">{metrics.voiceCreatedPercent}%</p>
+            <p className="text-xs text-[var(--ks-text-secondary)]">
+              Zero-typing Hindi/Marathi/English voice onboarding share
+            </p>
+          </Card>
+        </MotionStaggerItem>
 
-        <Card>
-          <div className="flex items-center justify-between text-[var(--ks-teal)]">
-            <span className="text-xs font-extrabold uppercase">Avg Voice Onboarding Time</span>
-            <Clock className="h-5 w-5" aria-hidden="true" />
-          </div>
-          <p className="mt-2 text-3xl font-extrabold">{metrics.avgOnboardingSeconds}s</p>
-          <p className="text-xs text-[var(--ks-text-secondary)]">
-            Well under our 60-second low-literacy accessibility target
-          </p>
-        </Card>
+        <MotionStaggerItem>
+          <Card>
+            <div className="flex items-center justify-between text-[var(--ks-teal)]">
+              <span className="text-xs font-extrabold uppercase">Avg Voice Onboarding Time</span>
+              <Clock className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <p className="mt-2 text-3xl font-extrabold">{metrics.avgOnboardingSeconds}s</p>
+            <p className="text-xs text-[var(--ks-text-secondary)]">
+              Well under our 60-second low-literacy accessibility target
+            </p>
+          </Card>
+        </MotionStaggerItem>
 
-        <Card>
-          <div className="flex items-center justify-between text-amber-700">
-            <span className="text-xs font-extrabold uppercase">Average Trust Score</span>
-            <Award className="h-5 w-5" aria-hidden="true" />
-          </div>
-          <p className="mt-2 text-3xl font-extrabold">{metrics.avgTrustScore} / 100</p>
-          <p className="text-xs text-[var(--ks-text-secondary)]">
-            Open 6-component scoring with zero black-box weights
-          </p>
-        </Card>
-      </MotionReveal>
+        <MotionStaggerItem>
+          <Card>
+            <div className="flex items-center justify-between text-amber-700">
+              <span className="text-xs font-extrabold uppercase">Average Trust Score</span>
+              <Award className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <p className="mt-2 text-3xl font-extrabold">{metrics.avgTrustScore} / 100</p>
+            <p className="text-xs text-[var(--ks-text-secondary)]">
+              Open 6-component scoring with zero black-box weights
+            </p>
+          </Card>
+        </MotionStaggerItem>
+      </MotionStaggerGroup>
 
       <Card>
         <h2 className="text-lg font-extrabold">City-Wise Live Worker Cohort Breakdown</h2>
