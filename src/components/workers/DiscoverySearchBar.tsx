@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import { Compass, List, MapPin, Scale, Search, Sparkles } from "lucide-react";
 import {
   ActiveSkillsBar,
@@ -55,6 +56,9 @@ const SAMPLE_QUERIES = [
 ];
 
 export function DiscoverySearchBar(props: DiscoverySearchBarProps) {
+  const t = useTranslations("discovery");
+  const tTrades = useTranslations("trades");
+
   return (
     <Card className="border-2 border-[var(--ks-teal)]/30">
       <form onSubmit={props.onSubmitSearch} className="space-y-3">
@@ -63,7 +67,7 @@ export function DiscoverySearchBar(props: DiscoverySearchBarProps) {
           className="flex items-center gap-2 text-base font-extrabold"
         >
           <Sparkles className="h-5 w-5 text-[var(--ks-saffron)]" aria-hidden="true" />
-          AI Semantic Search & Top-5 Smart Match
+          {t("searchHeading")}
         </label>
         <div className="flex flex-wrap gap-2">
           <input
@@ -71,16 +75,16 @@ export function DiscoverySearchBar(props: DiscoverySearchBarProps) {
             type="search"
             value={props.semanticQuery}
             onChange={(e) => props.setSemanticQuery(e.target.value)}
-            placeholder='Try: "someone who fixes bathroom leaks near Hadapsar"'
-            className="ks-touch-target min-w-[240px] flex-1 rounded-xl border border-[var(--ks-border)] bg-[var(--ks-bg-card)] px-3.5 text-sm"
+            placeholder={t("searchPlaceholder")}
+            className="ks-touch-target min-w-[200px] flex-1 rounded-xl border border-[var(--ks-border)] bg-[var(--ks-bg-card)] px-3.5 text-sm"
           />
           <Button type="submit" disabled={props.matching}>
             <Search className="h-4 w-4" aria-hidden="true" />
-            {props.matching ? "Matching..." : "Smart Match"}
+            {props.matching ? t("matching") : t("smartMatchBtn")}
           </Button>
           {props.hasSmartMatches && (
             <Button type="button" variant="outline" onClick={props.onClearSmartMatches}>
-              Clear AI Match
+              {t("clearMatchBtn")}
             </Button>
           )}
         </div>
@@ -100,26 +104,26 @@ export function DiscoverySearchBar(props: DiscoverySearchBarProps) {
 
       <div className="mt-4 grid gap-3 border-t border-[var(--ks-border)] pt-4 sm:grid-cols-3 lg:grid-cols-6">
         <select
-          aria-label="Filter by trade"
+          aria-label={t("allTrades")}
           value={props.trade}
           onChange={(e) => props.onTradeChange(e.target.value as TradeType | "all")}
           className="ks-touch-target rounded-xl border border-[var(--ks-border)] bg-[var(--ks-bg-card)] px-3 text-sm capitalize"
         >
-          <option value="all">All Trades</option>
-          {TRADES.map((t) => (
-            <option key={t} value={t}>
-              {t}
+          <option value="all">{t("allTrades")}</option>
+          {TRADES.map((tr) => (
+            <option key={tr} value={tr}>
+              {tTrades(tr)}
             </option>
           ))}
         </select>
 
         <select
-          aria-label="Filter by city"
+          aria-label={t("allCities")}
           value={props.city}
           onChange={(e) => props.onCityChange(e.target.value)}
           className="ks-touch-target rounded-xl border border-[var(--ks-border)] bg-[var(--ks-bg-card)] px-3 text-sm"
         >
-          <option value="all">All 6 Cities</option>
+          <option value="all">{t("allCities")}</option>
           <option value="Pune">Pune</option>
           <option value="Mumbai">Mumbai</option>
           <option value="Nagpur">Nagpur</option>
@@ -129,46 +133,46 @@ export function DiscoverySearchBar(props: DiscoverySearchBarProps) {
         </select>
 
         <select
-          aria-label="Filter by availability"
+          aria-label={t("anyAvailability")}
           value={props.availability}
           onChange={(e) => props.setAvailability(e.target.value)}
           className="ks-touch-target rounded-xl border border-[var(--ks-border)] bg-[var(--ks-bg-card)] px-3 text-sm"
         >
-          <option value="all">Any Availability</option>
-          <option value="available">Available Now</option>
-          <option value="busy">Busy</option>
+          <option value="all">{t("anyAvailability")}</option>
+          <option value="available">{t("availableNow")}</option>
+          <option value="busy">{t("busy")}</option>
         </select>
 
         <select
-          aria-label="Minimum Trust Score"
+          aria-label={t("anyTrust")}
           value={props.minTrust}
           onChange={(e) => props.setMinTrust(Number(e.target.value))}
           className="ks-touch-target rounded-xl border border-[var(--ks-border)] bg-[var(--ks-bg-card)] px-3 text-sm"
         >
-          <option value={0}>Any Trust Score</option>
-          <option value={60}>Trust 60+</option>
-          <option value={80}>Trusted Pro (80+)</option>
+          <option value={0}>{t("anyTrust")}</option>
+          <option value={60}>{t("trust60")}</option>
+          <option value={80}>{t("trust80")}</option>
         </select>
 
         <select
-          aria-label="Minimum Experience"
+          aria-label={t("anyExperience")}
           value={props.minExp}
           onChange={(e) => props.setMinExp(Number(e.target.value))}
           className="ks-touch-target rounded-xl border border-[var(--ks-border)] bg-[var(--ks-bg-card)] px-3 text-sm"
         >
-          <option value={0}>Any Experience</option>
-          <option value={5}>5+ yrs</option>
-          <option value={10}>10+ yrs</option>
+          <option value={0}>{t("anyExperience")}</option>
+          <option value={5}>{t("exp5")}</option>
+          <option value={10}>{t("exp10")}</option>
         </select>
 
         <select
-          aria-label="Minimum Rating & Distance"
+          aria-label={t("anyRating")}
           value={props.minRating}
           onChange={(e) => props.setMinRating(Number(e.target.value))}
           className="ks-touch-target rounded-xl border border-[var(--ks-border)] bg-[var(--ks-bg-card)] px-3 text-sm"
         >
-          <option value={0}>Any Rating</option>
-          <option value={4.5}>4.5★ & above</option>
+          <option value={0}>{t("anyRating")}</option>
+          <option value={4.5}>{t("rating45")}</option>
         </select>
       </div>
 
@@ -182,10 +186,10 @@ export function DiscoverySearchBar(props: DiscoverySearchBarProps) {
           />
           <Button type="button" size="sm" variant="outline" onClick={props.onNearMe}>
             <Compass className="h-4 w-4 text-[var(--ks-teal)]" aria-hidden="true" />
-            Workers Near Me
+            {t("nearMeBtn")}
           </Button>
           <label className="flex items-center gap-2 text-xs font-bold">
-            Max km: {props.maxKm}
+            {t("maxKmLabel", { km: props.maxKm })}
             <input
               type="range"
               min={5}
@@ -200,11 +204,11 @@ export function DiscoverySearchBar(props: DiscoverySearchBarProps) {
           )}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {props.compareCount > 0 && (
             <Button type="button" size="sm" variant="secondary" onClick={props.onOpenCompare}>
               <Scale className="h-4 w-4" aria-hidden="true" />
-              Compare ({props.compareCount}/3)
+              {t("compareBtn", { count: props.compareCount })}
             </Button>
           )}
           <Button
@@ -214,7 +218,7 @@ export function DiscoverySearchBar(props: DiscoverySearchBarProps) {
             onClick={() => props.setViewMode("list")}
           >
             <List className="h-4 w-4" aria-hidden="true" />
-            List
+            {t("listView")}
           </Button>
           <Button
             type="button"
@@ -223,7 +227,7 @@ export function DiscoverySearchBar(props: DiscoverySearchBarProps) {
             onClick={() => props.setViewMode("map")}
           >
             <MapPin className="h-4 w-4" aria-hidden="true" />
-            Map
+            {t("mapView")}
           </Button>
         </div>
       </div>
@@ -240,7 +244,7 @@ export function DiscoverySearchBar(props: DiscoverySearchBarProps) {
           facets={props.skillFacets}
           selectedSkills={props.selectedSkills}
           matchMode={props.skillMatchMode}
-          tradeLabel={props.trade === "all" ? "all trades" : props.trade}
+          tradeLabel={props.trade === "all" ? t("allTrades") : tTrades(props.trade)}
           onToggleSkill={props.onToggleSkill}
           onChangeMatchMode={props.setSkillMatchMode}
           onClear={props.onClearSkills}

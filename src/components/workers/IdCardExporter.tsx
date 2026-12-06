@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { CreditCard, FileText, Nfc, Printer, Share2 } from "lucide-react";
 import { Button, Card } from "@/components/ui/Primitives";
 import { shareWorkPassport, writePassportToNfcTag } from "@/lib/web/capabilities";
@@ -9,6 +9,8 @@ import { secureFetch } from "@/lib/web/secure-fetch";
 import type { LocaleCode, WorkerProfile } from "@/lib/types";
 
 export function IdCardExporter({ worker }: { worker: WorkerProfile }) {
+  const t = useTranslations("passport");
+  const tTrades = useTranslations("trades");
   const locale = useLocale() as LocaleCode;
   const [qrSvg, setQrSvg] = useState("");
   const [verifyUrl, setVerifyUrl] = useState(`/verify/${worker.workerCode}`);
@@ -129,7 +131,7 @@ export function IdCardExporter({ worker }: { worker: WorkerProfile }) {
       <div className="ks-no-print flex flex-wrap gap-2.5">
         <Button type="button" size="sm" onClick={exportCr80Pdf} disabled={exporting}>
           <CreditCard className="h-4 w-4" aria-hidden="true" />
-          Export CR80 ID PDF
+          {t("exportCr80")}
         </Button>
         <Button
           type="button"
@@ -139,7 +141,7 @@ export function IdCardExporter({ worker }: { worker: WorkerProfile }) {
           disabled={exporting}
         >
           <FileText className="h-4 w-4" aria-hidden="true" />
-          Work Resume PDF ({locale.toUpperCase()})
+          {t("workResumePdf", { locale: locale.toUpperCase() })}
         </Button>
         <Button
           type="button"
@@ -154,11 +156,11 @@ export function IdCardExporter({ worker }: { worker: WorkerProfile }) {
           }
         >
           <Share2 className="h-4 w-4" aria-hidden="true" />
-          WhatsApp / Share
+          {t("shareBtn")}
         </Button>
         <Button type="button" size="sm" variant="outline" onClick={() => window.print()}>
           <Printer className="h-4 w-4" aria-hidden="true" />
-          Print Card
+          {t("printBtn")}
         </Button>
         <Button
           type="button"
@@ -170,7 +172,7 @@ export function IdCardExporter({ worker }: { worker: WorkerProfile }) {
           }}
         >
           <Nfc className="h-4 w-4" aria-hidden="true" />
-          Tap NFC
+          {t("nfcBtn")}
         </Button>
       </div>
 
@@ -187,16 +189,19 @@ export function IdCardExporter({ worker }: { worker: WorkerProfile }) {
       >
         <div>
           <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#D95D00]">
-            KAAM-SETU · DIGITAL WORK PASSPORT
+            {t("cr80Header")}
           </p>
           <p className="mt-0.5 text-base font-extrabold">{worker.displayName}</p>
           <p className="text-xs font-semibold capitalize text-[#0D6E6E]">
-            {worker.primaryTrade} · {worker.area}, {worker.city}
+            {tTrades(worker.primaryTrade)} · {worker.area}, {worker.city}
           </p>
           <p className="mt-1.5 font-mono text-[11px] font-bold">{worker.workerCode}</p>
           <p className="mt-1 text-[11px] font-bold">
-            Trust: {worker.trustScore}/100 · {worker.completedJobsCount} Jobs ·{" "}
-            {worker.kycVerified ? "eKYC (Sim)" : "Phone Verified"}
+            {t("cr80Stats", {
+              score: worker.trustScore,
+              jobs: worker.completedJobsCount,
+              kyc: worker.kycVerified ? t("ekycShort") : t("phoneVerified"),
+            })}
           </p>
         </div>
         <div
@@ -210,14 +215,14 @@ export function IdCardExporter({ worker }: { worker: WorkerProfile }) {
           <div ref={resumeRef} className="space-y-3 p-2">
             <div className="border-b border-slate-300 pb-2">
               <p className="text-xs font-extrabold uppercase tracking-wider text-[#D95D00]">
-                KAAM-SETU VERIFIED WORK RESUME ({locale.toUpperCase()})
+                {t("resumeHeader", { locale: locale.toUpperCase() })}
               </p>
               <h3 className="text-xl font-extrabold">{resumeData.headline}</h3>
               <p className="mt-1 text-sm text-slate-700">{resumeData.summaryParagraph}</p>
             </div>
             <div>
               <h4 className="text-xs font-extrabold uppercase text-slate-500">
-                Verified Work Highlights
+                {t("resumeHighlights")}
               </h4>
               <ul className="mt-1 list-disc space-y-1 pl-5 text-sm">
                 {resumeData.verifiedHighlights.map((h) => (

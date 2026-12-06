@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import { haversineDistanceKm, resolveCoordinates } from "@/lib/geo/distance";
 import { requestCurrentLocation } from "@/lib/web/capabilities";
 import { secureFetch } from "@/lib/web/secure-fetch";
@@ -34,6 +35,7 @@ export function useWorkerDiscovery({
   initialWorkers: WorkerProfile[];
   initialTrade?: TradeType | "all";
 }) {
+  const t = useTranslations("discovery");
   const [trade, setTrade] = useState<TradeType | "all">(initialTrade);
   const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
   const [skillMatchMode, setSkillMatchMode] = useState<SkillMatchMode>("all");
@@ -162,17 +164,15 @@ export function useWorkerDiscovery({
   };
 
   const handleNearMe = async () => {
-    setGeoNotice("Requesting GPS permission...");
+    setGeoNotice(t("gpsRequesting"));
     const loc = await requestCurrentLocation();
     if (loc) {
       setUserLocation({ lat: loc.lat, lng: loc.lng });
       setCity("all");
-      setGeoNotice(
-        `Using live GPS (${loc.lat.toFixed(3)}, ${loc.lng.toFixed(3)}) within ${maxKm} km`
-      );
+      setGeoNotice(t("gpsLive", { lat: loc.lat.toFixed(3), lng: loc.lng.toFixed(3), km: maxKm }));
     } else {
       setCity("Pune");
-      setGeoNotice("GPS denied or unavailable — fell back to manual Pune area filter.");
+      setGeoNotice(t("gpsFallback"));
     }
   };
 

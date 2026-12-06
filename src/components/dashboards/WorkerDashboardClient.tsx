@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { Bell, CheckCircle2, RefreshCw, ShieldCheck, UploadCloud } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { PortfolioManager } from "@/components/portfolio/PortfolioManager";
@@ -9,7 +10,7 @@ import { IdCardExporter } from "@/components/workers/IdCardExporter";
 import { formatDateLocalized } from "@/lib/format";
 import { flushOfflineQueue, listOfflineQueue } from "@/lib/web/idb-queue";
 import { secureFetch } from "@/lib/web/secure-fetch";
-import type { JobApplication, NotificationItem, WorkerProfile } from "@/lib/types";
+import type { JobApplication, LocaleCode, NotificationItem, WorkerProfile } from "@/lib/types";
 
 export function WorkerDashboardClient({
   initialWorker,
@@ -20,11 +21,13 @@ export function WorkerDashboardClient({
   applications: JobApplication[];
   notifications: NotificationItem[];
 }) {
+  const t = useTranslations("workerDash");
+  const locale = useLocale() as LocaleCode;
   const [worker, setWorker] = useState<WorkerProfile>(initialWorker);
   const [last4, setLast4] = useState("4821");
   const [kycBusy, setKycBusy] = useState(false);
   const [queueCount, setQueueCount] = useState(0);
-  const [pushStatus, setPushStatus] = useState<string>("Enable Push Alerts");
+  const [pushStatus, setPushStatus] = useState<string>(t("enablePush"));
   const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
@@ -44,7 +47,7 @@ export function WorkerDashboardClient({
       const json = (await res.json()) as { worker?: WorkerProfile; simulatedNotice?: string };
       if (json.worker) {
         setWorker(json.worker);
-        setNotice(json.simulatedNotice || "Simulated eKYC verified!");
+        setNotice(json.simulatedNotice || t("ekycSuccess"));
       }
     } finally {
       setKycBusy(false);
@@ -53,19 +56,19 @@ export function WorkerDashboardClient({
 
   const subscribePush = async () => {
     if (!("Notification" in window)) {
-      setPushStatus("Push unsupported (use n8n webhook fallback)");
+      setPushStatus(t("pushUnsupported"));
       return;
     }
     const permission = await Notification.requestPermission();
     if (permission !== "granted") {
-      setPushStatus("Notifications blocked (n8n webhook fallback active)");
+      setPushStatus(t("pushBlocked"));
       return;
     }
     try {
       const reg = await navigator.serviceWorker.ready;
       const vapid = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
       if (!vapid) {
-        setPushStatus("Browser alerts enabled (Demo n8n fallback)");
+        setPushStatus(t("pushDemoAlerts"));
         return;
       }
       const sub = await reg.pushManager.subscribe({
@@ -81,9 +84,9 @@ export function WorkerDashboardClient({
           keys: raw.keys,
         }),
       });
-      setPushStatus("Web Push Subscribed!");
+      setPushStatus(t("pushSubscribed"));
     } catch {
-      setPushStatus("Push enabled (Demo mode)");
+      setPushStatus(t("pushDemoMode"));
     }
   };
 
@@ -91,7 +94,7 @@ export function WorkerDashboardClient({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <Badge tone="saffron">Worker Hub · {worker.workerCode}</Badge>
+          <Badge tone="saffron">{t("hubBadge", { code: worker.workerCode })}</Badge>
           <h1 className="mt-1 text-2xl font-extrabold">{worker.displayName}</h1>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -106,11 +109,11 @@ export function WorkerDashboardClient({
             onClick={async () => {
               const res = await flushOfflineQueue();
               setQueueCount(res.remaining);
-              setNotice(`Synced ${res.synced} queued item(s).`);
+              setNotice(t("syncedNotice", { count: res.synced }));
             }}
           >
             <RefreshCw className="h-4 w-4" aria-hidden="true" />
-            Offline Queue ({queueCount})
+            {t("offlineQueueBtn", { count: queueCount })}
           </Button>
         </div>
       </div>
@@ -124,7 +127,7 @@ export function WorkerDashboardClient({
       <div className="grid gap-6 lg:grid-cols-2">
         <ks-trust-meter
           score={String(worker.trustScore)}
-          label="My Live Trust Score"
+          label={t("liveTrustLabel")}
           breakdown={JSON.stringify(worker.trustBreakdown.components)}
         />
 
@@ -133,12 +136,10 @@ export function WorkerDashboardClient({
             <Card className="border-2 border-amber-400 bg-amber-50/60 dark:bg-amber-950/30">
               <h2 className="flex items-center gap-2 text-base font-extrabold">
                 <ShieldCheck className="h-5 w-5 text-[var(--ks-saffron)]" aria-hidden="true" />
-                Unlock +15 Trust Points via Simulated DigiLocker eKYC
+                {t("ekycTitle")}
               </h2>
-              <p className="mt-1 text-xs text-[var(--ks-text-secondary)]">
-                Demo simulation only — never stores real Aadhaar numbers.
-              </p>
-              <form onSubmit={runSimulatedEkyc} className="mt-3 flex gap-2">
+              <p className="mt-1 text-xs text-[var(--ks-text-secondary)]">{t("ekycNote")}</p>
+              <form onSubmit={runSimulatedEkyc} className="mt-3 flex flex-wrap gap-2">
                 <input
                   type="text"
                   pattern="\d{4}"
@@ -149,16 +150,15 @@ export function WorkerDashboardClient({
                   className="ks-touch-target w-32 rounded-xl border border-[var(--ks-border)] bg-[var(--ks-bg-card)] px-3 font-mono"
                 />
                 <Button type="submit" disabled={kycBusy}>
-                  {kycBusy ? "Verifying..." : "Verify Demo eKYC"}
+                  {kycBusy ? t("ekycVerifying") : t("ekycVerifyBtn")}
                 </Button>
               </form>
             </Card>
           ) : (
             <Card className="border-emerald-300 bg-emerald-50/50 dark:bg-emerald-950/30">
               <p className="flex items-center gap-2 text-sm font-extrabold text-emerald-900 dark:text-emerald-200">
-                <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
-                Identity Verified (Simulated DigiLocker •••• {worker.ekycLast4 || "8812"}) — 20/20
-                pts
+                <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" />
+                <span>{t("ekycDoneBanner", { last4: worker.ekycLast4 || "8812" })}</span>
               </p>
             </Card>
           )}
@@ -179,25 +179,27 @@ export function WorkerDashboardClient({
         <Card>
           <h2 className="flex items-center gap-2 text-lg font-extrabold">
             <UploadCloud className="h-5 w-5 text-[var(--ks-saffron)]" aria-hidden="true" />
-            My Job Applications ({applications.length})
+            {t("applicationsTitle", { count: applications.length })}
           </h2>
           <div className="mt-3 space-y-2.5">
             {applications.map((app) => (
               <div
                 key={app.id}
-                className="flex items-center justify-between rounded-xl border border-[var(--ks-border)] p-3 text-sm"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--ks-border)] p-3 text-sm"
               >
                 <div>
                   <Badge tone="teal" className="uppercase">
                     {app.status}
                   </Badge>
-                  <p className="mt-1 font-bold">Job #{app.jobId.slice(-4)}</p>
+                  <p className="mt-1 font-bold">
+                    {t("jobItemLabel", { code: app.jobId.slice(-4) })}
+                  </p>
                 </div>
                 <Link
                   href={`/jobs/${app.jobId}`}
                   className="text-xs font-bold text-[var(--ks-saffron)] underline"
                 >
-                  Open Pipeline
+                  {t("openPipeline")}
                 </Link>
               </div>
             ))}
@@ -207,7 +209,7 @@ export function WorkerDashboardClient({
         <Card>
           <h2 className="flex items-center gap-2 text-lg font-extrabold">
             <Bell className="h-5 w-5 text-[var(--ks-teal)]" aria-hidden="true" />
-            Notifications Feed ({notifications.length})
+            {t("notificationsTitle", { count: notifications.length })}
           </h2>
           <div className="mt-3 space-y-2.5">
             {notifications.map((n) => (
@@ -215,9 +217,9 @@ export function WorkerDashboardClient({
                 key={n.id}
                 className="rounded-xl border border-[var(--ks-border)] bg-[var(--ks-bg-subtle)] p-3 text-xs"
               >
-                <div className="flex items-center justify-between font-extrabold">
+                <div className="flex flex-wrap items-center justify-between gap-1 font-extrabold">
                   <span>{n.title}</span>
-                  <time dateTime={n.createdAt}>{formatDateLocalized(n.createdAt, "en")}</time>
+                  <time dateTime={n.createdAt}>{formatDateLocalized(n.createdAt, locale)}</time>
                 </div>
                 <p className="mt-1 text-[var(--ks-text-secondary)]">{n.body}</p>
               </div>

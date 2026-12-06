@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Check, ChevronDown, ChevronUp, Search, SlidersHorizontal, X } from "lucide-react";
 import {
   filterSkillFacets,
@@ -20,6 +21,8 @@ export function SkillsMultiSelectTrigger({
   availableCount: number;
   onToggleOpen: () => void;
 }) {
+  const t = useTranslations("discovery");
+
   return (
     <button
       type="button"
@@ -35,7 +38,7 @@ export function SkillsMultiSelectTrigger({
       <span className="inline-flex items-center gap-2">
         <SlidersHorizontal className="h-4 w-4 shrink-0" aria-hidden="true" />
         <span className="tabular-nums">
-          {selectedCount > 0 ? `Skills (${selectedCount})` : `Skills (${availableCount})`}
+          {t("skillsTriggerCount", { count: selectedCount > 0 ? selectedCount : availableCount })}
         </span>
       </span>
       {open ? (
@@ -66,6 +69,7 @@ export function SkillsMultiSelectPanel({
   onClear: () => void;
   onClose: () => void;
 }) {
+  const t = useTranslations("discovery");
   const [search, setSearch] = useState("");
 
   const selectedKeySet = useMemo(
@@ -84,14 +88,12 @@ export function SkillsMultiSelectPanel({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-sm font-extrabold text-[var(--ks-text-primary)]">
-            Filter by specific sub-skills{" "}
+            {t("skillsHeading")}{" "}
             <span className="font-semibold capitalize text-[var(--ks-text-secondary)]">
               ({tradeLabel})
             </span>
           </p>
-          <p className="text-xs text-[var(--ks-text-secondary)]">
-            Select one or more skills to drill down beyond the primary trade.
-          </p>
+          <p className="text-xs text-[var(--ks-text-secondary)]">{t("skillsSubtitle")}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -110,7 +112,7 @@ export function SkillsMultiSelectPanel({
                   : "text-[var(--ks-text-secondary)] hover:text-[var(--ks-text-primary)]"
               }`}
             >
-              Match all
+              {t("matchAll")}
             </button>
             <button
               type="button"
@@ -122,7 +124,7 @@ export function SkillsMultiSelectPanel({
                   : "text-[var(--ks-text-secondary)] hover:text-[var(--ks-text-primary)]"
               }`}
             >
-              Match any
+              {t("matchAny")}
             </button>
           </div>
 
@@ -132,7 +134,7 @@ export function SkillsMultiSelectPanel({
               onClick={onClear}
               className="min-h-[38px] whitespace-nowrap rounded-lg border border-[var(--ks-border)] bg-[var(--ks-bg-card)] px-3 text-xs font-bold text-[var(--ks-text-primary)] hover:bg-[var(--ks-bg-subtle)]"
             >
-              Clear skills
+              {t("clearSkills")}
             </button>
           )}
 
@@ -141,12 +143,11 @@ export function SkillsMultiSelectPanel({
             onClick={onClose}
             className="min-h-[38px] whitespace-nowrap rounded-lg bg-[var(--ks-ink)] px-3.5 text-xs font-bold text-white hover:opacity-90"
           >
-            Done
+            {t("doneBtn")}
           </button>
         </div>
       </div>
 
-      {/* Sub-skill search box */}
       <div className="relative">
         <Search
           className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ks-text-secondary)]"
@@ -154,18 +155,17 @@ export function SkillsMultiSelectPanel({
         />
         <input
           type="search"
-          aria-label="Search sub-skills"
+          aria-label={t("searchSkillsAria")}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search sub-skills (e.g. bathroom waterproofing, CPVC, MCB panel, modular kitchen)..."
+          placeholder={t("searchSkillsPlaceholder")}
           className="min-h-[42px] w-full rounded-xl border border-[var(--ks-border)] bg-[var(--ks-bg-card)] pl-9 pr-3 text-sm"
         />
       </div>
 
-      {/* Multi-select sub-skill options */}
       {visibleFacets.length === 0 ? (
         <p className="py-3 text-center text-xs font-semibold text-[var(--ks-text-secondary)]">
-          No sub-skills match &ldquo;{search}&rdquo;.
+          {t("noSkillsMatch", { query: search })}
         </p>
       ) : (
         <div
@@ -223,6 +223,7 @@ export function ActiveSkillsBar({
   onRemoveSkill: (skill: string) => void;
   onClear: () => void;
 }) {
+  const t = useTranslations("discovery");
   if (selectedSkills.length === 0) return null;
 
   return (
@@ -231,14 +232,14 @@ export function ActiveSkillsBar({
       className="mt-3 flex flex-wrap items-center gap-2 border-t border-[var(--ks-border)] pt-3"
     >
       <span className="text-xs font-bold text-[var(--ks-text-secondary)]">
-        Active skills ({matchMode === "all" ? "match all" : "match any"}):
+        {t("activeSkillsPrefix", { mode: matchMode === "all" ? t("matchAll") : t("matchAny") })}
       </span>
       {selectedSkills.map((skill) => (
         <button
           key={normalizeSkillKey(skill)}
           type="button"
           onClick={() => onRemoveSkill(skill)}
-          aria-label={`Remove skill filter ${skill}`}
+          aria-label={t("removeSkillAria", { skill })}
           className="inline-flex min-h-[34px] items-center gap-1.5 whitespace-nowrap rounded-lg border border-[var(--ks-teal)]/40 bg-[var(--ks-teal-soft)] px-2.5 text-xs font-bold text-[var(--ks-teal-strong)] transition-colors hover:border-[var(--ks-teal)]"
         >
           <span>{skill}</span>
@@ -250,7 +251,7 @@ export function ActiveSkillsBar({
         onClick={onClear}
         className="ml-auto text-xs font-bold text-[var(--ks-saffron-strong)] underline-offset-2 hover:underline"
       >
-        Clear skills
+        {t("clearSkills")}
       </button>
     </div>
   );

@@ -2,7 +2,7 @@
 
 import React from "react";
 import dynamic from "next/dynamic";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { DiscoverySearchBar } from "@/components/workers/DiscoverySearchBar";
 import { SmartMatchResults } from "@/components/workers/SmartMatchResults";
 import { useWorkerDiscovery } from "@/components/workers/useWorkerDiscovery";
@@ -23,6 +23,7 @@ export function WorkerDiscoveryClient({
   initialWorkers: WorkerProfile[];
   initialTrade?: TradeType | "all";
 }) {
+  const t = useTranslations("discovery");
   const locale = useLocale() as LocaleCode;
   const state = useWorkerDiscovery({ initialWorkers, initialTrade });
 
@@ -79,11 +80,10 @@ export function WorkerDiscoveryClient({
         className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[var(--ks-text-secondary)] tabular-nums"
       >
         <span>
-          Showing{" "}
-          <strong className="font-extrabold text-[var(--ks-text-primary)]">
-            {state.filteredWorkers.length}
-          </strong>{" "}
-          of {initialWorkers.length} verified workers
+          {t("showingSummary", {
+            filtered: state.filteredWorkers.length,
+            total: initialWorkers.length,
+          })}
         </span>
         {state.hasActiveFilters && (
           <button
@@ -91,7 +91,7 @@ export function WorkerDiscoveryClient({
             onClick={state.resetAllFilters}
             className="font-bold text-[var(--ks-saffron-strong)] underline-offset-2 hover:underline"
           >
-            Reset all filters
+            {t("resetAll")}
           </button>
         )}
       </div>
@@ -106,12 +106,12 @@ export function WorkerDiscoveryClient({
       ) : state.filteredWorkers.length === 0 ? (
         <Card className="space-y-3 py-10 text-center">
           <p className="text-base font-extrabold text-[var(--ks-text-primary)]">
-            No workers match your current filters
+            {t("emptyTitle")}
           </p>
           <p className="mx-auto max-w-md text-sm text-[var(--ks-text-secondary)]">
             {state.selectedSkills.length > 1 && state.skillMatchMode === "all"
-              ? "Try switching sub-skills to 'Match any' or removing a skill filter to broaden results."
-              : "Try clearing one or more filters to discover more verified workers."}
+              ? t("emptyMultiHint")
+              : t("emptyDefaultHint")}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
             {state.selectedSkills.length > 1 && state.skillMatchMode === "all" && (
@@ -121,11 +121,11 @@ export function WorkerDiscoveryClient({
                 variant="secondary"
                 onClick={() => state.setSkillMatchMode("any")}
               >
-                Switch to Match Any Skill
+                {t("switchMatchAny")}
               </Button>
             )}
             <Button type="button" size="sm" variant="outline" onClick={state.resetAllFilters}>
-              Reset All Filters
+              {t("resetFiltersBtn")}
             </Button>
           </div>
         </Card>

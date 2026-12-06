@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import { ShieldCheck, Star } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { TradeIcon } from "@/components/icons/TradeIcons";
@@ -24,20 +25,29 @@ export function WorkerProfileCard({
   isCompared: boolean;
   onToggleCompare: (code: string) => void;
 }) {
+  const t = useTranslations("discovery");
+  const tPass = useTranslations("passport");
+  const tTrades = useTranslations("trades");
   const displaySkills = orderWorkerSkillsForDisplay(worker.skills, selectedSkills, 3);
+  const availLabel =
+    worker.availability === "available"
+      ? t("availableNow")
+      : worker.availability === "busy"
+        ? t("busy")
+        : t("offline");
 
   return (
     <article className="ks-card-container">
       <div className="ks-card-inner">
         <div className="ks-card-header">
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 items-center gap-3">
             <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[var(--ks-saffron-soft)] text-[var(--ks-saffron-strong)]">
               <TradeIcon trade={worker.primaryTrade} size={24} />
             </div>
-            <div>
-              <h3 className="text-base font-extrabold">{worker.displayName}</h3>
+            <div className="min-w-0">
+              <h3 className="truncate text-base font-extrabold">{worker.displayName}</h3>
               <p className="text-xs font-semibold capitalize text-[var(--ks-text-secondary)]">
-                {worker.primaryTrade} · {worker.area}, {worker.city}
+                {tTrades(worker.primaryTrade)} · {worker.area}, {worker.city}
                 {distanceKm !== null ? ` (${distanceKm.toFixed(1)} km)` : ""}
               </p>
             </div>
@@ -47,15 +57,21 @@ export function WorkerProfileCard({
 
         <div className="ks-card-metrics grid grid-cols-3 gap-2 rounded-xl bg-[var(--ks-bg-subtle)] p-2.5 text-center text-xs">
           <div>
-            <span className="block text-[10px] text-[var(--ks-text-secondary)]">Rate</span>
+            <span className="block text-[10px] text-[var(--ks-text-secondary)]">
+              {t("rateLabel")}
+            </span>
             <strong>{formatInr(worker.dailyRateInr, locale)}</strong>
           </div>
           <div>
-            <span className="block text-[10px] text-[var(--ks-text-secondary)]">Jobs</span>
+            <span className="block text-[10px] text-[var(--ks-text-secondary)]">
+              {t("jobsLabel")}
+            </span>
             <strong>{worker.completedJobsCount}</strong>
           </div>
           <div>
-            <span className="block text-[10px] text-[var(--ks-text-secondary)]">Rating</span>
+            <span className="block text-[10px] text-[var(--ks-text-secondary)]">
+              {t("ratingLabel")}
+            </span>
             <strong className="inline-flex items-center gap-0.5">
               <Star className="h-3 w-3 fill-amber-400 text-amber-500" aria-hidden="true" />
               {worker.avgRating.toFixed(1)}
@@ -67,10 +83,10 @@ export function WorkerProfileCard({
           {worker.kycVerified && (
             <Badge tone="success">
               <ShieldCheck className="h-3 w-3" aria-hidden="true" />
-              eKYC (Sim)
+              {tPass("ekycShort")}
             </Badge>
           )}
-          <Badge tone="neutral">{worker.availability}</Badge>
+          <Badge tone="neutral">{availLabel}</Badge>
           {displaySkills.map(({ skill, matched }) => (
             <Badge key={skill} tone={matched ? "teal" : "neutral"}>
               {skill}
@@ -78,7 +94,7 @@ export function WorkerProfileCard({
           ))}
         </div>
 
-        <div className="flex items-center justify-between gap-2 pt-1">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
           <label className="ks-touch-target flex cursor-pointer items-center gap-2 text-xs font-bold">
             <input
               type="checkbox"
@@ -87,21 +103,21 @@ export function WorkerProfileCard({
               onChange={() => onToggleCompare(worker.workerCode)}
               className="h-5 w-5"
             />
-            Compare
+            {t("compareLabel")}
           </label>
 
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Link
               href={`/verify/${worker.workerCode}`}
               className="ks-touch-target inline-flex items-center rounded-xl border border-[var(--ks-border)] px-3 text-xs font-bold"
             >
-              QR Lite
+              {t("qrLiteBtn")}
             </Link>
             <Link
               href={`/workers/${worker.workerCode}`}
               className="ks-touch-target inline-flex items-center rounded-xl bg-[var(--ks-saffron)] px-3.5 text-xs font-bold text-white"
             >
-              Passport
+              {t("passportBtn")}
             </Link>
           </div>
         </div>

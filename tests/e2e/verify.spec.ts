@@ -33,7 +33,7 @@ test.describe("Verification QR, Multilingual (EN/HI/MR), Mobile Layout & Theme P
     // Clear auth session cookies so we test anonymous Worker Lite QR scan behavior
     await page.context().clearCookies();
 
-    // 1. Valid QR link shows Ed25519 Signature Authentic and redacts full worker name
+    // 1. Valid EN QR link shows Ed25519 Signature Authentic and redacts full worker name
     await page.goto(`/verify/KS-MH-PUN-000101?t=${encodeURIComponent(signResp.token!)}`);
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
       /Ed25519 QR Signature Authentic/i
@@ -48,7 +48,27 @@ test.describe("Verification QR, Multilingual (EN/HI/MR), Mobile Layout & Theme P
       /Signature Tampered or Expired/i
     );
 
-    // 3. Unauthenticated plain ID (no QR token) redirects cleanly to /auth
+    // 3. Valid QR link renders localized HI and MR strings without mobile Devanagari overflow
+    const verifyLocaleChecks: Array<{ path: string; expected: RegExp }> = [
+      {
+        path: `/hi/verify/KS-MH-PUN-000101?t=${encodeURIComponent(signResp.token!)}`,
+        expected: /Ed25519 QR हस्ताक्षर प्रमाणित/,
+      },
+      {
+        path: `/mr/verify/KS-MH-PUN-000101?t=${encodeURIComponent(signResp.token!)}`,
+        expected: /Ed25519 QR स्वाक्षरी खरी/,
+      },
+    ];
+    for (const check of verifyLocaleChecks) {
+      await page.goto(check.path);
+      await expect(page.getByRole("heading", { level: 1 })).toContainText(check.expected);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth + 1
+      );
+      expect(overflow).toBe(false);
+    }
+
+    // 4. Unauthenticated plain ID (no QR token) redirects cleanly to /auth
     await page.goto("/verify/KS-MH-PUN-000101");
     await page.waitForURL(/\/auth/);
   });

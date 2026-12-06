@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import { LockOpen, Sparkles } from "lucide-react";
 import { FairChecklistHireDialog, VerifiedReviewDialog } from "@/components/jobs/JobModals";
 import { JobPipelineSection } from "@/components/jobs/JobPipelineSection";
@@ -18,6 +19,8 @@ export function JobDetailClient({
   initialApplications: JobApplication[];
   initialMatches: MatchCandidate[];
 }) {
+  const t = useTranslations("jobs");
+  const tTrades = useTranslations("trades");
   const pipe = useJobPipeline({ job, initialApplications });
 
   return (
@@ -26,12 +29,12 @@ export function JobDetailClient({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap gap-2">
             <Badge tone="saffron" className="capitalize">
-              {job.trade}
+              {tTrades(job.trade)}
             </Badge>
             <Badge tone="teal">
               {job.area}, {job.city}
             </Badge>
-            <Badge tone="neutral">{job.durationDays} day(s)</Badge>
+            <Badge tone="neutral">{t("durationDays", { days: job.durationDays })}</Badge>
           </div>
           <strong className="text-lg font-extrabold text-[var(--ks-teal-strong)]">
             {formatInr(job.budgetMinInr, pipe.locale)} – {formatInr(job.budgetMaxInr, pipe.locale)}
@@ -51,8 +54,8 @@ export function JobDetailClient({
       {pipe.unlockedPhone && (
         <Card className="border-2 border-emerald-400 bg-emerald-50 text-emerald-950">
           <p className="flex items-center gap-2 text-sm font-extrabold">
-            <LockOpen className="h-4 w-4" aria-hidden="true" />
-            Hire Confirmed — Worker Phone Unlocked: {pipe.unlockedPhone}
+            <LockOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{t("unlockedPhoneBanner", { phone: pipe.unlockedPhone })}</span>
           </p>
         </Card>
       )}
@@ -71,14 +74,14 @@ export function JobDetailClient({
       <section aria-labelledby="job-matches-heading" className="space-y-3">
         <h2 id="job-matches-heading" className="flex items-center gap-2 text-xl font-extrabold">
           <Sparkles className="h-5 w-5 text-[var(--ks-saffron)]" aria-hidden="true" />
-          Top 5 AI Smart Matches for This Job
+          {t("topJobMatchesHeading")}
         </h2>
         <div className="grid gap-3 md:grid-cols-2">
           {initialMatches.map((m, i) => (
-            <Card key={m.worker.id} className="flex items-center justify-between gap-3">
-              <div>
+            <Card key={m.worker.id} className="flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0 flex-1">
                 <Badge tone="saffron">
-                  #{i + 1} · {m.totalScore}% match
+                  {t("matchPercent", { rank: i + 1, score: m.totalScore })}
                 </Badge>
                 <h3 className="mt-1 text-base font-extrabold">{m.worker.displayName}</h3>
                 <p className="text-xs font-semibold text-[var(--ks-teal)]">{m.whyMatch}</p>
@@ -89,7 +92,7 @@ export function JobDetailClient({
                 variant="outline"
                 onClick={() => void pipe.inviteMatchedWorker(m.worker.id, m.whyMatch)}
               >
-                Add to Pipeline
+                {t("addToPipeline")}
               </Button>
             </Card>
           ))}

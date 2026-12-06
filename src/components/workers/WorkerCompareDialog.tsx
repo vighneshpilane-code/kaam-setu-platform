@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import { NativeDialog } from "@/components/ui/Primitives";
 import { formatInr } from "@/lib/format";
 import type { LocaleCode, WorkerProfile } from "@/lib/types";
@@ -16,17 +17,23 @@ export function WorkerCompareDialog({
   workers: WorkerProfile[];
   locale: LocaleCode;
 }) {
+  const t = useTranslations("discovery");
+  const tPass = useTranslations("passport");
+  const tSpot = useTranslations("spotlights");
+
   return (
-    <NativeDialog open={open} onClose={onClose} title={`Compare Workers (${workers.length}/3)`}>
+    <NativeDialog
+      open={open}
+      onClose={onClose}
+      title={t("compareDialogTitle", { count: workers.length })}
+    >
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-left text-sm">
-          <caption className="sr-only">
-            Side-by-side comparison of selected verified worker passports
-          </caption>
+          <caption className="sr-only">{t("compareCaption")}</caption>
           <thead>
             <tr className="border-b border-[var(--ks-border)]">
               <th scope="col" className="p-2">
-                Metric
+                {t("metricCol")}
               </th>
               {workers.map((w) => (
                 <th key={w.id} scope="col" className="p-2 font-extrabold">
@@ -38,7 +45,7 @@ export function WorkerCompareDialog({
           <tbody>
             <tr className="border-b border-[var(--ks-border)]">
               <th scope="row" className="p-2 text-left font-semibold">
-                Trust Score
+                {t("trustScoreRow")}
               </th>
               {workers.map((w) => (
                 <td key={w.id} className="p-2 font-extrabold text-[var(--ks-teal)]">
@@ -48,27 +55,28 @@ export function WorkerCompareDialog({
             </tr>
             <tr className="border-b border-[var(--ks-border)]">
               <th scope="row" className="p-2 text-left font-semibold">
-                Daily Rate
+                {t("dailyRateRow")}
               </th>
               {workers.map((w) => (
                 <td key={w.id} className="p-2">
-                  {formatInr(w.dailyRateInr, locale)}/day
+                  {formatInr(w.dailyRateInr, locale)}
+                  {tSpot("perDay")}
                 </td>
               ))}
             </tr>
             <tr className="border-b border-[var(--ks-border)]">
               <th scope="row" className="p-2 text-left font-semibold">
-                Experience
+                {t("experienceRow")}
               </th>
               {workers.map((w) => (
                 <td key={w.id} className="p-2">
-                  {w.yearsExperience} yrs
+                  {t("yrsUnit", { yrs: w.yearsExperience })}
                 </td>
               ))}
             </tr>
             <tr className="border-b border-[var(--ks-border)]">
               <th scope="row" className="p-2 text-left font-semibold">
-                Confirmed Jobs
+                {t("confirmedJobsRow")}
               </th>
               {workers.map((w) => (
                 <td key={w.id} className="p-2">
@@ -78,11 +86,11 @@ export function WorkerCompareDialog({
             </tr>
             <tr>
               <th scope="row" className="p-2 text-left font-semibold">
-                Identity
+                {t("identityRow")}
               </th>
               {workers.map((w) => (
                 <td key={w.id} className="p-2">
-                  {w.kycVerified ? "eKYC Verified (Sim)" : "Phone Verified"}
+                  {w.kycVerified ? tPass("ekycVerified") : tPass("phoneVerified")}
                 </td>
               ))}
             </tr>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { secureFetch } from "@/lib/web/secure-fetch";
 import type { ApplicationStatus, JobApplication, JobPosting, LocaleCode } from "@/lib/types";
 
@@ -26,6 +26,7 @@ export function useJobPipeline({
   job: JobPosting;
   initialApplications: JobApplication[];
 }) {
+  const t = useTranslations("jobs");
   const locale = useLocale() as LocaleCode;
   const [applications, setApplications] = useState<JobApplication[]>(initialApplications);
   const [hireTarget, setHireTarget] = useState<JobApplication | null>(null);
@@ -116,7 +117,7 @@ export function useJobPipeline({
       error?: string;
     };
     if (!res.ok || !json.application) {
-      setFeedbackMsg(json.error || "Could not update pipeline");
+      setFeedbackMsg(json.error || t("postFailed"));
       return;
     }
     setApplications((prev) =>
@@ -124,8 +125,8 @@ export function useJobPipeline({
     );
     if (json.unlockedPhone) setUnlockedPhone(json.unlockedPhone);
     setFeedbackMsg(
-      `Pipeline updated to "${nextStatus}"${
-        json.workerTrustScore ? ` · Worker Trust Score: ${json.workerTrustScore}/100` : ""
+      `${t("pipelineUpdated", { status: nextStatus })}${
+        json.workerTrustScore ? ` · ${t("trustBadge", { score: json.workerTrustScore })}` : ""
       }`
     );
   };
@@ -142,14 +143,14 @@ export function useJobPipeline({
     });
     const json = (await res.json()) as { application?: JobApplication; error?: string };
     if (!res.ok) {
-      setFeedbackMsg(json.error || "Sign in as the hiring customer to invite workers.");
+      setFeedbackMsg(json.error || t("inviteNeedCustomer"));
       return;
     }
     if (json.application) {
       setApplications((prev) =>
         prev.some((a) => a.id === json.application!.id) ? prev : [json.application!, ...prev]
       );
-      setFeedbackMsg("Worker added to job pipeline as Applied.");
+      setFeedbackMsg(t("inviteAdded"));
     }
   };
 
@@ -173,13 +174,11 @@ export function useJobPipeline({
       error?: string;
     };
     if (!res.ok) {
-      setFeedbackMsg(json.error || "Review failed");
+      setFeedbackMsg(json.error || t("reviewFailed"));
       return;
     }
     setReviewTarget(null);
-    setFeedbackMsg(
-      `Verified ${rating}★ review recorded! Worker Trust Score rose to ${json.workerTrustScore}/100.`
-    );
+    setFeedbackMsg(t("reviewSuccess", { rating, score: json.workerTrustScore ?? 0 }));
     setApplications((prev) =>
       prev.map((a) =>
         a.workerId === reviewTarget.workerId && json.workerTrustScore

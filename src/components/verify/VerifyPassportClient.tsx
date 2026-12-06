@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { CheckCircle2, Lock, ShieldAlert, ShieldCheck } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Badge, Card } from "@/components/ui/Primitives";
@@ -34,6 +35,10 @@ export function VerifyPassportClient({
   serverError?: string;
   isAuthenticated?: boolean;
 }) {
+  const t = useTranslations("verify");
+  const tPass = useTranslations("passport");
+  const tDisc = useTranslations("discovery");
+  const tTrades = useTranslations("trades");
   const [browserCryptoStatus, setBrowserCryptoStatus] = useState<
     "verifying" | "verified_browser" | "unsupported_fallback" | "tampered"
   >(token ? "verifying" : "unsupported_fallback");
@@ -104,19 +109,19 @@ export function VerifyPassportClient({
                 {token
                   ? validOverall
                     ? staleCredential
-                      ? "Signature Authentic — Live Trust Score Updated Since Print"
-                      : "Ed25519 QR Signature Authentic"
-                    : "Signature Tampered or Expired"
-                  : "KAAM-SETU Worker Lite Verification"}
+                      ? t("validStale")
+                      : t("validTitle")
+                    : t("tamperedTitle")
+                  : t("liteTitle")}
               </h1>
               <p className="text-xs text-[var(--ks-text-secondary)]">
                 {token
                   ? browserCryptoStatus === "verified_browser"
-                    ? "Verified offline in-browser via Web Crypto Ed25519 + server jose JWS."
+                    ? t("browserCryptoNote")
                     : serverValid
-                      ? "Verified via server jose Ed25519 public key."
-                      : serverError || "Invalid signature."
-                  : "Instant zero-install passport check via Worker ID."}
+                      ? t("serverCryptoNote")
+                      : serverError || t("tamperedTitle")
+                  : t("liteNote")}
               </p>
             </div>
           </div>
@@ -129,11 +134,14 @@ export function VerifyPassportClient({
           <div>
             <h2 className="text-2xl font-extrabold">{worker.displayName}</h2>
             <p className="text-sm font-semibold capitalize text-[var(--ks-text-secondary)]">
-              {worker.primaryTrade} · {worker.city} · {worker.yearsExperience} yrs
+              {tTrades(worker.primaryTrade)} · {worker.city} ·{" "}
+              {tDisc("yrsUnit", { yrs: worker.yearsExperience })}
             </p>
           </div>
           <div className="text-right">
-            <span className="block text-xs text-[var(--ks-text-secondary)]">Trust Score</span>
+            <span className="block text-xs text-[var(--ks-text-secondary)]">
+              {t("trustScoreLabel")}
+            </span>
             <strong className="text-2xl font-extrabold text-[var(--ks-teal)]">
               {worker.trustScore}/100
             </strong>
@@ -143,17 +151,19 @@ export function VerifyPassportClient({
         <div className="flex flex-wrap gap-2">
           <Badge tone={worker.kycVerified ? "success" : "neutral"}>
             <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-            {worker.kycVerified ? "eKYC Verified (Simulated)" : "Phone Verified"}
+            {worker.kycVerified ? tPass("ekycVerified") : tPass("phoneVerified")}
           </Badge>
-          <Badge tone="saffron">{worker.completedJobsCount} Confirmed Jobs</Badge>
-          <Badge tone="teal">{worker.avgRating.toFixed(1)} ★ Rating</Badge>
+          <Badge tone="saffron">
+            {t("confirmedJobsBadge", { count: worker.completedJobsCount })}
+          </Badge>
+          <Badge tone="teal">{t("ratingBadge", { rating: worker.avgRating.toFixed(1) })}</Badge>
         </div>
 
         {isAuthenticated ? (
           <>
             <ks-trust-meter
               score={String(worker.trustScore)}
-              label="Verified Trust Breakdown"
+              label={t("trustBreakdownLabel")}
               breakdown={JSON.stringify(worker.trustBreakdown.components)}
             />
 
@@ -162,28 +172,27 @@ export function VerifyPassportClient({
                 href={`/workers/${worker.workerCode}`}
                 className="ks-touch-target inline-flex items-center rounded-xl bg-[var(--ks-saffron)] px-5 text-sm font-bold text-white"
               >
-                View Full Work Portfolio
+                {t("viewPortfolioCta")}
               </Link>
               <Link
                 href="/jobs"
                 className="ks-touch-target inline-flex items-center rounded-xl border border-[var(--ks-border)] px-5 text-sm font-bold"
               >
-                Hire / Post Job
+                {t("hirePostJobCta")}
               </Link>
             </div>
           </>
         ) : (
           <div className="space-y-3 rounded-xl border border-[var(--ks-border)] bg-[var(--ks-bg-subtle)] p-4">
             <p className="flex items-center gap-2 text-sm font-bold">
-              <Lock className="h-4 w-4 text-[var(--ks-saffron)]" aria-hidden="true" />
-              Full worker name, locality, portfolio photos, rates & reviews are protected until
-              sign-in.
+              <Lock className="h-4 w-4 shrink-0 text-[var(--ks-saffron)]" aria-hidden="true" />
+              <span>{t("unauthNotice")}</span>
             </p>
             <Link
               href={`/auth?next=/workers/${worker.workerCode}`}
               className="ks-touch-target inline-flex items-center rounded-xl bg-[var(--ks-saffron)] px-5 text-sm font-bold text-white"
             >
-              Sign In with Mobile OTP to View Full Passport
+              {t("signInPassportCta")}
             </Link>
           </div>
         )}

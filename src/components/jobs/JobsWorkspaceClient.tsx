@@ -21,6 +21,7 @@ export function JobsWorkspaceClient({
   sessionRole?: "worker" | "customer";
 }) {
   const t = useTranslations("jobs");
+  const tTrades = useTranslations("trades");
   const locale = useLocale() as LocaleCode;
   const [jobs, setJobs] = useState<JobPosting[]>(initialJobs);
 
@@ -109,14 +110,14 @@ export function JobsWorkspaceClient({
         }),
       });
       const json = (await res.json()) as { ok?: boolean; job?: JobPosting; error?: string };
-      if (!res.ok || !json.job) throw new Error(json.error || "Failed to post job");
+      if (!res.ok || !json.job) throw new Error(json.error || t("postFailed"));
       setJobs((prev) => [json.job!, ...prev]);
       setTitle("");
       setDescription("");
       setRoughNeed("");
-      setBannerMsg(`Job "${json.job.title}" posted! Open it to run AI Smart Match.`);
+      setBannerMsg(t("postedSuccess", { title: json.job.title }));
     } catch (err) {
-      setBannerMsg(err instanceof Error ? err.message : "Could not post job");
+      setBannerMsg(err instanceof Error ? err.message : t("postFailed"));
     } finally {
       setPosting(false);
     }
@@ -138,7 +139,7 @@ export function JobsWorkspaceClient({
           endpoint: "/api/jobs/apply",
           payload,
         });
-        setBannerMsg("Offline: Job application saved to IndexedDB sync queue.");
+        setBannerMsg(t("offlineQueued"));
         return;
       }
 
@@ -148,10 +149,10 @@ export function JobsWorkspaceClient({
         body: JSON.stringify(payload),
       });
       const json = (await res.json()) as { ok?: boolean; error?: string };
-      if (!res.ok) throw new Error(json.error || "Application failed");
-      setBannerMsg("Applied successfully! Customer notified via Realtime & webhook.");
+      if (!res.ok) throw new Error(json.error || t("applyFailed"));
+      setBannerMsg(t("appliedSuccess"));
     } catch (err) {
-      setBannerMsg(err instanceof Error ? err.message : "Could not apply");
+      setBannerMsg(err instanceof Error ? err.message : t("applyFailed"));
     } finally {
       setApplyingId(null);
     }
@@ -163,16 +164,14 @@ export function JobsWorkspaceClient({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h1 className="text-2xl font-extrabold">{t("title")}</h1>
-            <p className="mt-1 text-sm text-[var(--ks-text-secondary)]">
-              AI Job-Post Helper + City-Wise Fair-Wage Guard + Realtime Pipeline
-            </p>
+            <p className="mt-1 text-sm text-[var(--ks-text-secondary)]">{t("subtitle")}</p>
           </div>
           {!sessionRole && (
             <Link
               href="/auth?role=customer&next=/jobs"
               className="ks-touch-target inline-flex items-center rounded-xl bg-[var(--ks-teal)] px-4 text-xs font-bold text-white"
             >
-              Sign In to Post or Apply
+              {t("signInToPost")}
             </Link>
           )}
         </div>
@@ -187,12 +186,12 @@ export function JobsWorkspaceClient({
               type="text"
               value={roughNeed}
               onChange={(e) => setRoughNeed(e.target.value)}
-              placeholder='e.g. "हडपसर में बाथरूम लीकेज ठीक करना है 2 दिन का काम"'
+              placeholder={t("roughPlaceholder")}
               className="ks-touch-target min-w-[220px] flex-1 rounded-xl border border-[var(--ks-border)] bg-[var(--ks-bg-card)] px-3 text-sm"
             />
             <Button type="button" onClick={runJobHelper} disabled={helping}>
               <Sparkles className="h-4 w-4" aria-hidden="true" />
-              {helping ? "Structuring..." : t("generateJob")}
+              {helping ? t("structuring") : t("generateJob")}
             </Button>
           </div>
         </div>
@@ -203,8 +202,8 @@ export function JobsWorkspaceClient({
             required
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="Job Title *"
-            aria-label="Job Title"
+            placeholder={t("jobTitlePlaceholder")}
+            aria-label={t("jobTitlePlaceholder")}
             className="ks-touch-target rounded-xl border border-[var(--ks-border)] bg-[var(--ks-bg-card)] px-3 text-sm"
           />
           <div className="grid grid-cols-2 gap-2">
@@ -216,7 +215,7 @@ export function JobsWorkspaceClient({
             >
               {TRADES.map((tr) => (
                 <option key={tr} value={tr}>
-                  {tr}
+                  {tTrades(tr)}
                 </option>
               ))}
             </select>
@@ -236,8 +235,8 @@ export function JobsWorkspaceClient({
             required
             value={city}
             onChange={(e) => setCity(e.target.value)}
-            placeholder="City (Pune, Mumbai, Nagpur, Delhi, Bengaluru, Lucknow)"
-            aria-label="City"
+            placeholder={t("cityPlaceholder")}
+            aria-label={t("cityPlaceholder")}
             className="ks-touch-target rounded-xl border border-[var(--ks-border)] bg-[var(--ks-bg-card)] px-3 text-sm"
           />
           <input
@@ -245,8 +244,8 @@ export function JobsWorkspaceClient({
             required
             value={area}
             onChange={(e) => setArea(e.target.value)}
-            placeholder="Area / Locality *"
-            aria-label="Area"
+            placeholder={t("areaPlaceholder")}
+            aria-label={t("areaPlaceholder")}
             className="ks-touch-target rounded-xl border border-[var(--ks-border)] bg-[var(--ks-bg-card)] px-3 text-sm"
           />
 
@@ -284,8 +283,8 @@ export function JobsWorkspaceClient({
               rows={2}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Clear scope of work *"
-              aria-label="Job description"
+              placeholder={t("scopePlaceholder")}
+              aria-label={t("scopePlaceholder")}
               className="rounded-xl border border-[var(--ks-border)] bg-[var(--ks-bg-card)] p-2.5 text-sm"
             />
           </div>
@@ -314,7 +313,7 @@ export function JobsWorkspaceClient({
                 }}
                 className="rounded-lg bg-red-800 px-3 py-1.5 text-white"
               >
-                Adjust to Fair ₹{liveFairWage.recommendedFairTotalInr}
+                {t("adjustFairPay", { amount: liveFairWage.recommendedFairTotalInr })}
               </button>
             )}
           </div>
@@ -322,7 +321,7 @@ export function JobsWorkspaceClient({
           <div className="sm:col-span-2">
             <Button type="submit" disabled={posting} className="w-full sm:w-auto">
               <Briefcase className="h-4 w-4" aria-hidden="true" />
-              {posting ? "Publishing..." : "Publish Fair-Wage Job"}
+              {posting ? t("publishing") : t("publishJobBtn")}
             </Button>
           </div>
         </form>
@@ -341,10 +340,10 @@ export function JobsWorkspaceClient({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap gap-1.5">
                   <Badge tone="saffron" className="capitalize">
-                    {job.trade}
+                    {tTrades(job.trade)}
                   </Badge>
                   <Badge tone={job.status === "completed" ? "success" : "teal"}>{job.status}</Badge>
-                  {job.fairWageFlag && <Badge tone="danger">Below Fair Floor</Badge>}
+                  {job.fairWageFlag && <Badge tone="danger">{t("belowFairFloor")}</Badge>}
                 </div>
                 <time dateTime={job.createdAt} className="text-xs text-[var(--ks-text-secondary)]">
                   {formatDateLocalized(job.createdAt, locale)}
@@ -353,7 +352,7 @@ export function JobsWorkspaceClient({
               <h2 className="mt-2 text-lg font-extrabold">{job.title}</h2>
               <p className="mt-1 text-sm text-[var(--ks-text-secondary)]">{job.description}</p>
               <p className="mt-2 text-xs font-bold">
-                {job.area}, {job.city} · {job.durationDays} day(s) ·{" "}
+                {job.area}, {job.city} · {t("durationDays", { days: job.durationDays })} ·{" "}
                 {formatInr(job.budgetMinInr, locale)}–{formatInr(job.budgetMaxInr, locale)}
               </p>
             </div>
@@ -363,7 +362,7 @@ export function JobsWorkspaceClient({
                 href={`/jobs/${job.id}`}
                 className="ks-touch-target inline-flex items-center rounded-xl border border-[var(--ks-border)] px-3.5 text-xs font-bold"
               >
-                Pipeline & AI Matches
+                {t("pipelineAndMatches")}
               </Link>
               {job.status === "open" && (
                 <Button
@@ -372,7 +371,7 @@ export function JobsWorkspaceClient({
                   onClick={() => void applyToJob(job.id)}
                   disabled={applyingId === job.id}
                 >
-                  {applyingId === job.id ? "Applying..." : t("apply")}
+                  {applyingId === job.id ? t("applying") : t("apply")}
                 </Button>
               )}
             </div>
