@@ -4,7 +4,9 @@ import { revalidatePath } from "next/cache";
 import { requireSession, setActiveSessionCookie } from "@/lib/auth/session";
 import { demoStore } from "@/lib/demo/store";
 import { recordSecurityEvent } from "@/lib/security/audit";
+import { checkRateLimit } from "@/lib/security/rate-limit";
 import { sanitizePlainText } from "@/lib/security/sanitize";
+import { syncWorkerToSupabase } from "@/lib/supabase/sync";
 import { workerOnboardingSchema } from "@/lib/types";
 
 export async function saveWorkerProfileAction(rawInput: unknown) {
@@ -12,8 +14,13 @@ export async function saveWorkerProfileAction(rawInput: unknown) {
   if ("error" in auth) {
     throw new Error(auth.error);
   }
+  const rl = checkRateLimit(`action:worker:${auth.session.userId}`, 20, 60_000);
+  if (!rl.allowed) {
+    throw new Error("Too many profile updates. Please wait briefly.");
+  }
   const parsed = workerOnboardingSchema.parse(rawInput);
 
+  const resolvedPhone = auth.session.phoneE164 || parsed.phoneE164 || "+919822199999";
   const worker = demoStore.createOrUpdateWorker({
     profileId: auth.session.userId,
     displayName: sanitizePlainText(parsed.displayName, 80),
@@ -29,12 +36,16 @@ export async function saveWorkerProfileAction(rawInput: unknown) {
     bio: sanitizePlainText(parsed.bio, 500),
     voiceCreated: parsed.voiceCreated,
     onboardingSeconds: parsed.onboardingSeconds,
-    phoneE164: auth.session.phoneE164,
+    phoneE164: resolvedPhone,
+    email: auth.session.email,
   });
+
+  await syncWorkerToSupabase(worker);
 
   await setActiveSessionCookie({
     ...auth.session,
     displayName: worker.displayName,
+    phoneE164: worker.phoneE164 ?? resolvedPhone,
     workerId: worker.id,
     workerCode: worker.workerCode,
     locale: worker.languages[0] ?? auth.session.locale,

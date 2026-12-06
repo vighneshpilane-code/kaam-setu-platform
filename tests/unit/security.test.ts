@@ -15,6 +15,7 @@ import {
 } from "@/lib/auth/session";
 import { createCsrfToken, verifyCsrfRequest, verifyCsrfTokenFormat } from "@/lib/security/csrf";
 import { issueOtpChallenge, verifyOtpChallenge } from "@/lib/security/otp-store";
+import { sanitizeWorkerForViewer } from "@/lib/security/sanitize";
 import { sanitizeAiUntrustedText, validateMediaPayload } from "@/lib/security/upload";
 
 describe("Security Hardening Suite", () => {
@@ -216,5 +217,45 @@ describe("Security Hardening Suite", () => {
       confirmCompleteBy: "customer",
     })!;
     expect(completed.escrowStatus).toBe("released_demo");
+  });
+
+  it("strips ekycLast4, email, and unapproved phone numbers from non-owner viewer DTOs", () => {
+    const worker = {
+      ...buildSeedWorkers()[0]!,
+      ekycLast4: "4821",
+      email: "private-worker@example.com",
+    };
+
+    const maskedForCustomer = sanitizeWorkerForViewer(
+      worker,
+      {
+        userId: "other-customer-1",
+        role: "customer",
+        displayName: "Viewer",
+        phoneE164: "+919800000000",
+        locale: "en",
+        authMethod: "otp",
+      },
+      false
+    );
+    expect(maskedForCustomer.ekycLast4).toBeNull();
+    expect(maskedForCustomer.email).toBeUndefined();
+    expect(maskedForCustomer.phoneE164).not.toBe(worker.phoneE164);
+
+    const visibleToOwner = sanitizeWorkerForViewer(
+      worker,
+      {
+        userId: worker.profileId,
+        role: "worker",
+        displayName: worker.displayName,
+        phoneE164: worker.phoneE164 ?? "",
+        locale: "en",
+        authMethod: "otp",
+      },
+      true
+    );
+    expect(visibleToOwner.ekycLast4).toBe("4821");
+    expect(visibleToOwner.email).toBe("private-worker@example.com");
+    expect(visibleToOwner.phoneE164).toBe(worker.phoneE164);
   });
 });

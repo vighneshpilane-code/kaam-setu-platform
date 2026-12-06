@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { WorkerPassportView } from "@/components/workers/WorkerPassportView";
 import { getActiveSession } from "@/lib/auth/session";
 import { demoStore } from "@/lib/demo/store";
-import { maskPhone } from "@/lib/security/sanitize";
+import { sanitizeWorkerForViewer } from "@/lib/security/sanitize";
 
 export async function generateMetadata({
   params,
@@ -47,14 +47,9 @@ export default async function WorkerPassportPage({
   if (!worker) notFound();
 
   const phoneUnlocked = demoStore.canViewPhone(worker, session);
-  const maskedPhone = phoneUnlocked ? worker.phoneE164 || "" : maskPhone(worker.phoneE164);
+  const safeWorker = sanitizeWorkerForViewer(worker, session, phoneUnlocked);
+  const maskedPhone = safeWorker.phoneE164 || "";
   const editable = session.userId === worker.profileId;
-
-  const safeWorker = {
-    ...worker,
-    phoneE164: maskedPhone,
-    ekycLast4: editable ? worker.ekycLast4 : null,
-  };
 
   const jsonLd = {
     "@context": "https://schema.org",

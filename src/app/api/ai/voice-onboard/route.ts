@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { runVoiceOnboardingAI } from "@/lib/ai/services";
 import { requireSession } from "@/lib/auth/session";
+import { getClientIpFromRequest } from "@/lib/security/audit";
 import { verifyCsrfRequest } from "@/lib/security/csrf";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { validateMediaPayload } from "@/lib/security/upload";
@@ -23,8 +24,8 @@ export async function POST(request: Request) {
   if ("error" in auth) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
-  const ip = request.headers.get("x-forwarded-for") || "local-demo";
-  const rl = checkRateLimit(`voice:${ip}`);
+  const ip = getClientIpFromRequest(request);
+  const rl = checkRateLimit(`voice:${auth.session.userId}:${ip}`);
   if (!rl.allowed) {
     return NextResponse.json(
       { error: "Too many AI requests. Please wait a minute." },

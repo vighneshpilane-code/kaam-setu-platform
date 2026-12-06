@@ -3,9 +3,10 @@ import { z } from "zod";
 import { rankWorkersSmartMatch } from "@/lib/ai/services";
 import { requireSession } from "@/lib/auth/session";
 import { demoStore } from "@/lib/demo/store";
+import { getClientIpFromRequest } from "@/lib/security/audit";
 import { verifyCsrfRequest } from "@/lib/security/csrf";
 import { checkRateLimit } from "@/lib/security/rate-limit";
-import { maskPhone } from "@/lib/security/sanitize";
+import { sanitizeWorkerForViewer } from "@/lib/security/sanitize";
 import { TRADES } from "@/lib/types";
 
 const matchRequestSchema = z.object({
@@ -27,8 +28,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
 
-  const ip = request.headers.get("x-forwarded-for") || "local-demo";
-  const rl = checkRateLimit(`match:${ip}`);
+  const ip = getClientIpFromRequest(request);
+  const rl = checkRateLimit(`match:${auth.session.userId}:${ip}`);
   if (!rl.allowed) {
     return NextResponse.json(
       { error: "Rate limit exceeded. Retry shortly." },
@@ -50,12 +51,11 @@ export async function POST(request: Request) {
 
     const sanitized = matches.map((m) => ({
       ...m,
-      worker: {
-        ...m.worker,
-        phoneE164: demoStore.canViewPhone(m.worker, auth.session)
-          ? m.worker.phoneE164
-          : maskPhone(m.worker.phoneE164),
-      },
+      worker: sanitizeWorkerForViewer(
+        m.worker,
+        auth.session,
+        demoStore.canViewPhone(m.worker, auth.session)
+      ),
     }));
 
     return NextResponse.json({ matches: sanitized });

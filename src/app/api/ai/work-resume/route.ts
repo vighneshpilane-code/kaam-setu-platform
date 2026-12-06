@@ -3,6 +3,7 @@ import { z } from "zod";
 import { runWorkResumeAI } from "@/lib/ai/services";
 import { requireSession } from "@/lib/auth/session";
 import { demoStore } from "@/lib/demo/store";
+import { getClientIpFromRequest } from "@/lib/security/audit";
 import { verifyCsrfRequest } from "@/lib/security/csrf";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { LOCALES } from "@/lib/types";
@@ -22,8 +23,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
 
-  const ip = request.headers.get("x-forwarded-for") || "local-demo";
-  const rl = checkRateLimit(`resume:${ip}`);
+  const ip = getClientIpFromRequest(request);
+  const rl = checkRateLimit(`resume:${auth.session.userId}:${ip}`);
   if (!rl.allowed) {
     return NextResponse.json({ error: "Rate limit exceeded" }, { status: 429 });
   }

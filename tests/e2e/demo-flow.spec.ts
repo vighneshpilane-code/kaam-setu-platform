@@ -11,6 +11,17 @@ test("KAAM-SETU zero-leak & full hackathon E2E flow: unauth blocked -> real-time
   expect(jobsApi.status()).toBe(401);
   const disputeApi = await request.post("/api/ai/dispute-summary", { data: {} });
   expect([401, 403]).toContain(disputeApi.status());
+  const webauthnBypass = await request.post("/api/auth/webauthn", {
+    data: {
+      action: "login",
+      credentialId: "fake-cred-id-1234",
+      challenge: "fake-challenge-1234",
+      clientDataJSONB64: "fake-client-data",
+      authenticatorDataB64: "fake-auth-data",
+      signatureB64: "fake-signature-bytes",
+    },
+  });
+  expect([401, 403]).toContain(webauthnBypass.status());
 
   // 1. First-visit Landing page shows Target Audience + Interactive Tour Guide, with NO worker PII leaked
   await page.goto("/");

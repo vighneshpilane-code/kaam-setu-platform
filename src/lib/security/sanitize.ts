@@ -26,9 +26,29 @@ export function assertSameOrigin(request: Request): boolean {
   }
 }
 
+import type { DemoSession, WorkerProfile } from "@/lib/types";
+
 export function maskPhone(phone?: string): string {
   if (!phone) return "Hidden until hire";
   const clean = phone.replace(/\s+/g, "");
   if (clean.length < 4) return "••••";
   return `${clean.slice(0, 3)}•••••${clean.slice(-4)}`;
+}
+
+/**
+ * Strips sensitive identity fields (`ekycLast4`, `email`, and `phoneE164` when not
+ * unlocked via an accepted hire) before serializing worker profiles to viewers.
+ */
+export function sanitizeWorkerForViewer(
+  worker: WorkerProfile,
+  session: DemoSession | null,
+  canViewPhone: boolean
+): WorkerProfile {
+  const isOwner = Boolean(session && session.userId === worker.profileId);
+  return {
+    ...worker,
+    phoneE164: canViewPhone ? worker.phoneE164 : maskPhone(worker.phoneE164),
+    ekycLast4: isOwner ? worker.ekycLast4 : null,
+    email: isOwner ? worker.email : undefined,
+  };
 }

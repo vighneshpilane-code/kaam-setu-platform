@@ -256,64 +256,121 @@ export function AuthClient({
     }
   };
 
-  const triggerWebAuthnPasskey = async () => {
-    const idTarget = channel === "email" ? email.trim() : phone.trim();
-    if (!idTarget) {
-      setErrorMsg(
-        channel === "email"
-          ? "Enter your email address first to bind your passkey."
-          : "Enter your mobile number (+91...) first to match your passkey."
-      );
-      return;
+  const toBase64Url = (buf: ArrayBuffer | Uint8Array): string => {
+    const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+    let bin = "";
+    for (let i = 0; i < bytes.byteLength; i += 1) bin += String.fromCharCode(bytes[i]!);
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  };
+
+  const registerDevicePasskey = async () => {
+    if (!currentSession) return;
+    setLoading(true);
+    setErrorMsg(null);
+    setStatusMsg(null);
+    try {
+      const caps = detectBrowserCapabilities();
+      if (!caps.webAuthn) {
+        throw new Error("Hardware/platform WebAuthn Passkeys are not supported in this browser.");
+      }
+      const challengeRes = await fetch("/api/auth/webauthn", { credentials: "same-origin" });
+      const challengeJson = (await challengeRes.json()) as { challenge: string };
+      const challengeBytes = Uint8Array.from(challengeJson.challenge, (c) => c.charCodeAt(0));
+      const userIdLabel = currentSession.email || currentSession.phoneE164 || currentSession.userId;
+
+      const cred = (await navigator.credentials.create({
+        publicKey: {
+          challenge: challengeBytes,
+          rp: { name: "KAAM-SETU" },
+          user: {
+            id: new TextEncoder().encode(currentSession.userId),
+            name: userIdLabel,
+            displayName: currentSession.displayName,
+          },
+          pubKeyCredParams: [{ alg: -7, type: "public-key" }],
+          timeout: 20000,
+        },
+      })) as PublicKeyCredential | null;
+
+      if (!cred) throw new Error("Passkey registration was cancelled.");
+      const att = cred.response as AuthenticatorAttestationResponse & {
+        getPublicKey?: () => ArrayBuffer | null;
+      };
+      const spki = att.getPublicKey?.();
+      if (!spki) {
+        throw new Error("Browser did not expose an EC P-256 public key for Passkey binding.");
+      }
+
+      const res = await secureFetch("/api/auth/webauthn", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "register",
+          credentialId: cred.id,
+          publicKeySpkiB64: toBase64Url(spki),
+          challenge: challengeJson.challenge,
+        }),
+      });
+      const json = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok) throw new Error(json.error || "Passkey registration failed");
+      setStatusMsg("Cryptographic WebAuthn Passkey bound to your verified session.");
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Passkey setup failed");
+    } finally {
+      setLoading(false);
     }
+  };
+
+  const triggerWebAuthnPasskey = async () => {
     setLoading(true);
     setErrorMsg(null);
     try {
       const caps = detectBrowserCapabilities();
+      if (!caps.webAuthn) {
+        throw new Error("WebAuthn Passkeys are unsupported in this browser. Use Email or Mobile OTP.");
+      }
       const challengeRes = await fetch("/api/auth/webauthn", { credentials: "same-origin" });
       const challengeJson = (await challengeRes.json()) as { challenge: string };
-      let credentialId = `passkey-${Date.now()}`;
+      const challengeBytes = Uint8Array.from(challengeJson.challenge, (c) => c.charCodeAt(0));
 
-      if (caps.webAuthn) {
-        try {
-          const challengeBytes = Uint8Array.from(challengeJson.challenge, (c) => c.charCodeAt(0));
-          const cred = await navigator.credentials.create({
-            publicKey: {
-              challenge: challengeBytes,
-              rp: { name: "KAAM-SETU" },
-              user: {
-                id: new TextEncoder().encode(idTarget),
-                name: idTarget,
-                displayName: `KAAM-SETU ${role}`,
-              },
-              pubKeyCredParams: [{ alg: -7, type: "public-key" }],
-              timeout: 15000,
-            },
-          });
-          if (cred?.id) credentialId = cred.id;
-        } catch {
-          // Fallback credential ID if hardware authenticator unavailable
-        }
-      }
+      const cred = (await navigator.credentials.get({
+        publicKey: {
+          challenge: challengeBytes,
+          userVerification: "preferred",
+          timeout: 20000,
+        },
+      })) as PublicKeyCredential | null;
 
-      const passkeyPhone = channel === "phone" ? phone.trim() : "+919822100001";
+      if (!cred) throw new Error("No Passkey selected. Sign in via OTP once to register a Passkey.");
+      const assertion = cred.response as AuthenticatorAssertionResponse;
+
       const res = await secureFetch("/api/auth/webauthn", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "login",
-          phoneE164: passkeyPhone,
-          role,
-          credentialId,
+          credentialId: cred.id,
           challenge: challengeJson.challenge,
+          clientDataJSONB64: toBase64Url(assertion.clientDataJSON),
+          authenticatorDataB64: toBase64Url(assertion.authenticatorData),
+          signatureB64: toBase64Url(assertion.signature),
         }),
       });
-      const json = (await res.json()) as { ok?: boolean; isNewWorker?: boolean; error?: string };
+      const json = (await res.json()) as {
+        ok?: boolean;
+        isNewWorker?: boolean;
+        session?: { role: "worker" | "customer" };
+        error?: string;
+      };
       if (!res.ok) throw new Error(json.error || "Passkey verification failed");
 
-      navigateAfterLogin(role, json.isNewWorker);
+      navigateAfterLogin(json.session?.role ?? role, json.isNewWorker);
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : "Passkey login failed");
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : "Passkey login failed. Sign in with OTP first to register this device."
+      );
     } finally {
       setLoading(false);
     }
@@ -339,7 +396,7 @@ export function AuthClient({
                 {currentSession.email || currentSession.phoneE164}
               </p>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Button
                 type="button"
                 size="sm"
@@ -350,6 +407,16 @@ export function AuthClient({
                 }
               >
                 {t("openMyHub")}
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={loading}
+                onClick={() => void registerDevicePasskey()}
+              >
+                <KeyRound className="h-4 w-4" aria-hidden="true" />
+                {t("passkeyBtn")}
               </Button>
               <Button
                 type="button"

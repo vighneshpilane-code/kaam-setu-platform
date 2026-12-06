@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { importJWK, jwtVerify, SignJWT, type JWK } from "jose";
+import { isDemoMode } from "@/lib/env";
 import { PUBLIC_CREDENTIAL_JWK } from "@/lib/credential/public-key";
 import type { WorkerProfile } from "@/lib/types";
 
@@ -20,8 +21,11 @@ function getPrivateJwk(): JWK {
     try {
       return JSON.parse(raw) as JWK;
     } catch {
-      // fallback
+      // fall through
     }
+  }
+  if (process.env.NODE_ENV === "production" && !isDemoMode()) {
+    throw new Error("CREDENTIAL_SIGNING_PRIVATE_JWK must be configured in live production mode.");
   }
   return FALLBACK_PRIVATE_JWK;
 }

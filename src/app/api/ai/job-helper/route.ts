@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { runJobHelperAI } from "@/lib/ai/services";
 import { requireSession } from "@/lib/auth/session";
+import { getClientIpFromRequest } from "@/lib/security/audit";
 import { verifyCsrfRequest } from "@/lib/security/csrf";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { LOCALES } from "@/lib/types";
@@ -21,8 +22,8 @@ export async function POST(request: Request) {
   if ("error" in auth) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
-  const ip = request.headers.get("x-forwarded-for") || "local-demo";
-  const rl = checkRateLimit(`jobhelper:${ip}`);
+  const ip = getClientIpFromRequest(request);
+  const rl = checkRateLimit(`jobhelper:${auth.session.userId}:${ip}`);
   if (!rl.allowed) {
     return NextResponse.json(
       { error: "Rate limit exceeded" },

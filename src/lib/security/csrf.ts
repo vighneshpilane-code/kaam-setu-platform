@@ -1,11 +1,19 @@
 import crypto from "node:crypto";
 import { cookies } from "next/headers";
+import { isDemoMode } from "@/lib/env";
 
 export const CSRF_COOKIE_NAME = "kaamsetu_csrf";
 export const CSRF_HEADER_NAME = "x-kaamsetu-csrf";
 
 function getCsrfSecret(): string {
-  return process.env.CSRF_SECRET || "kaamsetu-dev-csrf-secret-rotate-in-prod-2026";
+  const configured = process.env.CSRF_SECRET;
+  if (configured && configured.length >= 16 && !configured.includes("change-me")) {
+    return configured;
+  }
+  if (process.env.NODE_ENV === "production" && !isDemoMode()) {
+    throw new Error("CSRF_SECRET must be set (>=16 chars) in live production mode.");
+  }
+  return configured || "kaamsetu-dev-csrf-secret-rotate-in-prod-2026";
 }
 
 function signCsrfNonce(nonce: string): string {

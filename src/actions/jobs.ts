@@ -4,13 +4,19 @@ import { revalidatePath } from "next/cache";
 import { requireSession } from "@/lib/auth/session";
 import { demoStore } from "@/lib/demo/store";
 import { recordSecurityEvent } from "@/lib/security/audit";
+import { checkRateLimit } from "@/lib/security/rate-limit";
 import { sanitizePlainText } from "@/lib/security/sanitize";
+import { syncJobToSupabase } from "@/lib/supabase/sync";
 import { jobCreateSchema } from "@/lib/types";
 
 export async function createJobAction(rawInput: unknown) {
   const auth = await requireSession("customer");
   if ("error" in auth) {
     throw new Error(auth.error);
+  }
+  const rl = checkRateLimit(`action:job:${auth.session.userId}`, 20, 60_000);
+  if (!rl.allowed) {
+    throw new Error("Too many job submissions. Please wait briefly.");
   }
   const parsed = jobCreateSchema.parse(rawInput);
 
@@ -27,6 +33,8 @@ export async function createJobAction(rawInput: unknown) {
     budgetMaxInr: Math.max(parsed.budgetMinInr, parsed.budgetMaxInr),
     durationDays: parsed.durationDays,
   });
+
+  await syncJobToSupabase(job);
 
   await recordSecurityEvent({
     actorId: auth.session.userId,
