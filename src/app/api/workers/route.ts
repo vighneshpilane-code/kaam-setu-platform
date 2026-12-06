@@ -5,6 +5,7 @@ import { haversineDistanceKm, resolveCoordinates } from "@/lib/geo/distance";
 import { getClientIpFromRequest, recordSecurityEvent } from "@/lib/security/audit";
 import { verifyCsrfRequest } from "@/lib/security/csrf";
 import { maskPhone, sanitizePlainText } from "@/lib/security/sanitize";
+import { syncWorkerToSupabase } from "@/lib/supabase/sync";
 import { workerOnboardingSchema } from "@/lib/types";
 
 export async function GET(request: Request) {
@@ -78,6 +79,7 @@ export async function POST(request: Request) {
     const raw = await request.json();
     const parsed = workerOnboardingSchema.parse(raw);
 
+    const resolvedPhone = auth.session.phoneE164 || parsed.phoneE164 || "+919822199999";
     const worker = demoStore.createOrUpdateWorker({
       profileId: auth.session.userId,
       displayName: sanitizePlainText(parsed.displayName, 80),
@@ -93,12 +95,16 @@ export async function POST(request: Request) {
       bio: sanitizePlainText(parsed.bio, 500),
       voiceCreated: parsed.voiceCreated,
       onboardingSeconds: parsed.onboardingSeconds,
-      phoneE164: auth.session.phoneE164,
+      phoneE164: resolvedPhone,
+      email: auth.session.email,
     });
+
+    await syncWorkerToSupabase(worker);
 
     await setActiveSessionCookie({
       ...auth.session,
       displayName: worker.displayName,
+      phoneE164: worker.phoneE164 ?? resolvedPhone,
       workerId: worker.id,
       workerCode: worker.workerCode,
       locale: worker.languages[0] ?? auth.session.locale,

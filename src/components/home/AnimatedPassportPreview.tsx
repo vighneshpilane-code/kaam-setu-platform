@@ -1,55 +1,57 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { AnimatePresence, domAnimation, LazyMotion, m, useReducedMotion } from "framer-motion";
 import { Camera, Mic, QrCode, ShieldCheck } from "lucide-react";
-
-const STAGES = [
-  {
-    step: 1,
-    badge: "Voice-First · 44s",
-    title: "Speak in Hindi, Marathi, or English",
-    detail: '"मैं रमेश कांबळे, हडपसर पुणे से प्लंबर हूँ..." → AI extracts skills & rate.',
-    trust: 45,
-    icon: Mic,
-    accent: "#D95D00",
-  },
-  {
-    step: 2,
-    badge: "Gemini Vision + dHash",
-    title: "Site Photo Verified & Deduped",
-    detail: "Off-thread SHA-256 + EXIF GPS check + before/after site proof.",
-    trust: 73,
-    icon: Camera,
-    accent: "#0D6E6E",
-  },
-  {
-    step: 3,
-    badge: "Ed25519 Signed QR",
-    title: "Portable Work Passport Ready",
-    detail: "18 confirmed jobs · 4.9★ · Cryptographic QR verifiable in 1 tap.",
-    trust: 93,
-    icon: QrCode,
-    accent: "#137333",
-  },
-] as const;
 
 const WAVE_BARS = [0.45, 0.9, 0.65, 1, 0.72, 0.95, 0.5, 0.85, 0.6];
 
 export default function AnimatedPassportPreview() {
+  const t = useTranslations("preview");
   const reduced = useReducedMotion();
   const [stageIdx, setStageIdx] = useState(0);
   const [paused, setPaused] = useState(false);
 
+  const stages = [
+    {
+      step: 1,
+      badge: t("stage1Badge"),
+      title: t("stage1Title"),
+      detail: t("stage1Detail"),
+      trust: 45,
+      icon: Mic,
+      accent: "#D95D00",
+    },
+    {
+      step: 2,
+      badge: t("stage2Badge"),
+      title: t("stage2Title"),
+      detail: t("stage2Detail"),
+      trust: 73,
+      icon: Camera,
+      accent: "#0D6E6E",
+    },
+    {
+      step: 3,
+      badge: t("stage3Badge"),
+      title: t("stage3Title"),
+      detail: t("stage3Detail"),
+      trust: 93,
+      icon: QrCode,
+      accent: "#137333",
+    },
+  ] as const;
+
   useEffect(() => {
     if (paused || reduced) return;
     const id = window.setInterval(() => {
-      setStageIdx((prev) => (prev + 1) % STAGES.length);
+      setStageIdx((prev) => (prev + 1) % stages.length);
     }, 3400);
     return () => window.clearInterval(id);
-  }, [paused, reduced]);
+  }, [paused, reduced, stages.length]);
 
-  const active = STAGES[stageIdx]!;
+  const active = stages[stageIdx]!;
   const ActiveIcon = active.icon;
 
   return (
@@ -62,10 +64,10 @@ export default function AnimatedPassportPreview() {
         <div className="flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-extrabold text-[#FFD166]">
             <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-            LIVE PASSPORT FLOW
+            {t("liveBadge")}
           </span>
           <div className="flex gap-1.5" role="tablist" aria-label="Passport creation stages">
-            {STAGES.map((st, idx) => (
+            {stages.map((st, idx) => (
               <button
                 key={st.step}
                 type="button"
@@ -99,7 +101,7 @@ export default function AnimatedPassportPreview() {
               </div>
               <div>
                 <span className="text-[11px] font-bold uppercase tracking-wider text-[#FFD166]">
-                  Step {active.step}/3 · {active.badge}
+                  {active.step}/3 · {active.badge}
                 </span>
                 <h3 className="text-base font-extrabold leading-snug">{active.title}</h3>
               </div>
@@ -107,7 +109,6 @@ export default function AnimatedPassportPreview() {
 
             <p className="rounded-xl bg-white/10 px-3 py-2 text-xs text-teal-50">{active.detail}</p>
 
-            {/* Acoustic Waveform when on Step 1, Authenticity bars on Step 2, QR badge on Step 3 */}
             {active.step === 1 && (
               <div className="flex h-8 items-center gap-1.5 px-1" aria-hidden="true">
                 {WAVE_BARS.map((height, i) => (
@@ -134,14 +135,14 @@ export default function AnimatedPassportPreview() {
                   />
                 ))}
                 <span className="ml-2 text-[11px] font-semibold text-teal-100">
-                  Listening hi-IN / mr-IN / en-IN...
+                  {t("listeningLabel")}
                 </span>
               </div>
             )}
 
             <div className="space-y-1 pt-1">
               <div className="flex items-center justify-between text-xs font-bold">
-                <span>Transparent Trust Score</span>
+                <span>{t("trustLabel")}</span>
                 <span className="text-[#FFD166]">{active.trust} / 100</span>
               </div>
               <div className="h-2.5 w-full overflow-hidden rounded-full bg-white/15">

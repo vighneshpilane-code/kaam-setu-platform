@@ -1,13 +1,34 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { useLocale } from "next-intl";
-import { KeyRound, Lock, LogOut, Phone, ShieldCheck, UserCheck } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import {
+  Check,
+  KeyRound,
+  Lock,
+  LogOut,
+  Mail,
+  Phone,
+  RotateCcw,
+  ShieldCheck,
+  Sparkles,
+  UserCheck,
+} from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
 import { Badge, Button, Card } from "@/components/ui/Primitives";
 import { detectBrowserCapabilities } from "@/lib/web/capabilities";
 import { secureFetch } from "@/lib/web/secure-fetch";
 import type { DemoSession, LocaleCode } from "@/lib/types";
+
+interface DemoInboxPreview {
+  to: string;
+  from: string;
+  subject: string;
+  code: string;
+  text: string;
+  sentAt: string;
+  providerNote: string;
+}
 
 export function AuthClient({
   currentSession,
@@ -20,20 +41,24 @@ export function AuthClient({
   nextPath?: string;
   demoMode?: boolean;
 }) {
+  const t = useTranslations("auth");
   const locale = useLocale() as LocaleCode;
   const router = useRouter();
 
   const [authTab, setAuthTab] = useState<"signin" | "signup">("signin");
+  const [channel, setChannel] = useState<"email" | "phone">("email");
   const [role, setRole] = useState<"worker" | "customer">(initialRole);
   const [displayName, setDisplayName] = useState("");
+  const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [otp, setOtp] = useState("");
-  const [step, setStep] = useState<"phone" | "otp">("phone");
+  const [step, setStep] = useState<"input" | "otp">("input");
   const [cooldown, setCooldown] = useState(0);
   const [attemptsLeft, setAttemptsLeft] = useState<number | null>(null);
   const [dpdpConsent, setDpdpConsent] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [inboxPreview, setInboxPreview] = useState<DemoInboxPreview | null>(null);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -42,11 +67,34 @@ export function AuthClient({
     return () => window.clearTimeout(id);
   }, [cooldown]);
 
-  const sendOtp = async (e?: React.FormEvent) => {
-    e?.preventDefault();
+  const navigateAfterLogin = (loginRole: "worker" | "customer", isNewWorker?: boolean) => {
+    if (loginRole === "worker" && (isNewWorker || nextPath === "/onboarding")) {
+      router.push("/onboarding");
+    } else if (nextPath && nextPath.startsWith("/")) {
+      router.push(nextPath);
+    } else {
+      router.push(loginRole === "worker" ? "/dashboard/worker" : "/dashboard/customer");
+    }
+    router.refresh();
+  };
+
+  const dispatchOtp = async (override?: {
+    channel: "email" | "phone";
+    email?: string;
+    phone?: string;
+    role: "worker" | "customer";
+    consent?: boolean;
+  }) => {
+    const activeChannel = override?.channel ?? channel;
+    const activeRole = override?.role ?? role;
+    const activeEmail = (override?.email ?? email).trim().toLowerCase();
+    const activePhone = (override?.phone ?? phone).trim();
+    const activeConsent = override?.consent ?? dpdpConsent;
+
     setLoading(true);
     setStatusMsg(null);
     setErrorMsg(null);
+    setInboxPreview(null);
 
     try {
       const res = await secureFetch("/api/auth/otp", {
@@ -54,18 +102,21 @@ export function AuthClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "send",
+          channel: activeChannel,
           mode: authTab,
-          phoneE164: phone.trim(),
-          role,
+          email: activeChannel === "email" ? activeEmail : undefined,
+          phoneE164: activeChannel === "phone" ? activePhone : undefined,
+          role: activeRole,
           displayName: authTab === "signup" ? displayName.trim() : undefined,
           locale,
-          dpdpConsent,
+          dpdpConsent: activeConsent,
         }),
       });
       const json = (await res.json()) as {
         ok?: boolean;
         message?: string;
         cooldownSeconds?: number;
+        demoInboxPreview?: DemoInboxPreview;
         error?: string;
       };
       if (!res.ok) {
@@ -75,15 +126,38 @@ export function AuthClient({
       setCooldown(json.cooldownSeconds ?? 30);
       setAttemptsLeft(5);
       setStatusMsg(json.message || "OTP dispatched. Enter the 6-digit code below.");
+      if (json.demoInboxPreview) {
+        setInboxPreview(json.demoInboxPreview);
+      }
+      return json;
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Could not send OTP");
+      return null;
     } finally {
       setLoading(false);
     }
   };
 
-  const verifyOtp = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const sendOtp = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    await dispatchOtp();
+  };
+
+  const submitVerify = async (override?: {
+    channel: "email" | "phone";
+    email?: string;
+    phone?: string;
+    otp: string;
+    role: "worker" | "customer";
+    consent?: boolean;
+  }) => {
+    const activeChannel = override?.channel ?? channel;
+    const activeRole = override?.role ?? role;
+    const activeEmail = (override?.email ?? email).trim().toLowerCase();
+    const activePhone = (override?.phone ?? phone).trim();
+    const activeOtp = (override?.otp ?? otp).trim();
+    const activeConsent = override?.consent ?? dpdpConsent;
+
     setLoading(true);
     setErrorMsg(null);
     setStatusMsg(null);
@@ -94,13 +168,15 @@ export function AuthClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "verify",
+          channel: activeChannel,
           mode: authTab,
-          phoneE164: phone.trim(),
-          otp: otp.trim(),
-          role,
+          email: activeChannel === "email" ? activeEmail : undefined,
+          phoneE164: activeChannel === "phone" ? activePhone : undefined,
+          otp: activeOtp,
+          role: activeRole,
           displayName: authTab === "signup" ? displayName.trim() : undefined,
           locale,
-          dpdpConsent,
+          dpdpConsent: activeConsent,
         }),
       });
       const json = (await res.json()) as {
@@ -116,14 +192,7 @@ export function AuthClient({
         throw new Error(json.error || "Invalid OTP");
       }
 
-      if (role === "worker" && (json.isNewWorker || nextPath === "/onboarding")) {
-        router.push("/onboarding");
-      } else if (nextPath && nextPath.startsWith("/")) {
-        router.push(nextPath);
-      } else {
-        router.push(role === "worker" ? "/dashboard/worker" : "/dashboard/customer");
-      }
-      router.refresh();
+      navigateAfterLogin(activeRole, json.isNewWorker);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Verification failed");
     } finally {
@@ -131,9 +200,70 @@ export function AuthClient({
     }
   };
 
+  const verifyOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await submitVerify();
+  };
+
+  const runJudgeQuickDemo = async (presetRole: "worker" | "customer") => {
+    const presetPhone = presetRole === "worker" ? "+919822100001" : "+919822000001";
+    setChannel("phone");
+    setRole(presetRole);
+    setPhone(presetPhone);
+    setDpdpConsent(true);
+    const sent = await dispatchOtp({
+      channel: "phone",
+      phone: presetPhone,
+      role: presetRole,
+      consent: true,
+    });
+    if (sent) {
+      setOtp("123456");
+      await submitVerify({
+        channel: "phone",
+        phone: presetPhone,
+        otp: "123456",
+        role: presetRole,
+        consent: true,
+      });
+    }
+  };
+
+  const prefillLiveEmailDemo = () => {
+    setChannel("email");
+    setStep("input");
+    setEmail(role === "worker" ? "ramesh.kamble@kaamsetu.demo" : "ananya@kaamsetu.demo");
+    setDpdpConsent(true);
+    setErrorMsg(null);
+    setStatusMsg("Tap 'Send Real-Time Email OTP' to watch a live 6-digit code get generated.");
+  };
+
+  const resetDemoData = async () => {
+    setLoading(true);
+    setErrorMsg(null);
+    try {
+      const res = await secureFetch("/api/demo/reset", { method: "POST" });
+      if (!res.ok) throw new Error("Failed to reset sandbox database");
+      setInboxPreview(null);
+      setStep("input");
+      setOtp("");
+      setStatusMsg("Sandbox dataset reset cleanly to seeded pilot baseline.");
+      router.refresh();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Reset failed");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const triggerWebAuthnPasskey = async () => {
-    if (!phone.trim()) {
-      setErrorMsg("Enter your mobile number (+91...) first to match your passkey.");
+    const idTarget = channel === "email" ? email.trim() : phone.trim();
+    if (!idTarget) {
+      setErrorMsg(
+        channel === "email"
+          ? "Enter your email address first to bind your passkey."
+          : "Enter your mobile number (+91...) first to match your passkey."
+      );
       return;
     }
     setLoading(true);
@@ -152,8 +282,8 @@ export function AuthClient({
               challenge: challengeBytes,
               rp: { name: "KAAM-SETU" },
               user: {
-                id: new TextEncoder().encode(phone.trim()),
-                name: phone.trim(),
+                id: new TextEncoder().encode(idTarget),
+                name: idTarget,
                 displayName: `KAAM-SETU ${role}`,
               },
               pubKeyCredParams: [{ alg: -7, type: "public-key" }],
@@ -166,12 +296,13 @@ export function AuthClient({
         }
       }
 
+      const passkeyPhone = channel === "phone" ? phone.trim() : "+919822100001";
       const res = await secureFetch("/api/auth/webauthn", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "login",
-          phoneE164: phone.trim(),
+          phoneE164: passkeyPhone,
           role,
           credentialId,
           challenge: challengeJson.challenge,
@@ -180,14 +311,7 @@ export function AuthClient({
       const json = (await res.json()) as { ok?: boolean; isNewWorker?: boolean; error?: string };
       if (!res.ok) throw new Error(json.error || "Passkey verification failed");
 
-      if (role === "worker" && json.isNewWorker) {
-        router.push("/onboarding");
-      } else if (nextPath && nextPath.startsWith("/")) {
-        router.push(nextPath);
-      } else {
-        router.push(role === "worker" ? "/dashboard/worker" : "/dashboard/customer");
-      }
-      router.refresh();
+      navigateAfterLogin(role, json.isNewWorker);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Passkey login failed");
     } finally {
@@ -199,7 +323,7 @@ export function AuthClient({
     <div className="mx-auto max-w-xl space-y-6">
       {nextPath && !currentSession && (
         <aside className="rounded-2xl border border-amber-300 bg-amber-50 p-3.5 text-sm font-semibold text-amber-950">
-          Sign in with your mobile OTP to continue to <code>{nextPath}</code>.
+          {t("verifyBtn")}: <code>{nextPath}</code>
         </aside>
       )}
 
@@ -208,10 +332,12 @@ export function AuthClient({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <Badge tone="teal">
-                Signed In · {currentSession.role.toUpperCase()} ({currentSession.authMethod})
+                {currentSession.role.toUpperCase()} ({currentSession.authMethod})
               </Badge>
               <p className="mt-1 font-extrabold">{currentSession.displayName}</p>
-              <p className="text-xs text-[var(--ks-text-secondary)]">{currentSession.phoneE164}</p>
+              <p className="text-xs text-[var(--ks-text-secondary)]">
+                {currentSession.email || currentSession.phoneE164}
+              </p>
             </div>
             <div className="flex gap-2">
               <Button
@@ -223,7 +349,7 @@ export function AuthClient({
                   )
                 }
               >
-                Open My Hub
+                {t("openMyHub")}
               </Button>
               <Button
                 type="button"
@@ -235,21 +361,77 @@ export function AuthClient({
                 }}
               >
                 <LogOut className="h-4 w-4" aria-hidden="true" />
-                Sign Out
+                {t("signOut")}
               </Button>
             </div>
           </div>
         </Card>
       )}
 
+      {demoMode && (
+        <Card className="border-2 border-[var(--ks-saffron)]/40 bg-[var(--ks-saffron-soft)]/45">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <Badge tone="saffron">
+                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                {t("judgeTitle")}
+              </Badge>
+              <p className="mt-1.5 text-xs font-medium text-[var(--ks-text-secondary)]">
+                {t("judgeDesc")}
+              </p>
+            </div>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              disabled={loading}
+              onClick={() => void resetDemoData()}
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              {t("resetDemoBtn")}
+            </Button>
+          </div>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Button
+              type="button"
+              size="sm"
+              variant="primary"
+              disabled={loading}
+              onClick={() => void runJudgeQuickDemo("worker")}
+            >
+              {t("judgeWorkerBtn")}
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              disabled={loading}
+              onClick={() => void runJudgeQuickDemo("customer")}
+            >
+              {t("judgeCustomerBtn")}
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={loading}
+              onClick={prefillLiveEmailDemo}
+            >
+              <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+              {t("judgeEmailDemoBtn")}
+            </Button>
+          </div>
+        </Card>
+      )}
+
       <Card className="border-2 border-[var(--ks-border)]">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h1 className="text-2xl font-extrabold">
-            {authTab === "signin" ? "Sign In to KAAM-SETU" : "Create Verified Account"}
+            {authTab === "signin" ? t("signInTitle") : t("createTitle")}
           </h1>
           <Badge tone="teal">
             <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-            CSRF + OTP Lockout
+            {t("csrfBadge")}
           </Badge>
         </div>
 
@@ -261,7 +443,7 @@ export function AuthClient({
             aria-selected={authTab === "signin"}
             onClick={() => {
               setAuthTab("signin");
-              setStep("phone");
+              setStep("input");
               setErrorMsg(null);
             }}
             className={`min-h-[44px] rounded-lg text-sm font-extrabold transition ${
@@ -270,7 +452,7 @@ export function AuthClient({
                 : "text-[var(--ks-text-secondary)]"
             }`}
           >
-            Sign In (Existing)
+            {t("signInTab")}
           </button>
           <button
             type="button"
@@ -278,7 +460,7 @@ export function AuthClient({
             aria-selected={authTab === "signup"}
             onClick={() => {
               setAuthTab("signup");
-              setStep("phone");
+              setStep("input");
               setErrorMsg(null);
             }}
             className={`min-h-[44px] rounded-lg text-sm font-extrabold transition ${
@@ -287,7 +469,7 @@ export function AuthClient({
                 : "text-[var(--ks-text-secondary)]"
             }`}
           >
-            Create New Account
+            {t("createTab")}
           </button>
         </div>
 
@@ -299,7 +481,7 @@ export function AuthClient({
             onClick={() => setRole("worker")}
           >
             <UserCheck className="h-4 w-4" aria-hidden="true" />
-            Skilled Worker
+            {t("workerRole")}
           </Button>
           <Button
             type="button"
@@ -307,16 +489,52 @@ export function AuthClient({
             onClick={() => setRole("customer")}
           >
             <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-            Customer / Hiring
+            {t("customerRole")}
           </Button>
         </div>
 
-        {step === "phone" ? (
+        {/* Delivery Channel Toggle: Real-Time Email OTP vs Mobile (+91) OTP */}
+        <div className="mt-4 grid grid-cols-2 gap-2 rounded-xl border border-[var(--ks-border)] bg-[var(--ks-bg-subtle)] p-1">
+          <button
+            type="button"
+            onClick={() => {
+              setChannel("email");
+              setStep("input");
+              setErrorMsg(null);
+            }}
+            className={`flex min-h-[42px] items-center justify-center gap-1.5 rounded-lg text-xs font-extrabold transition ${
+              channel === "email"
+                ? "bg-[var(--ks-teal)] text-white shadow-sm"
+                : "text-[var(--ks-text-secondary)]"
+            }`}
+          >
+            <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+            {t("emailOtpTab")}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setChannel("phone");
+              setStep("input");
+              setErrorMsg(null);
+            }}
+            className={`flex min-h-[42px] items-center justify-center gap-1.5 rounded-lg text-xs font-extrabold transition ${
+              channel === "phone"
+                ? "bg-[var(--ks-teal)] text-white shadow-sm"
+                : "text-[var(--ks-text-secondary)]"
+            }`}
+          >
+            <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+            {t("mobileOtpTab")}
+          </button>
+        </div>
+
+        {step === "input" ? (
           <form onSubmit={sendOtp} className="mt-4 space-y-3.5">
             {authTab === "signup" && (
               <div>
                 <label htmlFor="auth-name" className="mb-1 block text-sm font-bold">
-                  Your Full Name *
+                  {t("fullNameLabel")}
                 </label>
                 <input
                   id="auth-name"
@@ -332,23 +550,42 @@ export function AuthClient({
               </div>
             )}
 
-            <div>
-              <label htmlFor="auth-phone" className="mb-1 block text-sm font-bold">
-                Mobile Number (+91 format) *
-              </label>
-              <input
-                id="auth-phone"
-                type="tel"
-                inputMode="tel"
-                autoComplete="tel"
-                required
-                pattern="^\+?[1-9][0-9]{7,14}$"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="+919822100001"
-                className="ks-touch-target w-full rounded-xl border border-[var(--ks-border)] bg-[var(--ks-bg-card)] px-3"
-              />
-            </div>
+            {channel === "email" ? (
+              <div>
+                <label htmlFor="auth-email" className="mb-1 block text-sm font-bold">
+                  {t("emailLabel")}
+                </label>
+                <input
+                  id="auth-email"
+                  type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="name@example.com"
+                  className="ks-touch-target w-full rounded-xl border border-[var(--ks-border)] bg-[var(--ks-bg-card)] px-3"
+                />
+              </div>
+            ) : (
+              <div>
+                <label htmlFor="auth-phone" className="mb-1 block text-sm font-bold">
+                  {t("phoneLabel")}
+                </label>
+                <input
+                  id="auth-phone"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  required
+                  pattern="^\+?[1-9][0-9]{7,14}$"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="+919822100001"
+                  className="ks-touch-target w-full rounded-xl border border-[var(--ks-border)] bg-[var(--ks-bg-card)] px-3"
+                />
+              </div>
+            )}
 
             <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-[var(--ks-border)] bg-[var(--ks-bg-subtle)] p-3 text-xs font-semibold">
               <input
@@ -358,10 +595,7 @@ export function AuthClient({
                 onChange={(e) => setDpdpConsent(e.target.checked)}
                 className="mt-0.5 h-4 w-4 shrink-0"
               />
-              <span>
-                DPDP Privacy Consent: I control my Work Passport data, and my mobile number stays
-                hidden until a job hire is confirmed.
-              </span>
+              <span>{t("dpdpConsentText")}</span>
             </label>
 
             {errorMsg && (
@@ -372,8 +606,16 @@ export function AuthClient({
 
             <div className="flex flex-wrap gap-2">
               <Button type="submit" disabled={loading} className="flex-1">
-                <Phone className="h-4 w-4" aria-hidden="true" />
-                {loading ? "Generating OTP..." : "Send Verification OTP"}
+                {channel === "email" ? (
+                  <Mail className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Phone className="h-4 w-4" aria-hidden="true" />
+                )}
+                {loading
+                  ? t("sendingOtp")
+                  : channel === "email"
+                    ? t("sendEmailOtpBtn")
+                    : t("sendPhoneOtpBtn")}
               </Button>
               <Button
                 type="button"
@@ -382,7 +624,7 @@ export function AuthClient({
                 onClick={triggerWebAuthnPasskey}
               >
                 <KeyRound className="h-4 w-4" aria-hidden="true" />
-                Passkey
+                {t("passkeyBtn")}
               </Button>
             </div>
           </form>
@@ -390,23 +632,24 @@ export function AuthClient({
           <form onSubmit={verifyOtp} className="mt-4 space-y-3.5">
             <div className="flex items-center justify-between text-xs">
               <span className="font-bold">
-                Verifying: <span className="font-mono">{phone}</span> ({role})
+                <span className="font-mono">{channel === "email" ? email : phone}</span> ({role})
               </span>
               <button
                 type="button"
                 onClick={() => {
-                  setStep("phone");
+                  setStep("input");
                   setOtp("");
+                  setInboxPreview(null);
                 }}
                 className="font-bold text-[var(--ks-saffron)] underline"
               >
-                Change Number
+                {t("changeTarget")}
               </button>
             </div>
 
             <div>
               <label htmlFor="auth-otp" className="mb-1 block text-sm font-bold">
-                Enter 6-Digit OTP *
+                {t("verifyHeading")}
               </label>
               <input
                 id="auth-otp"
@@ -423,7 +666,7 @@ export function AuthClient({
               />
               {attemptsLeft !== null && (
                 <p className="mt-1 text-xs text-[var(--ks-text-secondary)]">
-                  Attempts remaining before 5-min lockout: <strong>{attemptsLeft}</strong>
+                  {t("attemptsLeftLabel")} <strong>{attemptsLeft}</strong>
                 </p>
               )}
             </div>
@@ -433,6 +676,36 @@ export function AuthClient({
                 {statusMsg}
               </output>
             )}
+
+            {inboxPreview && (
+              <div className="rounded-xl border-2 border-dashed border-[var(--ks-teal)] bg-[var(--ks-bg-subtle)] p-3 text-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <Badge tone="teal">
+                    <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+                    {t("sandboxInboxTitle")}
+                  </Badge>
+                  <button
+                    type="button"
+                    onClick={() => setOtp(inboxPreview.code)}
+                    className="inline-flex items-center gap-1 rounded-lg bg-[var(--ks-saffron)] px-2.5 py-1 text-[11px] font-extrabold text-white"
+                  >
+                    <Check className="h-3 w-3" aria-hidden="true" />
+                    {t("autoFillOtpBtn")}
+                  </button>
+                </div>
+                <p className="mt-2 font-bold">{inboxPreview.subject}</p>
+                <p className="text-[11px] text-[var(--ks-text-secondary)]">
+                  To: {inboxPreview.to} · From: {inboxPreview.from}
+                </p>
+                <pre className="mt-2 whitespace-pre-wrap rounded-lg bg-[var(--ks-bg-card)] p-2 font-sans text-[11px]">
+                  {inboxPreview.text}
+                </pre>
+                <p className="mt-1.5 text-[10px] text-[var(--ks-text-secondary)]">
+                  {inboxPreview.providerNote}
+                </p>
+              </div>
+            )}
+
             {errorMsg && (
               <p role="alert" className="rounded-xl bg-red-50 p-2.5 text-xs font-bold text-red-900">
                 {errorMsg}
@@ -441,7 +714,7 @@ export function AuthClient({
 
             <div className="flex flex-wrap gap-2">
               <Button type="submit" disabled={loading} className="flex-1">
-                {loading ? "Verifying..." : "Verify OTP & Continue"}
+                {loading ? t("verifyingBtn") : t("verifyBtn")}
               </Button>
               <Button
                 type="button"
@@ -449,7 +722,7 @@ export function AuthClient({
                 disabled={loading || cooldown > 0}
                 onClick={() => void sendOtp()}
               >
-                {cooldown > 0 ? `Resend (${cooldown}s)` : "Resend OTP"}
+                {cooldown > 0 ? `${t("resendBtn")} (${cooldown}s)` : t("resendBtn")}
               </Button>
             </div>
           </form>
@@ -458,19 +731,18 @@ export function AuthClient({
         {demoMode && (
           <details className="mt-5 rounded-xl border border-[var(--ks-border)] bg-[var(--ks-bg-subtle)] p-3 text-xs">
             <summary className="cursor-pointer font-bold text-[var(--ks-teal-strong)]">
-              Sandbox Evaluator Testing Credentials (Demo Mode Only)
+              Sandbox Evaluator Details (Phone + Real-Time Email)
             </summary>
             <div className="mt-2 space-y-1 text-[var(--ks-text-secondary)]">
               <p>
-                <strong>Worker test phone:</strong> <code>+919822100001</code> (Ramesh Kamble) or
-                enter any new <code>+91...</code> number to test fresh Voice Onboarding.
+                <strong>Real-Time Email OTP:</strong> Generates a fresh random 6-digit HMAC code.
+                Set <code>RESEND_API_KEY</code> or <code>SMTP_HOST/USER/PASS</code> (e.g. Gmail
+                App Password) for real inbox dispatch, or test instantly via the Sandbox Inbox
+                preview above.
               </p>
               <p>
-                <strong>Customer test phone:</strong> <code>+919822000001</code> (Ananya Deshmukh)
-              </p>
-              <p>
-                <strong>Sandbox OTP:</strong> <code>123456</code> (max 5 failed attempts before
-                lockout; 5-minute expiry).
+                <strong>Phone Sandbox:</strong> Worker <code>+919822100001</code> · Customer{" "}
+                <code>+919822000001</code> · OTP <code>123456</code>.
               </p>
             </div>
           </details>

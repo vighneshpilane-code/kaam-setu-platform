@@ -3,6 +3,7 @@ import { ArrowRight, HardHat, Lock, Mic, QrCode, Search, ShieldCheck, Sparkles, 
 import { Link } from "@/i18n/navigation";
 import { TradeIcon } from "@/components/icons/TradeIcons";
 import { HeroPassportLoader } from "@/components/home/HeroPassportLoader";
+import { InteractiveIntroPlayer } from "@/components/home/InteractiveIntroPlayer";
 import { Badge, Card } from "@/components/ui/Primitives";
 import { QrScanner } from "@/components/workers/QrScanner";
 import { getActiveSession } from "@/lib/auth/session";
@@ -92,19 +93,9 @@ export default async function HomePage() {
               </picture>
               <details className="rounded-xl bg-[var(--ks-bg-subtle)] px-3 py-2 text-xs">
                 <summary className="cursor-pointer font-bold text-[var(--ks-teal-strong)]">
-                  Multilingual Captions & Site Intro Track (EN / HI / MR)
+                  {t("homeExtra.captionSummary")}
                 </summary>
-                <video
-                  controls
-                  preload="metadata"
-                  poster="/images/hero-poster.svg"
-                  aria-label="KAAM-SETU voice introduction"
-                  className="mt-2 aspect-video w-full rounded-lg bg-black"
-                >
-                  <track kind="captions" src="/captions/voice-intro-hi.vtt" srcLang="hi" label="हिंदी" default />
-                  <track kind="captions" src="/captions/voice-intro-mr.vtt" srcLang="mr" label="मराठी" />
-                  <track kind="captions" src="/captions/voice-intro-en.vtt" srcLang="en" label="English" />
-                </video>
+                <InteractiveIntroPlayer />
               </details>
               <figcaption className="flex items-center justify-between px-1 text-xs font-semibold text-[var(--ks-text-secondary)]">
                 <span>{t("brand.tagline")}</span>
@@ -168,7 +159,7 @@ export default async function HomePage() {
             href={session ? "/workers" : "/auth?role=customer&next=/workers"}
             className="text-sm font-bold text-[var(--ks-saffron)]"
           >
-            {session ? "View all verified profiles →" : "Sign in to view profiles →"}
+            {session ? t("homeExtra.viewProfilesCta") : t("homeExtra.signInProfilesCta")}
           </Link>
         </div>
         <div className="ks-snap-carousel">
@@ -195,17 +186,17 @@ export default async function HomePage() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 id="featured-heading" className="text-xl font-extrabold">
-                  Verified Digital Work Passports
+                  {t("homeExtra.verifiedPassportsHeading")}
                 </h2>
                 <p className="text-sm text-[var(--ks-text-secondary)]">
-                  Transparent 0–100 Trust Score · Before/after site proof · Cryptographic Ed25519 QR
+                  {t("homeExtra.verifiedPassportsSub")}
                 </p>
               </div>
               <Link
                 href="/workers"
                 className="inline-flex items-center gap-1 text-sm font-bold text-[var(--ks-teal)]"
               >
-                Open Discovery & Map <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                {t("homeExtra.openMapLink")} <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
 
@@ -234,7 +225,7 @@ export default async function HomePage() {
                       href={`/workers/${w.workerCode}`}
                       className="font-extrabold text-[var(--ks-saffron)] underline"
                     >
-                      Open Passport
+                      {t("homeExtra.openPassportLink")}
                     </Link>
                   </div>
                 </Card>
@@ -248,30 +239,30 @@ export default async function HomePage() {
               <div className="space-y-3">
                 <Badge tone="saffron">
                   <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                  Measurable Pilot Impact (Seeded + Live)
+                  {t("homeExtra.impactBadge")}
                 </Badge>
                 <h2 className="text-2xl font-extrabold">
-                  From Invisible Daily Wager to Verifiable Digital Professional
+                  {t("homeExtra.impactHeading")}
                 </h2>
                 <div className="grid grid-cols-2 gap-3 pt-2">
                   <div className="rounded-xl bg-white/10 p-3">
-                    <span className="block text-xs text-teal-100">Workers Onboarded</span>
+                    <span className="block text-xs text-teal-100">{t("homeExtra.workersOnboarded")}</span>
                     <strong className="text-2xl font-extrabold">
                       {impact.workersOnboardedTotal.toLocaleString("en-IN")}
                     </strong>
                   </div>
                   <div className="rounded-xl bg-white/10 p-3">
-                    <span className="block text-xs text-teal-100">Avg Earnings Uplift</span>
+                    <span className="block text-xs text-teal-100">{t("homeExtra.earningsUplift")}</span>
                     <strong className="text-2xl font-extrabold">
                       +{impact.avgEarningsUpliftPercent}%
                     </strong>
                   </div>
                   <div className="rounded-xl bg-white/10 p-3">
-                    <span className="block text-xs text-teal-100">Voice-Created Profiles</span>
+                    <span className="block text-xs text-teal-100">{t("homeExtra.voiceCreated")}</span>
                     <strong className="text-2xl font-extrabold">{impact.voiceCreatedPercent}%</strong>
                   </div>
                   <div className="rounded-xl bg-white/10 p-3">
-                    <span className="block text-xs text-teal-100">Avg Voice Onboarding</span>
+                    <span className="block text-xs text-teal-100">{t("homeExtra.avgOnboarding")}</span>
                     <strong className="text-2xl font-extrabold">{impact.avgOnboardingSeconds}s</strong>
                   </div>
                 </div>
@@ -280,7 +271,7 @@ export default async function HomePage() {
                 href="/impact"
                 className="mt-4 inline-flex items-center gap-1.5 text-sm font-extrabold text-[#FFD166] underline"
               >
-                Explore Full Impact Dashboard <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                {t("homeExtra.impactCta")} <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </Card>
           </div>
@@ -291,43 +282,48 @@ export default async function HomePage() {
             <div className="space-y-3">
               <Badge tone="saffron">
                 <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-                Privacy-First Access · Protected Until Sign-In
+                {t("homeExtra.privacyBadge")}
               </Badge>
               <h2 className="text-2xl font-extrabold">
-                Sign In with Mobile OTP to Unlock Verified Worker Profiles & Jobs
+                {t("homeExtra.privacyHeading")}
               </h2>
               <p className="text-sm text-teal-50">
-                To protect worker dignity, phone numbers, exact localities, site portfolios, and
-                live job boards are never exposed publicly without authentication.
+                {t("homeExtra.privacyDesc")}
               </p>
               <div className="flex flex-wrap gap-3 pt-1">
                 <Link
                   href="/auth"
                   className="ks-touch-target inline-flex items-center gap-2 rounded-xl bg-[var(--ks-saffron)] px-5 py-3 text-sm font-extrabold text-white"
                 >
-                  Sign In / Register with OTP <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  {t("homeExtra.privacyCta")} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+                <Link
+                  href="/impact"
+                  className="ks-touch-target inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-3 text-sm font-bold text-white"
+                >
+                  {t("homeExtra.impactCta")}
                 </Link>
               </div>
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="rounded-xl bg-white/10 p-3">
-                <span className="block text-xs text-teal-100">Workers Onboarded</span>
+                <span className="block text-xs text-teal-100">{t("homeExtra.workersOnboarded")}</span>
                 <strong className="text-2xl font-extrabold">
                   {impact.workersOnboardedTotal.toLocaleString("en-IN")}
                 </strong>
               </div>
               <div className="rounded-xl bg-white/10 p-3">
-                <span className="block text-xs text-teal-100">Avg Earnings Uplift</span>
+                <span className="block text-xs text-teal-100">{t("homeExtra.earningsUplift")}</span>
                 <strong className="text-2xl font-extrabold">
                   +{impact.avgEarningsUpliftPercent}%
                 </strong>
               </div>
               <div className="rounded-xl bg-white/10 p-3">
-                <span className="block text-xs text-teal-100">Voice-Created</span>
+                <span className="block text-xs text-teal-100">{t("homeExtra.voiceCreated")}</span>
                 <strong className="text-2xl font-extrabold">{impact.voiceCreatedPercent}%</strong>
               </div>
               <div className="rounded-xl bg-white/10 p-3">
-                <span className="block text-xs text-teal-100">Avg Onboarding</span>
+                <span className="block text-xs text-teal-100">{t("homeExtra.avgOnboarding")}</span>
                 <strong className="text-2xl font-extrabold">{impact.avgOnboardingSeconds}s</strong>
               </div>
             </div>

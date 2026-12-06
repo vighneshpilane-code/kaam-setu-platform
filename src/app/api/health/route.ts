@@ -1,5 +1,10 @@
 import { NextResponse } from "next/server";
-import { isDemoMode, isGeminiConfigured, isSupabaseConfigured } from "@/lib/env";
+import {
+  isDemoMode,
+  isEmailDeliveryConfigured,
+  isGeminiConfigured,
+  isSupabaseConfigured,
+} from "@/lib/env";
 
 export async function GET() {
   return NextResponse.json({
@@ -8,6 +13,7 @@ export async function GET() {
     demoMode: isDemoMode(),
     supabaseConfigured: isSupabaseConfigured(),
     geminiConfigured: isGeminiConfigured(),
+    emailConfigured: isEmailDeliveryConfigured(),
     timestamp: new Date().toISOString(),
   });
 }

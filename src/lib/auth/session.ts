@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { SEED_CUSTOMERS } from "@/lib/demo/seed-data";
 import { demoStore } from "@/lib/demo/store";
+import { isDemoMode } from "@/lib/env";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { DemoSession } from "@/lib/types";
 
@@ -20,7 +21,14 @@ function getRevokedJtiMap(): Map<string, number> {
 }
 
 function getHmacSecret(): string {
-  return process.env.CSRF_SECRET || "kaamsetu-demo-session-secret-2026";
+  const configured = process.env.CSRF_SECRET;
+  if (configured && configured.length >= 16 && !configured.includes("change-me")) {
+    return configured;
+  }
+  if (process.env.NODE_ENV === "production" && !isDemoMode()) {
+    throw new Error("CSRF_SECRET must be configured (>=16 chars) in live production mode.");
+  }
+  return configured || "kaamsetu-demo-session-secret-2026";
 }
 
 function signPayload(payloadB64: string): string {
@@ -165,27 +173,39 @@ export async function clearActiveSessionCookie(): Promise<void> {
   cookieStore.delete(SESSION_COOKIE);
 }
 
-export function resolveSessionForPhone(params: {
-  phoneE164: string;
+export function resolveSessionForIdentity(params: {
+  channel: "phone" | "email";
+  phoneE164?: string;
+  email?: string;
   role: "worker" | "customer";
   displayName?: string;
   locale?: DemoSession["locale"];
   authMethod?: DemoSession["authMethod"];
 }): { session: DemoSession; isNewWorker: boolean } {
-  const cleanPhone = params.phoneE164.replace(/\s+/g, "");
+  const cleanPhone = (params.phoneE164 ?? "").replace(/\s+/g, "");
+  const cleanEmail = (params.email ?? "").trim().toLowerCase();
+  const identityKey = params.channel === "email" ? `email:${cleanEmail}` : cleanPhone;
 
   if (params.role === "customer") {
-    const existingCustomer = SEED_CUSTOMERS.find((c) => c.phoneE164 === cleanPhone);
+    const existingCustomer = SEED_CUSTOMERS.find(
+      (c) =>
+        (cleanPhone && c.phoneE164 === cleanPhone) ||
+        (cleanEmail && cleanEmail === "ananya@kaamsetu.demo" && c.phoneE164 === "+919822000001")
+    );
     const customerId =
       existingCustomer?.id ??
-      `10000000-0000-4000-8000-${crypto.createHash("sha256").update(cleanPhone).digest("hex").slice(0, 12)}`;
+      `10000000-0000-4000-8000-${crypto.createHash("sha256").update(identityKey).digest("hex").slice(0, 12)}`;
+    const fallbackLabel = cleanEmail
+      ? cleanEmail.split("@")[0] || "Customer"
+      : `Customer (${cleanPhone.slice(-4)})`;
     return {
       isNewWorker: false,
       session: {
         userId: customerId,
         role: "customer",
-        displayName: params.displayName?.trim() || existingCustomer?.name || `Customer (${cleanPhone.slice(-4)})`,
-        phoneE164: cleanPhone,
+        displayName: params.displayName?.trim() || existingCustomer?.name || fallbackLabel,
+        phoneE164: cleanPhone || existingCustomer?.phoneE164 || "",
+        email: cleanEmail || undefined,
         locale: params.locale ?? "en",
         dpdpConsentAt: new Date().toISOString(),
         authMethod: params.authMethod ?? "otp",
@@ -194,21 +214,32 @@ export function resolveSessionForPhone(params: {
   }
 
   const workers = demoStore.getWorkers();
-  const matchedWorker = workers.find((w) => w.phoneE164 === cleanPhone);
+  const matchedWorker = workers.find(
+    (w) =>
+      (cleanPhone && w.phoneE164 === cleanPhone) ||
+      (cleanEmail &&
+        ((w.email && w.email.toLowerCase() === cleanEmail) ||
+          (cleanEmail === "ramesh.kamble@kaamsetu.demo" &&
+            w.workerCode === "KS-MH-PUN-000101")))
+  );
 
   if (!matchedWorker) {
     const newProfileId = `20000000-0000-4000-8000-${crypto
       .createHash("sha256")
-      .update(cleanPhone)
+      .update(identityKey)
       .digest("hex")
       .slice(0, 12)}`;
+    const fallbackLabel = cleanEmail
+      ? cleanEmail.split("@")[0] || "New Worker"
+      : `New Worker (${cleanPhone.slice(-4)})`;
     return {
       isNewWorker: true,
       session: {
         userId: newProfileId,
         role: "worker",
-        displayName: params.displayName?.trim() || `New Worker (${cleanPhone.slice(-4)})`,
+        displayName: params.displayName?.trim() || fallbackLabel,
         phoneE164: cleanPhone,
+        email: cleanEmail || undefined,
         locale: params.locale ?? "hi",
         dpdpConsentAt: new Date().toISOString(),
         authMethod: params.authMethod ?? "otp",
@@ -222,7 +253,8 @@ export function resolveSessionForPhone(params: {
       userId: matchedWorker.profileId,
       role: "worker",
       displayName: params.displayName?.trim() || matchedWorker.displayName,
-      phoneE164: cleanPhone,
+      phoneE164: cleanPhone || matchedWorker.phoneE164 || "",
+      email: cleanEmail || matchedWorker.email,
       workerId: matchedWorker.id,
       workerCode: matchedWorker.workerCode,
       locale: params.locale ?? matchedWorker.languages[0] ?? "hi",
@@ -230,4 +262,21 @@ export function resolveSessionForPhone(params: {
       authMethod: params.authMethod ?? "otp",
     },
   };
+}
+
+export function resolveSessionForPhone(params: {
+  phoneE164: string;
+  role: "worker" | "customer";
+  displayName?: string;
+  locale?: DemoSession["locale"];
+  authMethod?: DemoSession["authMethod"];
+}): { session: DemoSession; isNewWorker: boolean } {
+  return resolveSessionForIdentity({
+    channel: "phone",
+    phoneE164: params.phoneE164,
+    role: params.role,
+    displayName: params.displayName,
+    locale: params.locale,
+    authMethod: params.authMethod,
+  });
 }

@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { isDemoMode } from "@/lib/env";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { hashRequestFingerprint } from "@/lib/security/audit";
 
@@ -28,13 +29,28 @@ function getOtpMap(): Map<string, OtpChallengeRecord> {
 }
 
 function getOtpSecret(): string {
-  return process.env.CSRF_SECRET || "kaamsetu-otp-hmac-secret-2026";
+  const configured = process.env.CSRF_SECRET;
+  if (configured && configured.length >= 16 && !configured.includes("change-me")) {
+    return configured;
+  }
+  if (process.env.NODE_ENV === "production" && !isDemoMode()) {
+    throw new Error("CSRF_SECRET must be set (>=16 chars) in live production mode.");
+  }
+  return configured || "kaamsetu-otp-hmac-secret-2026";
 }
 
-export function hashPhoneKey(phoneE164: string): string {
+export function normalizeOtpIdentifier(
+  rawIdentifier: string,
+  channel: "phone" | "email" = "phone"
+): string {
+  const cleaned = rawIdentifier.replace(/\s+/g, "");
+  return channel === "email" ? `email:${cleaned.toLowerCase()}` : cleaned;
+}
+
+export function hashPhoneKey(identifierOrPhone: string): string {
   return crypto
     .createHmac("sha256", getOtpSecret())
-    .update(phoneE164.replace(/\s+/g, ""))
+    .update(identifierOrPhone.replace(/\s+/g, ""))
     .digest("hex");
 }
 
@@ -43,7 +59,9 @@ export function hashOtpValue(phoneHash: string, otp: string): string {
 }
 
 export async function issueOtpChallenge(params: {
-  phoneE164: string;
+  phoneE164?: string;
+  identifier?: string;
+  channel?: "phone" | "email";
   otp: string;
   ip?: string | null;
   nowMs?: number;
@@ -52,7 +70,10 @@ export async function issueOtpChallenge(params: {
   | { ok: false; reason: string; retryAfterSeconds: number }
 > {
   const now = params.nowMs ?? Date.now();
-  const phoneHash = hashPhoneKey(params.phoneE164);
+  const channel = params.channel ?? "phone";
+  const rawId = params.identifier ?? params.phoneE164 ?? "";
+  const normalizedId = normalizeOtpIdentifier(rawId, channel);
+  const phoneHash = hashPhoneKey(normalizedId);
   const store = getOtpMap();
   const existing = store.get(phoneHash);
 
@@ -89,6 +110,7 @@ export async function issueOtpChallenge(params: {
     try {
       await admin.from("auth_otp_challenges").upsert({
         phone_hash: phoneHash,
+        channel,
         otp_hmac: record.otpHmac,
         expires_at: new Date(record.expiresAtMs).toISOString(),
         attempts: 0,
@@ -105,7 +127,9 @@ export async function issueOtpChallenge(params: {
 }
 
 export async function verifyOtpChallenge(params: {
-  phoneE164: string;
+  phoneE164?: string;
+  identifier?: string;
+  channel?: "phone" | "email";
   otp: string;
   nowMs?: number;
 }): Promise<{
@@ -116,7 +140,10 @@ export async function verifyOtpChallenge(params: {
   error?: string;
 }> {
   const now = params.nowMs ?? Date.now();
-  const phoneHash = hashPhoneKey(params.phoneE164);
+  const channel = params.channel ?? "phone";
+  const rawId = params.identifier ?? params.phoneE164 ?? "";
+  const normalizedId = normalizeOtpIdentifier(rawId, channel);
+  const phoneHash = hashPhoneKey(normalizedId);
   const store = getOtpMap();
   const record = store.get(phoneHash);
 

@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { WorkerDiscoveryClient } from "@/components/workers/WorkerDiscoveryClient";
 import { PageHelpBanner } from "@/components/ui/PageHelpBanner";
 import { getActiveSession } from "@/lib/auth/session";
@@ -6,7 +7,10 @@ import { demoStore } from "@/lib/demo/store";
 import { maskPhone } from "@/lib/security/sanitize";
 
 export default async function WorkersPage() {
-  const session = await getActiveSession();
+  const [session, tHelp] = await Promise.all([
+    getActiveSession(),
+    getTranslations("help.workers"),
+  ]);
   if (!session) {
     redirect("/auth?role=customer&next=/workers");
   }
@@ -30,12 +34,8 @@ export default async function WorkersPage() {
         </p>
       </div>
       <PageHelpBanner
-        title="How Customers Find & Compare Workers Safely"
-        steps={[
-          "Type a natural query like 'someone who fixes bathroom leaks near Hadapsar' and click Smart Match for Top-5 AI ranking with distance & trust weights.",
-          "Switch between List and OpenStreetMap Map views, or tick up to 3 workers to compare Trust Score, rates, and verified jobs side by side.",
-          "Click 'QR Lite' or 'Passport' to inspect before/after proof; phone numbers remain hidden until a hire is confirmed.",
-        ]}
+        title={tHelp("title")}
+        steps={[tHelp("step1"), tHelp("step2"), tHelp("step3")]}
       />
       <WorkerDiscoveryClient initialWorkers={sanitizedWorkers} />
     </div>

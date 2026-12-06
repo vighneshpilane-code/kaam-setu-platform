@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { CheckCircle2, Mic, MicOff, Shield, Sparkles, Volume2 } from "lucide-react";
+import { CheckCircle2, MessageSquare, Mic, MicOff, Shield, Sparkles, Volume2 } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
 import { Badge, Button, Card, NativeDialog } from "@/components/ui/Primitives";
 import {
@@ -30,7 +30,15 @@ interface SpeechRecognitionLike {
   stop: () => void;
 }
 
-export function VoiceOnboardFlow() {
+export function VoiceOnboardFlow({
+  sessionPhone = "",
+  sessionEmail,
+  sessionName = "",
+}: {
+  sessionPhone?: string;
+  sessionEmail?: string;
+  sessionName?: string;
+}) {
   const t = useTranslations("onboarding");
   const locale = useLocale() as LocaleCode;
   const router = useRouter();
@@ -47,9 +55,14 @@ export function VoiceOnboardFlow() {
   const [consentOpen, setConsentOpen] = useState(false);
   const [dpdpConsent, setDpdpConsent] = useState(true);
   const [caps, setCaps] = useState(() => detectBrowserCapabilities());
+  const [waBotOpen, setWaBotOpen] = useState(false);
 
   // Editable extracted profile fields
-  const [displayName, setDisplayName] = useState("");
+  const cleanSessionName =
+    sessionName && !sessionName.startsWith("New Worker") && !sessionName.includes("@")
+      ? sessionName
+      : "";
+  const [displayName, setDisplayName] = useState(cleanSessionName);
   const [primaryTrade, setPrimaryTrade] = useState<TradeType>("plumber");
   const [skillsText, setSkillsText] = useState("pipe fitting, bathroom waterproofing");
   const [yearsExperience, setYearsExperience] = useState(6);
@@ -57,7 +70,7 @@ export function VoiceOnboardFlow() {
   const [area, setArea] = useState("Hadapsar");
   const [dailyRateInr, setDailyRateInr] = useState(950);
   const [preferredWorkType, setPreferredWorkType] = useState<WorkPreference>("both");
-  const [phoneE164, setPhoneE164] = useState("+919822900099");
+  const [phoneE164, setPhoneE164] = useState(sessionPhone || "+91");
   const [bio, setBio] = useState("");
 
   const startTimeRef = useRef<number>(Date.now());
@@ -263,6 +276,50 @@ export function VoiceOnboardFlow() {
 
   return (
     <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--ks-border)] bg-[var(--ks-bg-card)] px-4 py-3 text-xs">
+        <span className="font-bold text-[var(--ks-text-secondary)]">
+          Verified Channel:{" "}
+          <strong className="text-[var(--ks-text-primary)]">
+            {sessionEmail || sessionPhone || "Authenticated Session"}
+          </strong>
+        </span>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          onClick={() => setWaBotOpen((v) => !v)}
+        >
+          <MessageSquare className="h-4 w-4 text-emerald-700" aria-hidden="true" />
+          WhatsApp Voice Bot Preview (Demo)
+        </Button>
+      </div>
+
+      {waBotOpen && (
+        <Card className="border-2 border-emerald-500/40 bg-emerald-50/60 text-xs dark:bg-emerald-950/30">
+          <div className="flex items-center justify-between gap-2">
+            <Badge tone="success">Zero-Install Distribution · WhatsApp Voice Simulation</Badge>
+            <button
+              type="button"
+              onClick={() => setWaBotOpen(false)}
+              className="font-bold underline"
+            >
+              Close
+            </button>
+          </div>
+          <div className="mt-3 space-y-2 rounded-xl border border-emerald-200 bg-[var(--ks-bg-card)] p-3">
+            <p className="rounded-lg bg-emerald-100/70 p-2 font-semibold text-emerald-950 dark:bg-emerald-900/40 dark:text-emerald-100">
+              <strong>Worker (Voice Note 0:24):</strong> &ldquo;{SAMPLE_VOICE_SCRIPTS[locale]}&rdquo;
+            </p>
+            <p className="rounded-lg bg-[var(--ks-bg-subtle)] p-2">
+              <strong>KAAM-SETU Bot:</strong> Work Passport minted! Verified Trade:{" "}
+              <span className="capitalize">{primaryTrade}</span> · City: {city} · Ed25519 QR Card
+              attached below. Share your QR code with any site contractor — your phone stays hidden
+              until you accept a hire.
+            </p>
+          </div>
+        </Card>
+      )}
+
       <Card className="border-2 border-[var(--ks-saffron)]/40 bg-gradient-to-br from-[var(--ks-saffron-soft)]/50 to-[var(--ks-bg-card)]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -416,10 +473,14 @@ export function VoiceOnboardFlow() {
               inputMode="tel"
               autoComplete="tel"
               required
-              pattern="^\+?[0-9]{10,14}$"
+              readOnly={Boolean(sessionPhone)}
+              pattern="^\+?[1-9][0-9]{7,14}$"
               value={phoneE164}
               onChange={(e) => setPhoneE164(e.target.value)}
-              className="ks-touch-target w-full rounded-xl border border-[var(--ks-border)] bg-[var(--ks-bg-card)] px-3"
+              placeholder="+919822900099"
+              className={`ks-touch-target w-full rounded-xl border border-[var(--ks-border)] px-3 ${
+                sessionPhone ? "bg-[var(--ks-bg-subtle)] opacity-85" : "bg-[var(--ks-bg-card)]"
+              }`}
             />
           </div>
 

@@ -124,6 +124,7 @@ export const demoStore = {
     voiceCreated: boolean;
     onboardingSeconds?: number;
     phoneE164?: string;
+    email?: string;
   }): WorkerProfile {
     const db = getDb();
     const existing = db.workers.find((w) => w.profileId === input.profileId);
@@ -149,7 +150,8 @@ export const demoStore = {
         bio: input.bio,
         voiceCreated: input.voiceCreated || existing.voiceCreated,
         onboardingSeconds: input.onboardingSeconds ?? existing.onboardingSeconds,
-        phoneE164: input.phoneE164 ?? existing.phoneE164,
+        phoneE164: input.phoneE164 || existing.phoneE164,
+        email: input.email ?? existing.email,
       });
       return recomputeWorkerTrust(existing);
     }
@@ -177,7 +179,8 @@ export const demoStore = {
       voiceCreated: input.voiceCreated,
       onboardingSeconds: input.onboardingSeconds ?? null,
       kycVerified: false,
-      phoneE164: input.phoneE164 ?? "+919822199999",
+      phoneE164: input.phoneE164 || "+919822199999",
+      email: input.email,
       publicContactOptIn: false,
       responseRate: 100,
       avgRating: 0,
@@ -431,11 +434,24 @@ export const demoStore = {
     }
 
     if (job) {
+      const escrowTotal = Math.max(
+        job.budgetMinInr,
+        (app.proposedRateInr ?? worker?.dailyRateInr ?? 850) * Math.max(1, job.durationDays)
+      );
+
       if (params.nextStatus === "hired" || params.nextStatus === "in_progress") {
         job.status = "in_progress";
+        app.escrowStatus = "held_demo";
+        app.escrowAmountInr = app.escrowAmountInr ?? escrowTotal;
+        app.escrowUpiRef =
+          app.escrowUpiRef ?? `UPI-KS-${job.id.slice(-4).toUpperCase()}-${app.id.slice(-4).toUpperCase()}`;
       } else if (params.nextStatus === "completed") {
         app.customerConfirmedComplete = true;
         job.status = "completed";
+        app.escrowStatus = "released_demo";
+        app.escrowAmountInr = app.escrowAmountInr ?? escrowTotal;
+        app.escrowUpiRef =
+          app.escrowUpiRef ?? `UPI-KS-${job.id.slice(-4).toUpperCase()}-${app.id.slice(-4).toUpperCase()}`;
         if (worker) {
           worker.completedJobsCount += 1;
           recomputeWorkerTrust(worker);
@@ -620,6 +636,21 @@ export const demoStore = {
       cityBreakdown,
       disclaimer:
         "Combines seeded pilot cohort baseline (1,240 workers / 3,810 jobs) with live interactive workspace mutations.",
+    };
+  },
+
+  resetDemoDatabase() {
+    globalForDemo.__kaamSetuDemoDb = {
+      workers: buildSeedWorkers(),
+      jobs: structuredClone(SEED_JOBS),
+      applications: structuredClone(SEED_APPLICATIONS),
+      notifications: structuredClone(SEED_NOTIFICATIONS),
+      safetyReports: [],
+      pushSubscriptions: [],
+    };
+    return {
+      workers: globalForDemo.__kaamSetuDemoDb.workers.length,
+      jobs: globalForDemo.__kaamSetuDemoDb.jobs.length,
     };
   },
 };

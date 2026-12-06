@@ -5,10 +5,12 @@ import {
   verifyWorkerCredential,
 } from "@/lib/credential/ed25519";
 import { buildSeedWorkers } from "@/lib/demo/seed-data";
+import { demoStore } from "@/lib/demo/store";
 import {
   computeUserAgentHash,
   decodeSessionToken,
   encodeSessionToken,
+  resolveSessionForIdentity,
   revokeSessionJti,
 } from "@/lib/auth/session";
 import { createCsrfToken, verifyCsrfRequest, verifyCsrfTokenFormat } from "@/lib/security/csrf";
@@ -160,5 +162,59 @@ describe("Security Hardening Suite", () => {
     const staleCheck = await verifyWorkerCredential(token, updatedWorker);
     expect(staleCheck.valid).toBe(true);
     expect(staleCheck.stale).toBe(true);
+  });
+
+  it("verifies live Email OTP challenges and advances Simulated UPI Escrow on pipeline completion", async () => {
+    const t0 = 1_750_000_000_000;
+    const issued = await issueOtpChallenge({
+      identifier: "Worker.Test@Example.com",
+      channel: "email",
+      otp: "654321",
+      nowMs: t0,
+    });
+    expect(issued.ok).toBe(true);
+
+    const wrong = await verifyOtpChallenge({
+      identifier: "worker.test@example.com",
+      channel: "email",
+      otp: "111111",
+      nowMs: t0 + 1000,
+    });
+    expect(wrong.ok).toBe(false);
+
+    const ok = await verifyOtpChallenge({
+      identifier: "worker.test@example.com",
+      channel: "email",
+      otp: "654321",
+      nowMs: t0 + 2000,
+    });
+    expect(ok.ok).toBe(true);
+
+    const { session, isNewWorker } = resolveSessionForIdentity({
+      channel: "email",
+      email: "worker.test@example.com",
+      role: "worker",
+      locale: "mr",
+    });
+    expect(isNewWorker).toBe(true);
+    expect(session.email).toBe("worker.test@example.com");
+
+    const job = demoStore.getJobs()[0]!;
+    const worker = demoStore.getWorkers()[0]!;
+    const app = demoStore.applyToJob({ jobId: job.id, workerId: worker.id })!;
+    const hired = demoStore.transitionApplication({
+      applicationId: app.id,
+      nextStatus: "hired",
+      fairChecklistConfirmed: true,
+    })!;
+    expect(hired.escrowStatus).toBe("held_demo");
+    expect(hired.escrowUpiRef).toMatch(/^UPI-KS-/);
+
+    const completed = demoStore.transitionApplication({
+      applicationId: app.id,
+      nextStatus: "completed",
+      confirmCompleteBy: "customer",
+    })!;
+    expect(completed.escrowStatus).toBe("released_demo");
   });
 });

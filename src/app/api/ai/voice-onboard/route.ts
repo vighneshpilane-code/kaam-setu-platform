@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { runVoiceOnboardingAI } from "@/lib/ai/services";
+import { requireSession } from "@/lib/auth/session";
 import { verifyCsrfRequest } from "@/lib/security/csrf";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { validateMediaPayload } from "@/lib/security/upload";
@@ -17,6 +18,10 @@ export async function POST(request: Request) {
   const csrf = verifyCsrfRequest(request);
   if (!csrf.ok) {
     return NextResponse.json({ error: csrf.reason || "Invalid CSRF token" }, { status: 403 });
+  }
+  const auth = await requireSession();
+  if ("error" in auth) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
   const ip = request.headers.get("x-forwarded-for") || "local-demo";
   const rl = checkRateLimit(`voice:${ip}`);

@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { WorkerDashboardClient } from "@/components/dashboards/WorkerDashboardClient";
 import { SecurityAuditCenter } from "@/components/security/SecurityAuditCenter";
 import { PageHelpBanner } from "@/components/ui/PageHelpBanner";
@@ -6,7 +7,10 @@ import { getActiveSession } from "@/lib/auth/session";
 import { demoStore } from "@/lib/demo/store";
 
 export default async function WorkerDashboardPage() {
-  const session = await getActiveSession();
+  const [session, tHelp] = await Promise.all([
+    getActiveSession(),
+    getTranslations("help.workerDash"),
+  ]);
   if (!session || session.role !== "worker") {
     redirect("/auth?role=worker&next=/dashboard/worker");
   }
@@ -25,12 +29,8 @@ export default async function WorkerDashboardPage() {
   return (
     <div className="space-y-6">
       <PageHelpBanner
-        title="How Your Worker Hub Works"
-        steps={[
-          "Complete Simulated DigiLocker eKYC (+15 pts) and upload real site work photos to boost your Trust Score.",
-          "Share your Ed25519 signed QR card or export your CR80 ID card PDF & multilingual Work Resume PDF.",
-          "Monitor job applications and review your live Security & Privacy audit events below.",
-        ]}
+        title={tHelp("title")}
+        steps={[tHelp("step1"), tHelp("step2"), tHelp("step3")]}
       />
       <WorkerDashboardClient
         initialWorker={worker}

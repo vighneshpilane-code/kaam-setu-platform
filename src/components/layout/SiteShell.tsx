@@ -2,7 +2,20 @@
 
 import React, { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Briefcase, Home, LogOut, Mic, Search, ShieldCheck, UserCheck, WifiOff } from "lucide-react";
+import {
+  Briefcase,
+  Home,
+  LayoutDashboard,
+  LogOut,
+  Mic,
+  Moon,
+  Search,
+  ShieldCheck,
+  Sun,
+  SunMedium,
+  UserCheck,
+  WifiOff,
+} from "lucide-react";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { BrandBridgeIcon } from "@/components/icons/TradeIcons";
 import { InteractiveTourGuide, TourTriggerButton } from "@/components/onboarding/InteractiveTourGuide";
@@ -16,6 +29,8 @@ const LOCALE_LABELS: Array<{ code: LocaleCode; label: string }> = [
   { code: "hi", label: "हिं" },
   { code: "mr", label: "मर" },
 ];
+
+type ThemeMode = "light" | "dark" | "contrast";
 
 export function SkipLink() {
   return (
@@ -59,7 +74,6 @@ export function OfflineBanner() {
     window.addEventListener("offline", handleOffline);
     window.addEventListener("kaamsetu:queue-changed", handleQueueChanged);
 
-    // Service Worker Background Sync message listener
     const swHandler = (event: MessageEvent<{ type?: string }>) => {
       if (event.data?.type === "KAAMSETU_FLUSH_QUEUE") {
         void handleOnline();
@@ -120,6 +134,31 @@ export function SiteHeader({ session }: { session: DemoSession | null }) {
   const locale = useLocale() as LocaleCode;
   const pathname = usePathname();
   const router = useRouter();
+  const [theme, setTheme] = useState<ThemeMode>("light");
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("kaamsetu_theme") as ThemeMode | null;
+      if (saved === "light" || saved === "dark" || saved === "contrast") {
+        setTheme(saved);
+        document.documentElement.dataset.theme = saved;
+      }
+    } catch {
+      // ignore storage failure
+    }
+  }, []);
+
+  const cycleTheme = () => {
+    const order: ThemeMode[] = ["light", "dark", "contrast"];
+    const next = order[(order.indexOf(theme) + 1) % order.length]!;
+    setTheme(next);
+    document.documentElement.dataset.theme = next;
+    try {
+      localStorage.setItem("kaamsetu_theme", next);
+    } catch {
+      // ignore
+    }
+  };
 
   const switchLocale = (nextLocale: LocaleCode) => {
     runWithViewTransition(() => {
@@ -127,14 +166,17 @@ export function SiteHeader({ session }: { session: DemoSession | null }) {
     });
   };
 
+  const ThemeIcon = theme === "dark" ? Moon : theme === "contrast" ? Sun : SunMedium;
+  const themeLabel = theme === "dark" ? "Dark" : theme === "contrast" ? "Sunlight+" : "Light";
+
   return (
     <header className="ks-header-glass ks-no-print">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-2.5">
         <Link
           href="/"
-          className="ks-touch-target flex items-center gap-2.5 text-left no-underline"
+          className="ks-touch-target flex items-center gap-2 text-left no-underline"
         >
-          <BrandBridgeIcon size={36} />
+          <BrandBridgeIcon size={34} />
           <div>
             <span className="block text-base font-extrabold tracking-tight text-[var(--ks-text-primary)]">
               KAAM-SETU
@@ -145,7 +187,7 @@ export function SiteHeader({ session }: { session: DemoSession | null }) {
           </div>
         </Link>
 
-        <nav aria-label="Primary navigation" className="hidden items-center gap-1 md:flex">
+        <nav aria-label="Primary navigation" className="hidden items-center gap-1 lg:flex">
           {session ? (
             <>
               <Link
@@ -210,12 +252,29 @@ export function SiteHeader({ session }: { session: DemoSession | null }) {
               >
                 {t("findWorkers")}
               </Link>
+              <Link
+                href="/impact"
+                className="ks-touch-target inline-flex items-center rounded-xl px-3 text-sm font-semibold hover:bg-[var(--ks-bg-subtle)]"
+              >
+                {t("impact")}
+              </Link>
             </>
           )}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           <TourTriggerButton />
+
+          <button
+            type="button"
+            onClick={cycleTheme}
+            title={`Theme: ${themeLabel} (tap to cycle Light / Dark / Sunlight High-Contrast)`}
+            aria-label={`Switch theme (${themeLabel})`}
+            className="ks-touch-target inline-flex items-center gap-1 rounded-xl border border-[var(--ks-border)] bg-[var(--ks-bg-card)] px-2 text-xs font-bold text-[var(--ks-text-primary)] hover:bg-[var(--ks-bg-subtle)]"
+          >
+            <ThemeIcon className="h-4 w-4 text-[var(--ks-saffron)]" aria-hidden="true" />
+            <span className="hidden xl:inline">{themeLabel}</span>
+          </button>
 
           <div
             role="group"
@@ -228,7 +287,7 @@ export function SiteHeader({ session }: { session: DemoSession | null }) {
                 type="button"
                 onClick={() => switchLocale(item.code)}
                 aria-pressed={locale === item.code}
-                className={`min-h-[40px] min-w-[38px] rounded-lg px-2 text-xs font-extrabold transition ${
+                className={`min-h-[38px] min-w-[34px] rounded-lg px-2 text-xs font-extrabold transition ${
                   locale === item.code
                     ? "bg-[var(--ks-saffron)] text-white"
                     : "text-[var(--ks-text-secondary)] hover:bg-[var(--ks-bg-subtle)]"
@@ -241,10 +300,10 @@ export function SiteHeader({ session }: { session: DemoSession | null }) {
 
           <Link
             href="/auth"
-            className="ks-touch-target inline-flex items-center gap-1.5 rounded-xl border border-[var(--ks-border)] bg-[var(--ks-bg-card)] px-3 text-xs font-bold text-[var(--ks-text-primary)] hover:bg-[var(--ks-bg-subtle)]"
+            className="ks-touch-target inline-flex items-center gap-1.5 rounded-xl border border-[var(--ks-border)] bg-[var(--ks-bg-card)] px-2.5 text-xs font-bold text-[var(--ks-text-primary)] hover:bg-[var(--ks-bg-subtle)]"
           >
             <UserCheck className="h-4 w-4 text-[var(--ks-teal)]" aria-hidden="true" />
-            <span className="max-w-[92px] truncate">
+            <span className="max-w-[84px] truncate">
               {session ? `${session.displayName.split(" ")[0]} (${session.role === "worker" ? "W" : "C"})` : t("login")}
             </span>
           </Link>
@@ -270,22 +329,34 @@ export function SiteHeader({ session }: { session: DemoSession | null }) {
   );
 }
 
-export function MobileBottomNav() {
+export function MobileBottomNav({ session }: { session: DemoSession | null }) {
   const t = useTranslations("nav");
   const pathname = usePathname();
 
-  const items = [
-    { href: "/", label: t("home"), icon: Home },
-    { href: "/workers", label: t("findWorkers"), icon: Search },
-    { href: "/onboarding", label: t("voiceOnboard"), icon: Mic },
-    { href: "/jobs", label: t("jobs"), icon: Briefcase },
-    { href: "/impact", label: t("impact"), icon: ShieldCheck },
-  ];
+  const items = session
+    ? [
+        { href: "/", label: t("home"), icon: Home },
+        { href: "/workers", label: t("findWorkers"), icon: Search },
+        {
+          href: session.role === "worker" ? "/dashboard/worker" : "/dashboard/customer",
+          label: session.role === "worker" ? t("workerDash") : t("customerDash"),
+          icon: LayoutDashboard,
+        },
+        { href: "/jobs", label: t("jobs"), icon: Briefcase },
+        { href: "/impact", label: t("impact"), icon: ShieldCheck },
+      ]
+    : [
+        { href: "/", label: t("home"), icon: Home },
+        { href: "/auth?role=worker&next=/onboarding", label: t("voiceOnboard"), icon: Mic },
+        { href: "/auth?role=customer&next=/workers", label: t("findWorkers"), icon: Search },
+        { href: "/jobs", label: t("jobs"), icon: Briefcase },
+        { href: "/impact", label: t("impact"), icon: ShieldCheck },
+      ];
 
   return (
     <nav
       aria-label="Mobile bottom navigation"
-      className="ks-bottom-nav ks-no-print grid grid-cols-5 md:hidden"
+      className="ks-bottom-nav ks-no-print grid grid-cols-5 lg:hidden"
     >
       {items.map((item) => {
         const Icon = item.icon;
@@ -299,7 +370,7 @@ export function MobileBottomNav() {
             }`}
           >
             <Icon className="h-5 w-5" aria-hidden="true" />
-            <span className="truncate">{item.label}</span>
+            <span className="max-w-full truncate px-1">{item.label}</span>
           </Link>
         );
       })}
@@ -308,6 +379,7 @@ export function MobileBottomNav() {
 }
 
 export function SiteFooter() {
+  const t = useTranslations("footer");
   return (
     <footer className="ks-no-print border-t border-[var(--ks-border)] bg-[var(--ks-bg-subtle)] px-4 py-8 text-sm text-[var(--ks-text-secondary)]">
       <div className="mx-auto grid max-w-6xl gap-6 sm:grid-cols-3">
@@ -315,23 +387,20 @@ export function SiteFooter() {
           <p className="font-extrabold text-[var(--ks-text-primary)]">
             KAAM-SETU · Har Hunar Ki Pehchaan
           </p>
-          <p className="mt-1 text-xs">
-            Built for PromptWars × HackAegis × DYPTC. Empowering India&apos;s informal workforce
-            with verifiable Ed25519 Work Passports, voice onboarding, and fair local hiring.
-          </p>
+          <p className="mt-1 text-xs">{t("builtFor")}</p>
         </div>
         <div>
-          <p className="font-bold text-[var(--ks-text-primary)]">Trust & DPDP Safeguards</p>
+          <p className="font-bold text-[var(--ks-text-primary)]">{t("safeguardsTitle")}</p>
           <ul className="mt-1 space-y-1 text-xs">
-            <li>Phone numbers masked until hire accepted</li>
-            <li>Reviews locked to confirmed job completion</li>
-            <li>eKYC badge clearly labelled simulated in Demo Mode</li>
+            <li>{t("safeguard1")}</li>
+            <li>{t("safeguard2")}</li>
+            <li>{t("safeguard3")}</li>
           </ul>
         </div>
         <address className="not-italic">
-          <p className="font-bold text-[var(--ks-text-primary)]">Grievance & Support</p>
-          <p className="mt-1 text-xs">Pune · Mumbai · Nagpur · Delhi · Bengaluru · Lucknow</p>
-          <p className="mt-1 text-xs">support@kaamsetu.in · Helpline: 1800-000-SETU (Demo)</p>
+          <p className="font-bold text-[var(--ks-text-primary)]">{t("supportTitle")}</p>
+          <p className="mt-1 text-xs">{t("cities")}</p>
+          <p className="mt-1 text-xs">{t("helpline")}</p>
         </address>
       </div>
     </footer>

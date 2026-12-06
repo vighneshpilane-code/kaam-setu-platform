@@ -338,6 +338,20 @@ export function JobDetailClient({
                     <p>
                       <strong>Safety:</strong> {app.disputeSummary.cancellationAndSafety}
                     </p>
+                    {app.escrowStatus && app.escrowStatus !== "unfunded" && (
+                      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-300 bg-emerald-50/80 px-2.5 py-1.5 text-emerald-950 dark:border-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-100">
+                        <span className="font-extrabold">
+                          UPI Milestone Escrow (Demo Simulation):{" "}
+                          {app.escrowStatus === "released_demo"
+                            ? "Released to Worker UPI"
+                            : "Held Safely in Escrow"}{" "}
+                          · {formatInr(app.escrowAmountInr ?? job.budgetMaxInr, locale)}
+                        </span>
+                        {app.escrowUpiRef && (
+                          <span className="font-mono text-[11px]">{app.escrowUpiRef}</span>
+                        )}
+                      </div>
+                    )}
                   </div>
                 )}
               </Card>

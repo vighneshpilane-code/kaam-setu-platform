@@ -6,6 +6,7 @@ import { demoStore } from "@/lib/demo/store";
 import { dispatchLifecycleNotification } from "@/lib/notifications/dispatch";
 import { getClientIpFromRequest, recordSecurityEvent } from "@/lib/security/audit";
 import { verifyCsrfRequest } from "@/lib/security/csrf";
+import { syncApplicationToSupabase, syncJobToSupabase, syncWorkerToSupabase } from "@/lib/supabase/sync";
 import { APPLICATION_STATUSES, type ApplicationStatus, LOCALES } from "@/lib/types";
 
 const ALLOWED_TRANSITIONS: Record<ApplicationStatus, ApplicationStatus[]> = {
@@ -115,6 +116,10 @@ export async function POST(
     }
 
     const worker = demoStore.getWorkerByIdOrCode(updated.workerId);
+    const updatedJob = demoStore.getJobById(jobId);
+    await syncApplicationToSupabase(updated);
+    if (updatedJob) await syncJobToSupabase(updatedJob);
+    if (worker) await syncWorkerToSupabase(worker);
 
     await recordSecurityEvent({
       actorId: auth.session.userId,

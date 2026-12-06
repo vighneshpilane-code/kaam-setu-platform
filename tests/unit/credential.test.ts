@@ -13,9 +13,11 @@ describe("Ed25519 Worker Credential", () => {
     expect(verified.claims?.workerCode).toBe(worker.workerCode);
     expect(verified.claims?.trustScore).toBe(worker.trustScore);
 
-    // Tamper signature byte
+    // Tamper signature byte 0 deterministically (avoiding base64url tail padding bits)
     const parts = token.split(".");
-    const tampered = `${parts[0]}.${parts[1]}.${parts[2]!.slice(0, -2)}AA`;
+    const sig = parts[2]!;
+    const flipped = `${sig.startsWith("A") ? "B" : "A"}${sig.slice(1)}`;
+    const tampered = `${parts[0]}.${parts[1]}.${flipped}`;
     const rejected = await verifyWorkerCredential(tampered);
     expect(rejected.valid).toBe(false);
   });

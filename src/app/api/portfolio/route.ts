@@ -6,6 +6,7 @@ import { getClientIpFromRequest, recordSecurityEvent } from "@/lib/security/audi
 import { verifyCsrfRequest } from "@/lib/security/csrf";
 import { sanitizePlainText } from "@/lib/security/sanitize";
 import { validateMediaPayload } from "@/lib/security/upload";
+import { syncPortfolioToSupabase, syncWorkerToSupabase } from "@/lib/supabase/sync";
 import { LOCALES, TRADES } from "@/lib/types";
 
 const createPortfolioSchema = z.object({
@@ -104,6 +105,11 @@ export async function POST(request: Request) {
       verifiedBySite: body.exifGeoPresent && body.aiAuthenticityScore >= 75,
       language: body.language,
     });
+
+    if (res) {
+      await syncPortfolioToSupabase(res.item);
+      await syncWorkerToSupabase(res.worker);
+    }
 
     await recordSecurityEvent({
       actorId: auth.session.userId,

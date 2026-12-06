@@ -72,16 +72,7 @@
 }
 
 @supports (color: light-dark(white, black)) {
-  @font-face {
-  font-family: "KAAM-SETU Fallback";
-  src: local("Arial"), local("Roboto"), local("Segoe UI");
-  size-adjust: 100%;
-  ascent-override: 95%;
-  descent-override: 25%;
-  line-gap-override: 0%;
-}
-
-:root {
+  :root {
     --ks-bg-page: light-dark(#fffbf5, #0e171d);
     --ks-bg-card: light-dark(#ffffff, #15222b);
     --ks-bg-subtle: light-dark(#f5efe6, #1c2d38);
@@ -94,16 +85,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  @font-face {
-  font-family: "KAAM-SETU Fallback";
-  src: local("Arial"), local("Roboto"), local("Segoe UI");
-  size-adjust: 100%;
-  ascent-override: 95%;
-  descent-override: 25%;
-  line-gap-override: 0%;
-}
-
-:root {
+  :root:not([data-theme="light"]):not([data-theme="contrast"]) {
     --ks-bg-page: #0e171d;
     --ks-bg-card: #15222b;
     --ks-bg-subtle: #1c2d38;
@@ -117,17 +99,53 @@
   }
 }
 
-@media (prefers-contrast: more) {
-  @font-face {
-  font-family: "KAAM-SETU Fallback";
-  src: local("Arial"), local("Roboto"), local("Segoe UI");
-  size-adjust: 100%;
-  ascent-override: 95%;
-  descent-override: 25%;
-  line-gap-override: 0%;
+:root[data-theme="light"] {
+  color-scheme: light;
+  --ks-bg-page: #fffbf5;
+  --ks-bg-card: #ffffff;
+  --ks-bg-subtle: #f5efe6;
+  --ks-text-primary: #14212b;
+  --ks-text-secondary: #455663;
+  --ks-border: #d9cfc2;
+  --ks-saffron: #d95d00;
+  --ks-saffron-soft: #fff1e5;
+  --ks-teal: #0d6e6e;
+  --ks-teal-soft: #e6f4f4;
 }
 
-:root {
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ks-bg-page: #0e171d;
+  --ks-bg-card: #15222b;
+  --ks-bg-subtle: #1c2d38;
+  --ks-text-primary: #f3f6f8;
+  --ks-text-secondary: #b8c7d1;
+  --ks-border: #2a3e4b;
+  --ks-saffron: #ff8533;
+  --ks-saffron-soft: #3a1f0a;
+  --ks-teal: #2eb8b8;
+  --ks-teal-soft: #0d2f31;
+}
+
+/* Outdoor Sunlight High-Contrast Mode for construction & sunny field conditions */
+:root[data-theme="contrast"] {
+  color-scheme: light;
+  --ks-bg-page: #ffffff;
+  --ks-bg-card: #ffffff;
+  --ks-bg-subtle: #f2f2f2;
+  --ks-text-primary: #000000;
+  --ks-text-secondary: #14212b;
+  --ks-border: #000000;
+  --ks-saffron: #b84b00;
+  --ks-saffron-soft: #ffe5cc;
+  --ks-teal: #064444;
+  --ks-teal-soft: #d6f0f0;
+  --ks-shadow-sm: 0 0 0 2px #000000;
+  --ks-shadow-md: 0 0 0 2px #000000;
+}
+
+@media (prefers-contrast: more) {
+  :root {
     --ks-border: currentColor;
     --ks-shadow-sm: 0 0 0 2px currentColor;
     --ks-shadow-md: 0 0 0 2px currentColor;

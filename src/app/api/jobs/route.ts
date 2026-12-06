@@ -5,6 +5,7 @@ import { dispatchLifecycleNotification } from "@/lib/notifications/dispatch";
 import { getClientIpFromRequest, recordSecurityEvent } from "@/lib/security/audit";
 import { verifyCsrfRequest } from "@/lib/security/csrf";
 import { sanitizePlainText } from "@/lib/security/sanitize";
+import { syncJobToSupabase } from "@/lib/supabase/sync";
 import { jobCreateSchema } from "@/lib/types";
 
 export async function GET(request: Request) {
@@ -68,6 +69,8 @@ export async function POST(request: Request) {
       budgetMaxInr: maxBudget,
       durationDays: body.durationDays,
     });
+
+    await syncJobToSupabase(job);
 
     await recordSecurityEvent({
       actorId: auth.session.userId,

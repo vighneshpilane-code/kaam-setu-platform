@@ -98,7 +98,7 @@ export default async function LocaleLayout({
             {children}
           </main>
           <SiteFooter />
-          <MobileBottomNav />
+          <MobileBottomNav session={session} />
         </NextIntlClientProvider>
       </body>
     </html>

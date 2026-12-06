@@ -18,11 +18,29 @@ const serverEnvSchema = z.object({
   VAPID_SUBJECT: z.string().optional().default("mailto:support@kaamsetu.in"),
   N8N_WEBHOOK_URL: z.string().optional().default(""),
   N8N_WEBHOOK_SECRET: z.string().optional().default("kaamsetu-n8n-webhook-secret"),
+  RESEND_API_KEY: z.string().optional().default(""),
+  SMTP_HOST: z.string().optional().default(""),
+  SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(465),
+  SMTP_USER: z.string().optional().default(""),
+  SMTP_PASS: z.string().optional().default(""),
+  EMAIL_FROM: z.string().optional().default("KAAM-SETU <noreply@kaamsetu.in>"),
+  CSRF_SECRET: z.string().optional().default("change-me-in-production-32-chars-minimum"),
   AI_RATE_LIMIT_PER_MIN: z.coerce.number().int().min(1).default(20),
 });
 
 export function getServerEnv() {
   return serverEnvSchema.parse(process.env);
+}
+
+export function isEmailDeliveryConfigured(): boolean {
+  const resend = process.env.RESEND_API_KEY ?? "";
+  const smtpHost = process.env.SMTP_HOST ?? "";
+  const smtpUser = process.env.SMTP_USER ?? "";
+  const smtpPass = process.env.SMTP_PASS ?? "";
+  return Boolean(
+    (resend.length > 10 && !resend.includes("your-resend")) ||
+      (smtpHost && smtpUser && smtpPass)
+  );
 }
 
 export function isSupabaseConfigured(): boolean {

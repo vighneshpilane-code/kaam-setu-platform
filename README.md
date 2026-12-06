@@ -3,7 +3,7 @@
 > **Har Hunar Ki Pehchaan. Har Worker Ko Kaam.**  
 > *"A worker's skill is a verifiable credential, not a claim."*
 
-Built for **PromptWars × HackAegis × DYPTC**, **KAAM-SETU** gives India's informal skilled workers (masons, carpenters, electricians, plumbers, painters, welders, labourers) a voice-created, tamper-proof digital Work Passport with verifiable portfolios, transparent Trust Scores, fair-wage protection, and trustworthy local hiring.
+Built for **PromptWars × HackAegis × DYPTC**, **KAAM-SETU** gives India's informal skilled workers (masons, carpenters, electricians, plumbers, painters, welders, labourers) a voice-created, tamper-proof digital Work Passport with verifiable portfolios, transparent Trust Scores, fair-wage protection, and trustworthy local hiring. See [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) for the 3-minute live stage presentation script.
 
 ---
 
@@ -66,8 +66,9 @@ Open [http://localhost:3000](http://localhost:3000). Demo Mode works out of the 
    - `supabase/migrations/0004_storage_and_realtime.sql`
    - `supabase/migrations/0005_advanced_security.sql`
    - `supabase/migrations/0006_auth_gated_rls.sql`
+   - `supabase/migrations/0007_email_otp_and_escrow.sql`
    - `supabase/seed.sql`
-2. Populate `.env.local` with `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, and set `NEXT_PUBLIC_DEMO_MODE=false`.
+2. Populate `.env.local` with `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, real-time Email OTP keys (`RESEND_API_KEY` or `SMTP_HOST`/`SMTP_USER`/`SMTP_PASS`), and set `NEXT_PUBLIC_DEMO_MODE=false`.
 3. Generate VAPID keys if using Web Push (`npx web-push generate-vapid-keys`).
 4. Import `n8n/kaam-setu-notifications.json` into n8n and set `N8N_WEBHOOK_URL`.
 
@@ -79,13 +80,12 @@ Open [http://localhost:3000](http://localhost:3000). Demo Mode works out of the 
 1. **Skilled Informal Workers (कामगार / कारीगर)**: Masons, plumbers, electricians, carpenters, painters, welders, and helpers who want a verified digital identity, proof-of-work portfolio, fair wages, and portable reputation without middlemen.
 2. **Homeowners, Societies & Site Contractors (ग्राहक / ठेकेदार)**: Customers who need trusted, locality-matched tradespeople with verified site photos, transparent Trust Scores, and dispute-safe hiring agreements.
 
-### Real-Web Flow & Interactive New-User Tutor Guide
-- **First-Visit Interactive Tutor Guide (`? Guide`)**: New visitors receive a 5-step multilingual walkthrough (`EN | हिं | मर`) with Voice Read-Aloud (`SpeechSynthesis`), progress tracking, and 1-click navigation across the platform, plus collapsible *"How This Page Works"* helpers on every workspace.
+### Real-Web Flow, Real-Time Email OTP & Judge Fast-Track
+- **Real-Time Email OTP + Mobile OTP + Passkeys**: Choose **Real-Time Email OTP** (sends a cryptographically random 6-digit single-use HMAC OTP via `Resend` / `SMTP` / `Supabase` or opens an interactive **Live Email Inbox Preview** in sandbox mode) or **Mobile (+91) OTP** (`123456` in Demo Mode), plus a **Hackathon Evaluator Fast-Track** bar in Demo Mode.
+- **First-Visit Interactive Tutor Guide (`? Guide`) & Themes**: New visitors receive a 5-step multilingual walkthrough (`EN | हिं | मर`) with Voice Read-Aloud (`SpeechSynthesis`) and collapsible *"How This Page Works"* helpers across every screen, plus **Light / Dark / Sunlight High-Contrast** outdoor themes.
 - **Zero-Public-Leak Policy (Authenticated Data Only)**: Unauthenticated visitors on `/` see only the product overview, target audience, trade categories, and aggregate totals — **zero worker profiles, portfolios, rates, localities, job listings, or cohort tables are sent in HTML or API responses before login**.
-- **Public Overview vs Auth-Gated Workspaces**: `/workers`, `/workers/[id]`, `/jobs`, `/jobs/[id]`, `/onboarding`, `/dashboard/worker`, `/dashboard/customer`, `/api/workers`, `/api/workers/match`, `/api/jobs`, and `/api/credentials/sign` strictly require an authenticated OTP/Passkey session (`401` on APIs, redirect to `/auth?next=...` on pages). Even Postgres `SELECT` policies (`0006_auth_gated_rls.sql`) require `auth.role() = 'authenticated'`. On-site QR scans (`/verify/[id]?t=...`) verify the Ed25519 signature cryptographically while masking full worker PII until the viewer signs in.
-- **Multi-Step OTP & Smart Routing**: Choose **Sign In** or **Create Account**, pick your role (`Worker` / `Customer`), accept DPDP consent, receive an HMAC-protected OTP (with 30s resend timer & 5-attempt lockout), and verify:
-  - **New Workers** automatically route into `/onboarding` (60s Voice Setup).
-  - **Returning Workers & Customers** route directly to their role hub and Security & Privacy Center.
+- **Public Overview vs Auth-Gated Workspaces**: `/workers`, `/workers/[id]`, `/jobs`, `/jobs/[id]`, `/onboarding`, `/dashboard/worker`, `/dashboard/customer`, `/api/workers`, `/api/workers/match`, `/api/jobs`, `/api/credentials/sign`, `/api/ai/*`, and `/api/reports` strictly require authenticated sessions (`401` on APIs, redirect to `/auth?next=...` on pages). Even Postgres `SELECT` policies (`0006_auth_gated_rls.sql`) require `auth.role() = 'authenticated'`.
+- **Simulated UPI Milestone Escrow & WhatsApp Voice Bot Preview**: Customer hires simulate escrow hold (`UPI-KS-...`) released upon dual completion, while onboarding previews zero-install WhatsApp voice-note creation (`Demo Simulation` clearly labelled).
 
 ---
 

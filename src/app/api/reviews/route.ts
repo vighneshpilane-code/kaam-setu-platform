@@ -5,6 +5,7 @@ import { dispatchLifecycleNotification } from "@/lib/notifications/dispatch";
 import { getClientIpFromRequest, recordSecurityEvent } from "@/lib/security/audit";
 import { verifyCsrfRequest } from "@/lib/security/csrf";
 import { sanitizePlainText } from "@/lib/security/sanitize";
+import { syncReviewToSupabase, syncWorkerToSupabase } from "@/lib/supabase/sync";
 import { reviewCreateSchema } from "@/lib/types";
 
 export async function POST(request: Request) {
@@ -55,6 +56,9 @@ export async function POST(request: Request) {
     if ("error" in result) {
       return NextResponse.json({ error: result.error }, { status: 400 });
     }
+
+    await syncReviewToSupabase(result.review);
+    await syncWorkerToSupabase(result.worker);
 
     await recordSecurityEvent({
       actorId: auth.session.userId,

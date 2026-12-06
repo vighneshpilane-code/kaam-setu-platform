@@ -110,6 +110,7 @@ export interface WorkerProfile {
   kycVerified: boolean;
   ekycLast4?: string | null;
   phoneE164?: string;
+  email?: string;
   publicContactOptIn?: boolean;
   responseRate: number;
   avgRating: number;
@@ -172,6 +173,9 @@ export interface JobApplication {
   disputeSummary?: DisputeSafeSummary | null;
   customerConfirmedComplete: boolean;
   workerConfirmedComplete: boolean;
+  escrowStatus?: "unfunded" | "held_demo" | "released_demo";
+  escrowAmountInr?: number;
+  escrowUpiRef?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -211,6 +215,7 @@ export interface DemoSession {
   role: "worker" | "customer";
   displayName: string;
   phoneE164: string;
+  email?: string;
   workerId?: string;
   workerCode?: string;
   locale: LocaleCode;

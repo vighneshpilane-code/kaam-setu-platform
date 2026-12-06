@@ -5,6 +5,7 @@ import { demoStore } from "@/lib/demo/store";
 import { getClientIpFromRequest, recordSecurityEvent } from "@/lib/security/audit";
 import { verifyCsrfRequest } from "@/lib/security/csrf";
 import { sanitizePlainText } from "@/lib/security/sanitize";
+import { syncApplicationToSupabase } from "@/lib/supabase/sync";
 
 const applySchema = z.object({
   jobId: z.string().min(4),
@@ -56,6 +57,8 @@ export async function POST(request: Request) {
     if (!app) {
       return NextResponse.json({ error: "Job or worker not found" }, { status: 404 });
     }
+
+    await syncApplicationToSupabase(app);
 
     await recordSecurityEvent({
       actorId: auth.session.userId,

@@ -4,6 +4,7 @@ import { requireSession } from "@/lib/auth/session";
 import { demoStore } from "@/lib/demo/store";
 import { getClientIpFromRequest, recordSecurityEvent } from "@/lib/security/audit";
 import { verifyCsrfRequest } from "@/lib/security/csrf";
+import { syncWorkerToSupabase } from "@/lib/supabase/sync";
 
 const ekycSchema = z.object({
   workerId: z.string().min(4),
@@ -50,6 +51,9 @@ export async function POST(request: Request) {
     }
 
     const worker = demoStore.verifySimulatedEkyc(target.id, body.last4Digits);
+    if (worker) {
+      await syncWorkerToSupabase(worker);
+    }
     await recordSecurityEvent({
       actorId: auth.session.userId,
       actorRole: auth.session.role,

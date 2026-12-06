@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { CustomerDashboardClient } from "@/components/dashboards/CustomerDashboardClient";
 import { SecurityAuditCenter } from "@/components/security/SecurityAuditCenter";
 import { PageHelpBanner } from "@/components/ui/PageHelpBanner";
@@ -6,7 +7,10 @@ import { getActiveSession } from "@/lib/auth/session";
 import { demoStore } from "@/lib/demo/store";
 
 export default async function CustomerDashboardPage() {
-  const session = await getActiveSession();
+  const [session, tHelp] = await Promise.all([
+    getActiveSession(),
+    getTranslations("help.customerDash"),
+  ]);
   if (!session || session.role !== "customer") {
     redirect("/auth?role=customer&next=/dashboard/customer");
   }
@@ -19,12 +23,8 @@ export default async function CustomerDashboardPage() {
   return (
     <div className="space-y-6">
       <PageHelpBanner
-        title="How Your Customer & Contractor Hub Works"
-        steps={[
-          "Scan a worker's QR card below or verify Worker IDs directly via Ed25519 before inviting them onto your site.",
-          "Open any posted job to shortlist applicants, confirm the Fair-Employment Checklist, and unlock worker phone contact.",
-          "Confirm job completion before leaving a verified 1–5★ review.",
-        ]}
+        title={tHelp("title")}
+        steps={[tHelp("step1"), tHelp("step2"), tHelp("step3")]}
       />
       <CustomerDashboardClient
         customerName={session.displayName}

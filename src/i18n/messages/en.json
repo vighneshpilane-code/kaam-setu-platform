@@ -81,5 +81,131 @@
     "offlineBanner": "Patchy network mode active — actions save to offline queue and auto-sync.",
     "lowBandwidth": "Low-bandwidth 3G mode enabled",
     "syncNow": "Sync Queue"
+  },
+  "auth": {
+    "signInTitle": "Sign In to KAAM-SETU",
+    "createTitle": "Create Verified Account",
+    "csrfBadge": "HMAC + CSRF + OTP Lockout",
+    "signInTab": "Sign In (Existing)",
+    "createTab": "Create New Account",
+    "workerRole": "Skilled Worker",
+    "customerRole": "Customer / Hiring",
+    "emailOtpTab": "Real-Time Email OTP",
+    "mobileOtpTab": "Mobile (+91) OTP",
+    "fullNameLabel": "Your Full Name *",
+    "emailLabel": "Email Address (Live 6-Digit OTP) *",
+    "phoneLabel": "Mobile Number (+91 format) *",
+    "dpdpConsentText": "DPDP Privacy Consent: I control my Work Passport data, and my personal contact stays hidden until a job hire is confirmed.",
+    "sendEmailOtpBtn": "Send Real-Time Email OTP",
+    "sendPhoneOtpBtn": "Send Verification OTP",
+    "sendingOtp": "Dispatching OTP...",
+    "passkeyBtn": "Passkey",
+    "verifyHeading": "Enter 6-Digit OTP *",
+    "changeTarget": "Change Email / Phone",
+    "attemptsLeftLabel": "Attempts remaining before 5-min lockout:",
+    "verifyBtn": "Verify OTP & Continue",
+    "verifyingBtn": "Verifying...",
+    "resendBtn": "Resend OTP",
+    "judgeTitle": "Hackathon Evaluator Fast-Track (Demo Mode)",
+    "judgeDesc": "Runs the full CSRF + HMAC OTP verification & HttpOnly session flow in 1 click:",
+    "judgeWorkerBtn": "1-Click Worker (Ramesh)",
+    "judgeCustomerBtn": "1-Click Customer (Ananya)",
+    "judgeEmailDemoBtn": "Fill Live Email OTP Demo",
+    "resetDemoBtn": "Reset Sandbox Data",
+    "sandboxInboxTitle": "Live Email Inbox Preview (Sandbox Mode)",
+    "autoFillOtpBtn": "Use This OTP Code",
+    "openMyHub": "Open My Hub",
+    "signOut": "Sign Out"
+  },
+  "preview": {
+    "liveBadge": "LIVE PASSPORT FLOW",
+    "stage1Badge": "Voice-First · 44s",
+    "stage1Title": "Speak in Hindi, Marathi, or English",
+    "stage1Detail": "\"I am a plumber from Hadapsar, Pune with 11 years experience...\" -> AI extracts skills & fair rate.",
+    "stage2Badge": "Gemini Vision + dHash",
+    "stage2Title": "Site Photo Verified & Deduped",
+    "stage2Detail": "Off-thread SHA-256 + EXIF GPS check + before/after site proof.",
+    "stage3Badge": "Ed25519 Signed QR",
+    "stage3Title": "Portable Work Passport Ready",
+    "stage3Detail": "18 confirmed jobs · 4.9★ · Cryptographic QR verifiable in 1 tap.",
+    "listeningLabel": "Listening hi-IN / mr-IN / en-IN...",
+    "trustLabel": "Transparent Trust Score"
+  },
+  "homeExtra": {
+    "viewProfilesCta": "View all verified profiles →",
+    "signInProfilesCta": "Sign in to view profiles →",
+    "privacyBadge": "Privacy-First Access · Protected Until Sign-In",
+    "privacyHeading": "Sign In with Email or Mobile OTP to Unlock Verified Workers & Jobs",
+    "privacyDesc": "To protect worker dignity, phone numbers, exact localities, site portfolios, and live job boards are never exposed publicly without authentication.",
+    "privacyCta": "Sign In / Verify with Live OTP",
+    "captionSummary": "Multilingual Voice Intro & Captions (EN / HI / MR)",
+    "verifiedPassportsHeading": "Verified Digital Work Passports",
+    "verifiedPassportsSub": "Transparent 0–100 Trust Score · Before/after site proof · Cryptographic Ed25519 QR",
+    "openMapLink": "Open Discovery & Map",
+    "openPassportLink": "Open Passport",
+    "impactBadge": "Measurable Pilot Impact (Seeded + Live)",
+    "impactHeading": "From Invisible Daily Wager to Verifiable Digital Professional",
+    "impactCta": "Explore Charts, Simulator & Pitch Deck",
+    "workersOnboarded": "Workers Onboarded",
+    "earningsUplift": "Avg Earnings Uplift",
+    "voiceCreated": "Voice-Created Profiles",
+    "avgOnboarding": "Avg Voice Onboarding"
+  },
+  "footer": {
+    "builtFor": "Built for PromptWars × HackAegis × DYPTC. Empowering India's informal workforce with verifiable Ed25519 Work Passports, real-time Email/Mobile OTP, and fair local hiring.",
+    "safeguardsTitle": "Trust & DPDP Safeguards",
+    "safeguard1": "Phone numbers masked until hire accepted",
+    "safeguard2": "Reviews locked to confirmed job completion",
+    "safeguard3": "Simulated eKYC & UPI Escrow clearly labelled in Demo Mode",
+    "supportTitle": "Grievance & Support",
+    "cities": "Pune · Mumbai · Nagpur · Delhi · Bengaluru · Lucknow",
+    "helpline": "support@kaamsetu.in · Helpline: 1800-000-SETU (Demo)"
+  },
+  "help": {
+    "onboarding": {
+      "title": "How 60-Second Voice Onboarding Works",
+      "step1": "Tap 'Tap to Speak' (or 'Try Sample Voice') and speak your name, trade, area, experience, and daily wage.",
+      "step2": "Gemini AI extracts structured details and reads them back aloud so low-literacy users verify without typing.",
+      "step3": "Click 'Confirm & Create Work Passport' to mint your unique KS-XX-XXX-###### ID and Ed25519 QR credential."
+    },
+    "workers": {
+      "title": "How Customers Find & Compare Workers Safely",
+      "step1": "Type a natural query like 'bathroom leaks near Hadapsar' and click Smart Match for Top-5 AI ranking.",
+      "step2": "Switch between List and OpenStreetMap Map views, or tick up to 3 workers to compare Trust Scores side by side.",
+      "step3": "Click 'QR Lite' or 'Passport' to verify site proof; contact numbers remain hidden until a hire is confirmed."
+    },
+    "jobs": {
+      "title": "How the Jobs Board & Fair-Wage Guard Work",
+      "step1": "Describe any repair or construction need in Hindi, Marathi, or English to structure the job + budget.",
+      "step2": "Fair-Wage Guard automatically flags offers below the indicative city wage floor.",
+      "step3": "Workers apply with 1 tap; offline applications queue safely in IndexedDB."
+    },
+    "workerDash": {
+      "title": "How Your Worker Hub Works",
+      "step1": "Complete Simulated DigiLocker eKYC (+15 pts) and upload real site work photos to boost Trust Score.",
+      "step2": "Share your Ed25519 signed QR card or export your CR80 ID card PDF & Work Resume PDF.",
+      "step3": "Monitor job applications and review your live Security & Privacy audit log below."
+    },
+    "customerDash": {
+      "title": "How Your Customer & Contractor Hub Works",
+      "step1": "Scan a worker's QR card below or verify Worker IDs via Ed25519 before inviting onto your site.",
+      "step2": "Open any posted job to shortlist applicants, confirm the Fair-Employment Checklist, and fund Simulated UPI Escrow.",
+      "step3": "Confirm job completion to release escrow and submit a verified 1–5★ review."
+    }
+  },
+  "impactPage": {
+    "badge": "Impact Telemetry, Wage Analytics & Hackathon Architecture",
+    "title": "From Invisible Daily Wager to Verifiable Digital Professional",
+    "kpiWorkers": "Workers Onboarded",
+    "kpiWorkersSub": "1,240 seeded pilot baseline + live platform workers",
+    "kpiUplift": "Avg Earnings Uplift",
+    "kpiUpliftSub": "Verified Trust Score & Fair-Wage Guard pricing power",
+    "kpiVoice": "Voice Onboarding Avg",
+    "kpiVoiceSub": "Well under our 60-second low-literacy accessibility target",
+    "kpiTrust": "Average Trust Score",
+    "kpiTrustSub": "Open 6-component scoring with zero black-box weights",
+    "cohortHeading": "City-Wise Live Worker Cohort Breakdown",
+    "cohortLocked": "City-wise cohort & rate analytics are hidden until sign-in.",
+    "cohortCta": "Sign In to View Analytics"
   }
 }

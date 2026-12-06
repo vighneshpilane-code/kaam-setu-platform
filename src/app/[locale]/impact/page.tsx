@@ -1,5 +1,7 @@
+import { getTranslations } from "next-intl/server";
 import { Award, Briefcase, Clock, Lock, Mic, TrendingUp, Users } from "lucide-react";
 import { Link } from "@/i18n/navigation";
+import { ImpactAnalyticsClient } from "@/components/impact/ImpactAnalyticsClient";
 import { MotionStaggerGroup, MotionStaggerItem } from "@/components/ui/MotionWrap";
 import { Badge, Card } from "@/components/ui/Primitives";
 import { getActiveSession } from "@/lib/auth/session";
@@ -7,18 +9,17 @@ import { demoStore } from "@/lib/demo/store";
 import { formatInr } from "@/lib/format";
 
 export default async function ImpactDashboardPage() {
-  const [session, metrics] = await Promise.all([
+  const [session, metrics, t] = await Promise.all([
     getActiveSession(),
     Promise.resolve(demoStore.getImpactMetrics()),
+    getTranslations("impactPage"),
   ]);
 
   return (
     <div className="space-y-6">
       <div>
-        <Badge tone="teal">Seeded Pilot Cohort + Live Interactive Telemetry</Badge>
-        <h1 className="mt-2 text-2xl font-extrabold sm:text-3xl">
-          KAAM-SETU Measurable Social & Economic Impact
-        </h1>
+        <Badge tone="teal">{t("badge")}</Badge>
+        <h1 className="mt-2 text-2xl font-extrabold sm:text-3xl">{t("title")}</h1>
         <p className="mt-1 text-sm text-[var(--ks-text-secondary)]">{metrics.disclaimer}</p>
       </div>
 
@@ -26,15 +27,13 @@ export default async function ImpactDashboardPage() {
         <MotionStaggerItem>
           <Card>
             <div className="flex items-center justify-between text-[var(--ks-saffron)]">
-              <span className="text-xs font-extrabold uppercase">Workers Onboarded</span>
+              <span className="text-xs font-extrabold uppercase">{t("kpiWorkers")}</span>
               <Users className="h-5 w-5" aria-hidden="true" />
             </div>
             <p className="mt-2 text-3xl font-extrabold">
               {metrics.workersOnboardedTotal.toLocaleString("en-IN")}
             </p>
-            <p className="text-xs text-[var(--ks-text-secondary)]">
-              Verified digital Work Passports across 6 Indian cities
-            </p>
+            <p className="text-xs text-[var(--ks-text-secondary)]">{t("kpiWorkersSub")}</p>
           </Card>
         </MotionStaggerItem>
 
@@ -56,13 +55,11 @@ export default async function ImpactDashboardPage() {
         <MotionStaggerItem>
           <Card>
             <div className="flex items-center justify-between text-emerald-700">
-              <span className="text-xs font-extrabold uppercase">Avg Earnings Uplift</span>
+              <span className="text-xs font-extrabold uppercase">{t("kpiUplift")}</span>
               <TrendingUp className="h-5 w-5" aria-hidden="true" />
             </div>
             <p className="mt-2 text-3xl font-extrabold">+{metrics.avgEarningsUpliftPercent}%</p>
-            <p className="text-xs text-[var(--ks-text-secondary)]">
-              Driven by Fair-Wage Guard & transparent portfolio credibility
-            </p>
+            <p className="text-xs text-[var(--ks-text-secondary)]">{t("kpiUpliftSub")}</p>
           </Card>
         </MotionStaggerItem>
 
@@ -82,33 +79,32 @@ export default async function ImpactDashboardPage() {
         <MotionStaggerItem>
           <Card>
             <div className="flex items-center justify-between text-[var(--ks-teal)]">
-              <span className="text-xs font-extrabold uppercase">Avg Voice Onboarding Time</span>
+              <span className="text-xs font-extrabold uppercase">{t("kpiVoice")}</span>
               <Clock className="h-5 w-5" aria-hidden="true" />
             </div>
             <p className="mt-2 text-3xl font-extrabold">{metrics.avgOnboardingSeconds}s</p>
-            <p className="text-xs text-[var(--ks-text-secondary)]">
-              Well under our 60-second low-literacy accessibility target
-            </p>
+            <p className="text-xs text-[var(--ks-text-secondary)]">{t("kpiVoiceSub")}</p>
           </Card>
         </MotionStaggerItem>
 
         <MotionStaggerItem>
           <Card>
             <div className="flex items-center justify-between text-amber-700">
-              <span className="text-xs font-extrabold uppercase">Average Trust Score</span>
+              <span className="text-xs font-extrabold uppercase">{t("kpiTrust")}</span>
               <Award className="h-5 w-5" aria-hidden="true" />
             </div>
             <p className="mt-2 text-3xl font-extrabold">{metrics.avgTrustScore} / 100</p>
-            <p className="text-xs text-[var(--ks-text-secondary)]">
-              Open 6-component scoring with zero black-box weights
-            </p>
+            <p className="text-xs text-[var(--ks-text-secondary)]">{t("kpiTrustSub")}</p>
           </Card>
         </MotionStaggerItem>
       </MotionStaggerGroup>
 
+      {/* Visual Trade Wage Charts, Interactive Simulators & Hackathon Pitch Blueprint */}
+      <ImpactAnalyticsClient />
+
       {session ? (
         <Card>
-          <h2 className="text-lg font-extrabold">City-Wise Live Worker Cohort Breakdown</h2>
+          <h2 className="text-lg font-extrabold">{t("cohortHeading")}</h2>
           <div className="mt-3 overflow-x-auto">
             <table className="w-full border-collapse text-left text-sm">
               <thead>
@@ -136,13 +132,13 @@ export default async function ImpactDashboardPage() {
         <Card className="flex flex-wrap items-center justify-between gap-3 border-2 border-[var(--ks-teal)]/35">
           <div className="flex items-center gap-2.5 text-sm font-bold">
             <Lock className="h-5 w-5 text-[var(--ks-saffron)]" aria-hidden="true" />
-            <span>City-wise cohort & rate analytics are hidden until sign-in.</span>
+            <span>{t("cohortLocked")}</span>
           </div>
           <Link
             href="/auth?next=/impact"
             className="ks-touch-target inline-flex items-center rounded-xl bg-[var(--ks-teal)] px-4 text-xs font-extrabold text-white"
           >
-            Sign In to View Analytics
+            {t("cohortCta")}
           </Link>
         </Card>
       )}
