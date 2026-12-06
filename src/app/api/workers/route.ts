@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
-import { getActiveSession, setActiveSessionCookie } from "@/lib/auth/session";
+import { getActiveSession, requireSession, setActiveSessionCookie } from "@/lib/auth/session";
 import { demoStore } from "@/lib/demo/store";
 import { haversineDistanceKm, resolveCoordinates } from "@/lib/geo/distance";
-import { assertSameOrigin, maskPhone, sanitizePlainText } from "@/lib/security/sanitize";
+import { getClientIpFromRequest, recordSecurityEvent } from "@/lib/security/audit";
+import { verifyCsrfRequest } from "@/lib/security/csrf";
+import { maskPhone, sanitizePlainText } from "@/lib/security/sanitize";
 import { workerOnboardingSchema } from "@/lib/types";
 
 export async function GET(request: Request) {
@@ -54,21 +56,25 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  if (!assertSameOrigin(request)) {
-    return NextResponse.json({ error: "Invalid origin" }, { status: 403 });
+  const csrf = verifyCsrfRequest(request);
+  if (!csrf.ok) {
+    return NextResponse.json({ error: csrf.reason || "Invalid CSRF token" }, { status: 403 });
   }
+
+  const auth = await requireSession("worker");
+  if ("error" in auth) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status });
+  }
+
+  const ip = getClientIpFromRequest(request);
+  const ua = request.headers.get("user-agent");
 
   try {
     const raw = await request.json();
     const parsed = workerOnboardingSchema.parse(raw);
-    const session = await getActiveSession();
-    const profileId =
-      session?.role === "worker"
-        ? session.userId
-        : `20000000-0000-4000-8000-${String(Date.now()).slice(-12).padStart(12, "0")}`;
 
     const worker = demoStore.createOrUpdateWorker({
-      profileId,
+      profileId: auth.session.userId,
       displayName: sanitizePlainText(parsed.displayName, 80),
       primaryTrade: parsed.primaryTrade,
       skills: parsed.skills.map((s) => sanitizePlainText(s, 50)),
@@ -82,19 +88,26 @@ export async function POST(request: Request) {
       bio: sanitizePlainText(parsed.bio, 500),
       voiceCreated: parsed.voiceCreated,
       onboardingSeconds: parsed.onboardingSeconds,
-      phoneE164: parsed.phoneE164 ?? session?.phoneE164 ?? "+919822900099",
+      phoneE164: auth.session.phoneE164,
     });
 
     await setActiveSessionCookie({
-      userId: worker.profileId,
-      role: "worker",
+      ...auth.session,
       displayName: worker.displayName,
-      phoneE164: worker.phoneE164 || "+919822900099",
       workerId: worker.id,
       workerCode: worker.workerCode,
-      locale: worker.languages[0] ?? "hi",
-      dpdpConsentAt: new Date().toISOString(),
-      authMethod: session?.authMethod ?? "demo",
+      locale: worker.languages[0] ?? auth.session.locale,
+    });
+
+    await recordSecurityEvent({
+      actorId: auth.session.userId,
+      actorRole: auth.session.role,
+      eventType: "worker.passport_saved",
+      targetType: "worker",
+      targetId: worker.workerCode,
+      ip,
+      userAgent: ua,
+      outcome: "allowed",
     });
 
     return NextResponse.json({ ok: true, worker });

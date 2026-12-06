@@ -10,6 +10,7 @@ import { Badge, Button, Card, NativeDialog, SkeletonBlock } from "@/components/u
 import { formatInr } from "@/lib/format";
 import { haversineDistanceKm, resolveCoordinates } from "@/lib/geo/distance";
 import { requestCurrentLocation } from "@/lib/web/capabilities";
+import { secureFetch } from "@/lib/web/secure-fetch";
 import { TRADES, type LocaleCode, type TradeType, type WorkerProfile } from "@/lib/types";
 
 const DynamicWorkerMap = dynamic(() => import("./WorkerMap"), {
@@ -85,7 +86,7 @@ export function WorkerDiscoveryClient({ initialWorkers }: { initialWorkers: Work
     }
     setMatching(true);
     try {
-      const res = await fetch("/api/workers/match", {
+      const res = await secureFetch("/api/workers/match", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

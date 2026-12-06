@@ -6,6 +6,7 @@ import { CheckCircle2, FileCheck2, LockOpen, ShieldCheck, Sparkles, Star } from 
 import { Link } from "@/i18n/navigation";
 import { Badge, Button, Card, NativeDialog } from "@/components/ui/Primitives";
 import { formatInr } from "@/lib/format";
+import { secureFetch } from "@/lib/web/secure-fetch";
 import type {
   ApplicationStatus,
   JobApplication,
@@ -103,7 +104,7 @@ export function JobDetailClient({
     nextStatus: ApplicationStatus,
     confirmChecklist = false
   ) => {
-    const res = await fetch(`/api/jobs/${job.id}/transition`, {
+    const res = await secureFetch(`/api/jobs/${job.id}/transition`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -137,7 +138,7 @@ export function JobDetailClient({
   };
 
   const inviteMatchedWorker = async (workerId: string, matchReason: string) => {
-    const res = await fetch("/api/jobs/apply", {
+    const res = await secureFetch("/api/jobs/apply", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -146,7 +147,11 @@ export function JobDetailClient({
         workerNote: `Matched via KAAM-SETU AI (${matchReason})`,
       }),
     });
-    const json = (await res.json()) as { application?: JobApplication };
+    const json = (await res.json()) as { application?: JobApplication; error?: string };
+    if (!res.ok) {
+      setFeedbackMsg(json.error || "Sign in as the hiring customer to invite workers.");
+      return;
+    }
     if (json.application) {
       setApplications((prev) =>
         prev.some((a) => a.id === json.application!.id) ? prev : [json.application!, ...prev]
@@ -158,7 +163,7 @@ export function JobDetailClient({
   const submitReview = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!reviewTarget) return;
-    const res = await fetch("/api/reviews", {
+    const res = await secureFetch("/api/reviews", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({

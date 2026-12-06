@@ -8,14 +8,17 @@ import { Badge, Button, Card } from "@/components/ui/Primitives";
 import { formatDateLocalized, formatInr } from "@/lib/format";
 import { evaluateFairWage } from "@/lib/geo/wages";
 import { enqueueOfflineAction } from "@/lib/web/idb-queue";
+import { secureFetch } from "@/lib/web/secure-fetch";
 import { TRADES, type JobPosting, type LocaleCode, type TradeType } from "@/lib/types";
 
 export function JobsWorkspaceClient({
   initialJobs,
   activeWorkerId,
+  sessionRole,
 }: {
   initialJobs: JobPosting[];
   activeWorkerId?: string;
+  sessionRole?: "worker" | "customer";
 }) {
   const t = useTranslations("jobs");
   const locale = useLocale() as LocaleCode;
@@ -53,7 +56,7 @@ export function JobsWorkspaceClient({
     if (!roughNeed.trim()) return;
     setHelping(true);
     try {
-      const res = await fetch("/api/ai/job-helper", {
+      const res = await secureFetch("/api/ai/job-helper", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ roughNeed, city, locale }),
@@ -90,7 +93,7 @@ export function JobsWorkspaceClient({
     setPosting(true);
     setBannerMsg(null);
     try {
-      const res = await fetch("/api/jobs", {
+      const res = await secureFetch("/api/jobs", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -139,7 +142,7 @@ export function JobsWorkspaceClient({
         return;
       }
 
-      const res = await fetch("/api/jobs/apply", {
+      const res = await secureFetch("/api/jobs/apply", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -157,10 +160,22 @@ export function JobsWorkspaceClient({
   return (
     <div className="space-y-6">
       <Card className="border-2 border-[var(--ks-saffron)]/35">
-        <h1 className="text-2xl font-extrabold">{t("title")}</h1>
-        <p className="mt-1 text-sm text-[var(--ks-text-secondary)]">
-          AI Job-Post Helper + City-Wise Fair-Wage Guard + Realtime Pipeline
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h1 className="text-2xl font-extrabold">{t("title")}</h1>
+            <p className="mt-1 text-sm text-[var(--ks-text-secondary)]">
+              AI Job-Post Helper + City-Wise Fair-Wage Guard + Realtime Pipeline
+            </p>
+          </div>
+          {!sessionRole && (
+            <Link
+              href="/auth?role=customer&next=/jobs"
+              className="ks-touch-target inline-flex items-center rounded-xl bg-[var(--ks-teal)] px-4 text-xs font-bold text-white"
+            >
+              Sign In to Post or Apply
+            </Link>
+          )}
+        </div>
 
         <div className="mt-4 space-y-2 rounded-xl bg-[var(--ks-saffron-soft)]/45 p-3.5">
           <label htmlFor="rough-need" className="block text-sm font-bold">

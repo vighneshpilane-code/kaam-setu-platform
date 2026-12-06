@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { requireSession } from "@/lib/auth/session";
 import { demoStore } from "@/lib/demo/store";
-import { assertSameOrigin } from "@/lib/security/sanitize";
+import { getClientIpFromRequest, recordSecurityEvent } from "@/lib/security/audit";
+import { verifyCsrfRequest } from "@/lib/security/csrf";
 
 const ekycSchema = z.object({
   workerId: z.string().min(4),
@@ -9,15 +11,56 @@ const ekycSchema = z.object({
 });
 
 export async function POST(request: Request) {
-  if (!assertSameOrigin(request)) {
-    return NextResponse.json({ error: "Invalid origin" }, { status: 403 });
+  const csrf = verifyCsrfRequest(request);
+  if (!csrf.ok) {
+    return NextResponse.json({ error: csrf.reason || "Invalid CSRF token" }, { status: 403 });
   }
+
+  const auth = await requireSession("worker");
+  if ("error" in auth) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status });
+  }
+
+  const ip = getClientIpFromRequest(request);
+  const ua = request.headers.get("user-agent");
+
   try {
     const body = ekycSchema.parse(await request.json());
-    const worker = demoStore.verifySimulatedEkyc(body.workerId, body.last4Digits);
-    if (!worker) {
+    const target = demoStore.getWorkerByIdOrCode(body.workerId);
+    if (!target) {
       return NextResponse.json({ error: "Worker not found" }, { status: 404 });
     }
+
+    // Strict Zero-IDOR ownership guard
+    if (target.profileId !== auth.session.userId) {
+      await recordSecurityEvent({
+        actorId: auth.session.userId,
+        actorRole: auth.session.role,
+        eventType: "worker.ekyc_idor_blocked",
+        targetType: "worker",
+        targetId: target.id,
+        ip,
+        userAgent: ua,
+        outcome: "blocked",
+      });
+      return NextResponse.json(
+        { error: "Forbidden: you can only verify eKYC on your own passport." },
+        { status: 403 }
+      );
+    }
+
+    const worker = demoStore.verifySimulatedEkyc(target.id, body.last4Digits);
+    await recordSecurityEvent({
+      actorId: auth.session.userId,
+      actorRole: auth.session.role,
+      eventType: "worker.ekyc_verified",
+      targetType: "worker",
+      targetId: target.workerCode,
+      ip,
+      userAgent: ua,
+      outcome: "allowed",
+    });
+
     return NextResponse.json({
       ok: true,
       simulatedNotice: "Simulated DigiLocker/Aadhaar eKYC completed for demo verification.",

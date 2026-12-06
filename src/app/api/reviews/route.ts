@@ -1,26 +1,52 @@
 import { NextResponse } from "next/server";
-import { getActiveSession } from "@/lib/auth/session";
-import { SEED_CUSTOMERS } from "@/lib/demo/seed-data";
+import { requireSession } from "@/lib/auth/session";
 import { demoStore } from "@/lib/demo/store";
 import { dispatchLifecycleNotification } from "@/lib/notifications/dispatch";
-import { assertSameOrigin, sanitizePlainText } from "@/lib/security/sanitize";
+import { getClientIpFromRequest, recordSecurityEvent } from "@/lib/security/audit";
+import { verifyCsrfRequest } from "@/lib/security/csrf";
+import { sanitizePlainText } from "@/lib/security/sanitize";
 import { reviewCreateSchema } from "@/lib/types";
 
 export async function POST(request: Request) {
-  if (!assertSameOrigin(request)) {
-    return NextResponse.json({ error: "Invalid origin" }, { status: 403 });
+  const csrf = verifyCsrfRequest(request);
+  if (!csrf.ok) {
+    return NextResponse.json({ error: csrf.reason || "Invalid CSRF token" }, { status: 403 });
   }
+
+  const auth = await requireSession("customer");
+  if ("error" in auth) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status });
+  }
+
+  const ip = getClientIpFromRequest(request);
+  const ua = request.headers.get("user-agent");
+
   try {
     const body = reviewCreateSchema.parse(await request.json());
-    const session = await getActiveSession();
-    const customerId =
-      session?.role === "customer" ? session.userId : SEED_CUSTOMERS[0]!.id;
+    const job = demoStore.getJobById(body.jobId);
+    if (!job) return NextResponse.json({ error: "Job not found" }, { status: 404 });
+    if (job.customerId !== auth.session.userId) {
+      await recordSecurityEvent({
+        actorId: auth.session.userId,
+        actorRole: auth.session.role,
+        eventType: "review.idor_blocked",
+        targetType: "job",
+        targetId: job.id,
+        ip,
+        userAgent: ua,
+        outcome: "blocked",
+      });
+      return NextResponse.json(
+        { error: "Forbidden: only the job's customer can submit a confirmed review." },
+        { status: 403 }
+      );
+    }
 
     const result = demoStore.addVerifiedReview({
       jobId: body.jobId,
       applicationId: body.applicationId,
       workerId: body.workerId,
-      customerId,
+      customerId: auth.session.userId,
       rating: body.rating,
       comment: sanitizePlainText(body.comment, 600),
       tags: body.tags.map((t) => sanitizePlainText(t, 32)),
@@ -30,9 +56,21 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: result.error }, { status: 400 });
     }
 
+    await recordSecurityEvent({
+      actorId: auth.session.userId,
+      actorRole: auth.session.role,
+      eventType: "review.verified_created",
+      targetType: "worker",
+      targetId: result.worker.workerCode,
+      ip,
+      userAgent: ua,
+      outcome: "allowed",
+      details: { rating: body.rating, trustScore: result.worker.trustScore },
+    });
+
     await dispatchLifecycleNotification({
       event: "review.received",
-      locale: session?.locale ?? "hi",
+      locale: auth.session.locale,
       rating: body.rating,
       trustScore: result.worker.trustScore,
       recipientPhone: result.worker.phoneE164,

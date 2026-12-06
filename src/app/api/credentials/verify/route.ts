@@ -11,17 +11,19 @@ const verifySchema = z.object({
 export async function POST(request: Request) {
   try {
     const body = verifySchema.parse(await request.json());
-    const result = await verifyWorkerCredential(body.token);
-    if (!result.valid || !result.claims) {
-      return NextResponse.json({ valid: false, error: result.error }, { status: 400 });
+    const preliminary = await verifyWorkerCredential(body.token);
+    if (!preliminary.valid || !preliminary.claims) {
+      return NextResponse.json({ valid: false, error: preliminary.error }, { status: 400 });
     }
     const worker = demoStore.getWorkerByIdOrCode(
-      body.workerCode || result.claims.workerCode
+      body.workerCode || preliminary.claims.workerCode
     );
+    const checked = await verifyWorkerCredential(body.token, worker);
     return NextResponse.json({
-      valid: true,
-      claims: result.claims,
-      liveTrustScore: worker?.trustScore ?? result.claims.trustScore,
+      valid: checked.valid,
+      stale: checked.stale ?? false,
+      claims: checked.claims,
+      liveTrustScore: worker?.trustScore ?? checked.claims?.trustScore,
     });
   } catch (err) {
     return NextResponse.json(

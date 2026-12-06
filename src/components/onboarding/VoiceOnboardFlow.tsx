@@ -10,6 +10,7 @@ import {
   speakText,
   stopSpeaking,
 } from "@/lib/web/capabilities";
+import { secureFetch } from "@/lib/web/secure-fetch";
 import { TRADES, type LocaleCode, type TradeType, type WorkPreference } from "@/lib/types";
 
 const SAMPLE_VOICE_SCRIPTS: Record<LocaleCode, string> = {
@@ -80,7 +81,7 @@ export function VoiceOnboardFlow() {
     setExtracting(true);
     setErrorMsg(null);
     try {
-      const res = await fetch("/api/ai/voice-onboard", {
+      const res = await secureFetch("/api/ai/voice-onboard", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -223,7 +224,7 @@ export function VoiceOnboardFlow() {
         .map((s) => s.trim())
         .filter(Boolean);
 
-      const res = await fetch("/api/workers", {
+      const res = await secureFetch("/api/workers", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

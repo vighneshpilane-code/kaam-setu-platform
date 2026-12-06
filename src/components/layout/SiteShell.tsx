@@ -2,11 +2,13 @@
 
 import React, { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Briefcase, Home, Mic, Search, ShieldCheck, UserCheck, WifiOff } from "lucide-react";
+import { Briefcase, Home, LogOut, Mic, Search, ShieldCheck, UserCheck, WifiOff } from "lucide-react";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { BrandBridgeIcon } from "@/components/icons/TradeIcons";
+import { InteractiveTourGuide, TourTriggerButton } from "@/components/onboarding/InteractiveTourGuide";
 import { detectBrowserCapabilities, runWithViewTransition } from "@/lib/web/capabilities";
 import { flushOfflineQueue, listOfflineQueue } from "@/lib/web/idb-queue";
+import { secureFetch } from "@/lib/web/secure-fetch";
 import type { DemoSession, LocaleCode } from "@/lib/types";
 
 const LOCALE_LABELS: Array<{ code: LocaleCode; label: string }> = [
@@ -183,6 +185,8 @@ export function SiteHeader({ session }: { session: DemoSession | null }) {
         </nav>
 
         <div className="flex items-center gap-2">
+          <TourTriggerButton />
+
           <div
             role="group"
             aria-label="Language selector"
@@ -211,11 +215,27 @@ export function SiteHeader({ session }: { session: DemoSession | null }) {
           >
             <UserCheck className="h-4 w-4 text-[var(--ks-teal)]" aria-hidden="true" />
             <span className="max-w-[92px] truncate">
-              {session ? session.displayName.split(" ")[0] : t("login")}
+              {session ? `${session.displayName.split(" ")[0]} (${session.role === "worker" ? "W" : "C"})` : t("login")}
             </span>
           </Link>
+
+          {session && (
+            <button
+              type="button"
+              onClick={async () => {
+                await secureFetch("/api/auth/otp", { method: "DELETE" });
+                router.refresh();
+              }}
+              title="Sign Out"
+              aria-label="Sign out"
+              className="ks-touch-target hidden items-center rounded-xl border border-[var(--ks-border)] bg-[var(--ks-bg-card)] px-2.5 text-xs font-bold text-[var(--ks-text-secondary)] hover:bg-[var(--ks-bg-subtle)] sm:inline-flex"
+            >
+              <LogOut className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
         </div>
       </div>
+      <InteractiveTourGuide />
     </header>
   );
 }

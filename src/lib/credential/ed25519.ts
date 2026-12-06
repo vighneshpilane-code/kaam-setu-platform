@@ -1,5 +1,9 @@
+import crypto from "node:crypto";
 import { importJWK, jwtVerify, SignJWT, type JWK } from "jose";
+import { PUBLIC_CREDENTIAL_JWK } from "@/lib/credential/public-key";
 import type { WorkerProfile } from "@/lib/types";
+
+export { PUBLIC_CREDENTIAL_JWK };
 
 const FALLBACK_PRIVATE_JWK: JWK = {
   kty: "OKP",
@@ -9,24 +13,6 @@ const FALLBACK_PRIVATE_JWK: JWK = {
   alg: "EdDSA",
   kid: "kaamsetu-ed25519-2026",
 };
-
-export const PUBLIC_CREDENTIAL_JWK: JWK = (() => {
-  const raw = process.env.NEXT_PUBLIC_CREDENTIAL_PUBLIC_JWK;
-  if (raw && raw.trim().startsWith("{")) {
-    try {
-      return JSON.parse(raw) as JWK;
-    } catch {
-      // use fallback public key
-    }
-  }
-  return {
-    kty: "OKP",
-    crv: "Ed25519",
-    x: "LmZKYOf26C5UzPeYXaxMS0DniNJ_uW4UqvpBxyMH4mM",
-    alg: "EdDSA",
-    kid: "kaamsetu-ed25519-2026",
-  };
-})();
 
 function getPrivateJwk(): JWK {
   const raw = process.env.CREDENTIAL_SIGNING_PRIVATE_JWK;
@@ -40,7 +26,20 @@ function getPrivateJwk(): JWK {
   return FALLBACK_PRIVATE_JWK;
 }
 
+/**
+ * Computes a deterministic SHA-256 snapshot digest of immutable worker trust/KYC
+ * fields so QR verifiers detect stale or superseded printed cards.
+ */
+export function computePassportSnapshotHash(worker: Pick<
+  WorkerProfile,
+  "workerCode" | "kycVerified" | "completedJobsCount" | "trustScore"
+>): string {
+  const canonical = `${worker.workerCode}|${worker.kycVerified}|${worker.completedJobsCount}|${worker.trustScore}`;
+  return crypto.createHash("sha256").update(canonical).digest("hex").slice(0, 24);
+}
+
 export interface CredentialClaims {
+  jti?: string;
   sub: string;
   workerCode: string;
   displayName: string;
@@ -51,13 +50,18 @@ export interface CredentialClaims {
   kycVerified: boolean;
   completedJobsCount: number;
   avgRating: number;
+  passportHash?: string;
   iss: string;
   iat?: number;
+  nbf?: number;
   exp?: number;
 }
 
 export async function signWorkerCredential(worker: WorkerProfile): Promise<string> {
   const privateKey = await importJWK(getPrivateJwk(), "EdDSA");
+  const passportHash = computePassportSnapshotHash(worker);
+  const nowSec = Math.floor(Date.now() / 1000);
+
   return new SignJWT({
     workerCode: worker.workerCode,
     displayName: worker.displayName,
@@ -68,17 +72,24 @@ export async function signWorkerCredential(worker: WorkerProfile): Promise<strin
     kycVerified: worker.kycVerified,
     completedJobsCount: worker.completedJobsCount,
     avgRating: worker.avgRating,
+    passportHash,
   })
     .setProtectedHeader({ alg: "EdDSA", kid: PUBLIC_CREDENTIAL_JWK.kid })
+    .setJti(`cred-${crypto.randomUUID()}`)
     .setSubject(worker.id)
     .setIssuer("urn:kaamsetu:passport")
-    .setIssuedAt()
+    .setIssuedAt(nowSec)
+    .setNotBefore(nowSec - 10)
     .setExpirationTime("180d")
     .sign(privateKey);
 }
 
-export async function verifyWorkerCredential(token: string): Promise<{
+export async function verifyWorkerCredential(
+  token: string,
+  liveWorker?: Pick<WorkerProfile, "workerCode" | "kycVerified" | "completedJobsCount" | "trustScore">
+): Promise<{
   valid: boolean;
+  stale?: boolean;
   claims?: CredentialClaims;
   error?: string;
 }> {
@@ -88,9 +99,16 @@ export async function verifyWorkerCredential(token: string): Promise<{
       issuer: "urn:kaamsetu:passport",
       algorithms: ["EdDSA"],
     });
+    const claims = payload as unknown as CredentialClaims;
+    const stale = Boolean(
+      liveWorker &&
+        claims.passportHash &&
+        claims.passportHash !== computePassportSnapshotHash(liveWorker)
+    );
     return {
       valid: true,
-      claims: payload as unknown as CredentialClaims,
+      stale,
+      claims,
     };
   } catch (err) {
     return {

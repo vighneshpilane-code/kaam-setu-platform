@@ -9,6 +9,7 @@ import { Badge, Button, Card, NativeDialog } from "@/components/ui/Primitives";
 import { IdCardExporter } from "@/components/workers/IdCardExporter";
 import { formatDateLocalized, formatInr } from "@/lib/format";
 import { speakText } from "@/lib/web/capabilities";
+import { secureFetch } from "@/lib/web/secure-fetch";
 import type { LocaleCode, WorkerProfile } from "@/lib/types";
 
 export function WorkerPassportView({
@@ -41,7 +42,7 @@ export function WorkerPassportView({
 
   const submitSafetyReport = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = await fetch("/api/reports", {
+    const res = await secureFetch("/api/reports", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({

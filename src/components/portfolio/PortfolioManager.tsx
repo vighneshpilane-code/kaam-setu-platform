@@ -7,6 +7,7 @@ import { Badge, Button, Card } from "@/components/ui/Primitives";
 import { detectBrowserCapabilities } from "@/lib/web/capabilities";
 import { enqueueOfflineAction } from "@/lib/web/idb-queue";
 import { processImageOffThread } from "@/lib/web/image-worker-client";
+import { secureFetch } from "@/lib/web/secure-fetch";
 import type { LocaleCode, PortfolioItem, TradeType } from "@/lib/types";
 
 export function PortfolioManager({
@@ -78,7 +79,7 @@ export function PortfolioManager({
         return;
       }
 
-      const aiRes = await fetch("/api/ai/photo-portfolio", {
+      const aiRes = await secureFetch("/api/ai/photo-portfolio", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payloadBase),
@@ -107,7 +108,7 @@ export function PortfolioManager({
         authenticityNotes: "Processed with SHA-256 & perceptual hash.",
       };
 
-      const saveRes = await fetch("/api/portfolio", {
+      const saveRes = await secureFetch("/api/portfolio", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -160,7 +161,7 @@ export function PortfolioManager({
     setItems(next);
     setDraggedId(null);
 
-    await fetch("/api/portfolio", {
+    await secureFetch("/api/portfolio", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({

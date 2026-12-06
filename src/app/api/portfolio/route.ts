@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { requireSession } from "@/lib/auth/session";
 import { demoStore } from "@/lib/demo/store";
-import { assertSameOrigin, sanitizePlainText } from "@/lib/security/sanitize";
+import { getClientIpFromRequest, recordSecurityEvent } from "@/lib/security/audit";
+import { verifyCsrfRequest } from "@/lib/security/csrf";
+import { sanitizePlainText } from "@/lib/security/sanitize";
+import { validateMediaPayload } from "@/lib/security/upload";
 import { LOCALES, TRADES } from "@/lib/types";
 
 const createPortfolioSchema = z.object({
@@ -29,12 +33,60 @@ const reorderSchema = z.object({
 });
 
 export async function POST(request: Request) {
-  if (!assertSameOrigin(request)) {
-    return NextResponse.json({ error: "Invalid origin" }, { status: 403 });
+  const csrf = verifyCsrfRequest(request);
+  if (!csrf.ok) {
+    return NextResponse.json({ error: csrf.reason || "Invalid CSRF token" }, { status: 403 });
   }
+
+  const auth = await requireSession("worker");
+  if ("error" in auth) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status });
+  }
+
+  const ip = getClientIpFromRequest(request);
+  const ua = request.headers.get("user-agent");
+
   try {
     const body = createPortfolioSchema.parse(await request.json());
-    const res = demoStore.addPortfolioItem(body.workerId, {
+    const target = demoStore.getWorkerByIdOrCode(body.workerId);
+    if (!target) return NextResponse.json({ error: "Worker not found" }, { status: 404 });
+
+    if (target.profileId !== auth.session.userId) {
+      await recordSecurityEvent({
+        actorId: auth.session.userId,
+        actorRole: auth.session.role,
+        eventType: "portfolio.upload_idor_blocked",
+        targetType: "worker",
+        targetId: target.id,
+        ip,
+        userAgent: ua,
+        outcome: "blocked",
+      });
+      return NextResponse.json({ error: "Forbidden: cannot modify another worker's portfolio." }, { status: 403 });
+    }
+
+    if (body.afterUrl.startsWith("data:")) {
+      const mime = body.afterUrl.slice(5, body.afterUrl.indexOf(";"));
+      const check = validateMediaPayload({
+        base64: body.afterUrl,
+        mimeType: mime,
+        kind: "media",
+      });
+      if (!check.ok) {
+        await recordSecurityEvent({
+          actorId: auth.session.userId,
+          actorRole: auth.session.role,
+          eventType: "portfolio.magic_byte_rejected",
+          ip,
+          userAgent: ua,
+          outcome: "blocked",
+          details: { reason: check.reason },
+        });
+        return NextResponse.json({ error: check.reason || "Unsafe upload blocked" }, { status: 400 });
+      }
+    }
+
+    const res = demoStore.addPortfolioItem(target.id, {
       title: sanitizePlainText(body.title, 120),
       category: body.category,
       description: sanitizePlainText(body.description, 500),
@@ -48,14 +100,22 @@ export async function POST(request: Request) {
       exifTimestamp: body.exifTimestamp || null,
       aiQualityScore: body.aiQualityScore,
       aiAuthenticityScore: body.aiAuthenticityScore,
-      authenticityNotes: body.authenticityNotes || null,
+      authenticityNotes: body.authenticityNotes ? sanitizePlainText(body.authenticityNotes, 300) : null,
       verifiedBySite: body.exifGeoPresent && body.aiAuthenticityScore >= 75,
       language: body.language,
     });
 
-    if (!res) {
-      return NextResponse.json({ error: "Worker not found" }, { status: 404 });
-    }
+    await recordSecurityEvent({
+      actorId: auth.session.userId,
+      actorRole: auth.session.role,
+      eventType: "portfolio.added",
+      targetType: "portfolio",
+      targetId: res?.item.id,
+      ip,
+      userAgent: ua,
+      outcome: "allowed",
+    });
+
     return NextResponse.json({ ok: true, ...res });
   } catch (err) {
     return NextResponse.json(
@@ -66,16 +126,25 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
-  if (!assertSameOrigin(request)) {
-    return NextResponse.json({ error: "Invalid origin" }, { status: 403 });
+  const csrf = verifyCsrfRequest(request);
+  if (!csrf.ok) {
+    return NextResponse.json({ error: csrf.reason || "Invalid CSRF token" }, { status: 403 });
   }
+
+  const auth = await requireSession("worker");
+  if ("error" in auth) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status });
+  }
+
   try {
     const body = reorderSchema.parse(await request.json());
-    const worker = demoStore.reorderPortfolio(body.workerId, body.orderedIds);
-    if (!worker) {
-      return NextResponse.json({ error: "Worker not found" }, { status: 404 });
+    const target = demoStore.getWorkerByIdOrCode(body.workerId);
+    if (!target) return NextResponse.json({ error: "Worker not found" }, { status: 404 });
+    if (target.profileId !== auth.session.userId) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
-    return NextResponse.json({ ok: true, portfolio: worker.portfolio });
+    const worker = demoStore.reorderPortfolio(target.id, body.orderedIds);
+    return NextResponse.json({ ok: true, portfolio: worker?.portfolio });
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Reorder failed" },

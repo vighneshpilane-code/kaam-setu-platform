@@ -1,5 +1,5 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import { ArrowRight, Mic, QrCode, Search, ShieldCheck, Sparkles, Star } from "lucide-react";
+import { ArrowRight, HardHat, Mic, QrCode, Search, ShieldCheck, Sparkles, Star, Users } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { TradeIcon } from "@/components/icons/TradeIcons";
 import { HeroPassportLoader } from "@/components/home/HeroPassportLoader";
@@ -34,7 +34,7 @@ export default async function HomePage() {
 
             <div className="flex flex-wrap gap-3 pt-2">
               <Link
-                href="/onboarding"
+                href="/auth?role=worker&next=/onboarding"
                 className="ks-touch-target inline-flex items-center gap-2 rounded-2xl bg-[var(--ks-saffron)] px-6 py-3.5 text-base font-extrabold text-white shadow-[var(--ks-shadow-glow)] transition hover:bg-[var(--ks-saffron-strong)]"
               >
                 <Mic className="h-5 w-5" aria-hidden="true" />
@@ -97,6 +97,49 @@ export default async function HomePage() {
               </figcaption>
             </figure>
           </div>
+        </div>
+      </section>
+
+      {/* Target Audience Showcase: Who Is KAAM-SETU For? */}
+      <section aria-labelledby="audience-heading" className="space-y-4">
+        <div>
+          <h2 id="audience-heading" className="text-xl font-extrabold sm:text-2xl">
+            {t("audience.heading")}
+          </h2>
+          <p className="text-sm text-[var(--ks-text-secondary)]">{t("audience.subheading")}</p>
+        </div>
+        <div className="grid gap-4 md:grid-cols-2">
+          <Card className="flex flex-col justify-between border-2 border-[var(--ks-saffron)]/40 bg-[var(--ks-saffron-soft)]/30">
+            <div className="space-y-2">
+              <div className="inline-flex items-center gap-2 rounded-xl bg-[var(--ks-saffron)] px-3 py-1.5 text-xs font-extrabold text-white">
+                <HardHat className="h-4 w-4" aria-hidden="true" />
+                {t("audience.workerTitle")}
+              </div>
+              <p className="text-sm leading-relaxed">{t("audience.workerDesc")}</p>
+            </div>
+            <Link
+              href="/auth?role=worker&next=/onboarding"
+              className="ks-touch-target mt-4 inline-flex items-center gap-1.5 text-sm font-extrabold text-[var(--ks-saffron-strong)] underline"
+            >
+              {t("audience.workerCta")} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </Card>
+
+          <Card className="flex flex-col justify-between border-2 border-[var(--ks-teal)]/40 bg-[var(--ks-teal-soft)]/35">
+            <div className="space-y-2">
+              <div className="inline-flex items-center gap-2 rounded-xl bg-[var(--ks-teal)] px-3 py-1.5 text-xs font-extrabold text-white">
+                <Users className="h-4 w-4" aria-hidden="true" />
+                {t("audience.customerTitle")}
+              </div>
+              <p className="text-sm leading-relaxed">{t("audience.customerDesc")}</p>
+            </div>
+            <Link
+              href="/auth?role=customer&next=/jobs"
+              className="ks-touch-target mt-4 inline-flex items-center gap-1.5 text-sm font-extrabold text-[var(--ks-teal-strong)] underline"
+            >
+              {t("audience.customerCta")} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </Card>
         </div>
       </section>
 

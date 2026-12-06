@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getActiveSession } from "@/lib/auth/session";
+import { requireSession } from "@/lib/auth/session";
 import { demoStore } from "@/lib/demo/store";
+import { verifyCsrfRequest } from "@/lib/security/csrf";
 
 const subSchema = z.object({
   endpoint: z.string().url(),
@@ -12,11 +13,17 @@ const subSchema = z.object({
 });
 
 export async function POST(request: Request) {
+  const csrf = verifyCsrfRequest(request);
+  if (!csrf.ok) {
+    return NextResponse.json({ error: csrf.reason || "Invalid CSRF token" }, { status: 403 });
+  }
+  const auth = await requireSession();
+  if ("error" in auth) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status });
+  }
   try {
     const body = subSchema.parse(await request.json());
-    const session = await getActiveSession();
-    const userId = session?.userId || "20000000-0000-4000-8000-000000000001";
-    const saved = demoStore.savePushSubscription({ userId, ...body });
+    const saved = demoStore.savePushSubscription({ userId: auth.session.userId, ...body });
     return NextResponse.json({ ok: true, subscription: saved });
   } catch (err) {
     return NextResponse.json(

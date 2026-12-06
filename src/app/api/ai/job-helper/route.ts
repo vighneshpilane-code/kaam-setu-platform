@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { runJobHelperAI } from "@/lib/ai/services";
+import { verifyCsrfRequest } from "@/lib/security/csrf";
 import { checkRateLimit } from "@/lib/security/rate-limit";
-import { assertSameOrigin } from "@/lib/security/sanitize";
 import { LOCALES } from "@/lib/types";
 
 const helperSchema = z.object({
@@ -12,8 +12,9 @@ const helperSchema = z.object({
 });
 
 export async function POST(request: Request) {
-  if (!assertSameOrigin(request)) {
-    return NextResponse.json({ error: "Invalid origin" }, { status: 403 });
+  const csrf = verifyCsrfRequest(request);
+  if (!csrf.ok) {
+    return NextResponse.json({ error: csrf.reason || "Invalid CSRF token" }, { status: 403 });
   }
   const ip = request.headers.get("x-forwarded-for") || "local-demo";
   const rl = checkRateLimit(`jobhelper:${ip}`);

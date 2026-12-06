@@ -1,21 +1,21 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getActiveSession, setActiveSessionCookie } from "@/lib/auth/session";
+import { requireSession, setActiveSessionCookie } from "@/lib/auth/session";
 import { demoStore } from "@/lib/demo/store";
+import { recordSecurityEvent } from "@/lib/security/audit";
 import { sanitizePlainText } from "@/lib/security/sanitize";
 import { workerOnboardingSchema } from "@/lib/types";
 
 export async function saveWorkerProfileAction(rawInput: unknown) {
+  const auth = await requireSession("worker");
+  if ("error" in auth) {
+    throw new Error(auth.error);
+  }
   const parsed = workerOnboardingSchema.parse(rawInput);
-  const session = await getActiveSession();
-  const profileId =
-    session?.role === "worker"
-      ? session.userId
-      : `20000000-0000-4000-8000-${String(Date.now()).slice(-12).padStart(12, "0")}`;
 
   const worker = demoStore.createOrUpdateWorker({
-    profileId,
+    profileId: auth.session.userId,
     displayName: sanitizePlainText(parsed.displayName, 80),
     primaryTrade: parsed.primaryTrade,
     skills: parsed.skills.map((s) => sanitizePlainText(s, 50)),
@@ -29,19 +29,24 @@ export async function saveWorkerProfileAction(rawInput: unknown) {
     bio: sanitizePlainText(parsed.bio, 500),
     voiceCreated: parsed.voiceCreated,
     onboardingSeconds: parsed.onboardingSeconds,
-    phoneE164: parsed.phoneE164 ?? session?.phoneE164 ?? "+919822900099",
+    phoneE164: auth.session.phoneE164,
   });
 
   await setActiveSessionCookie({
-    userId: worker.profileId,
-    role: "worker",
+    ...auth.session,
     displayName: worker.displayName,
-    phoneE164: worker.phoneE164 || "+919822900099",
     workerId: worker.id,
     workerCode: worker.workerCode,
-    locale: worker.languages[0] ?? "hi",
-    dpdpConsentAt: new Date().toISOString(),
-    authMethod: session?.authMethod ?? "demo",
+    locale: worker.languages[0] ?? auth.session.locale,
+  });
+
+  await recordSecurityEvent({
+    actorId: auth.session.userId,
+    actorRole: auth.session.role,
+    eventType: "worker.action_saved",
+    targetType: "worker",
+    targetId: worker.workerCode,
+    outcome: "allowed",
   });
 
   revalidatePath("/workers");

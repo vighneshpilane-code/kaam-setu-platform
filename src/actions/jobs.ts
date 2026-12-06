@@ -1,23 +1,22 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getActiveSession } from "@/lib/auth/session";
-import { SEED_CUSTOMERS } from "@/lib/demo/seed-data";
+import { requireSession } from "@/lib/auth/session";
 import { demoStore } from "@/lib/demo/store";
+import { recordSecurityEvent } from "@/lib/security/audit";
 import { sanitizePlainText } from "@/lib/security/sanitize";
 import { jobCreateSchema } from "@/lib/types";
 
 export async function createJobAction(rawInput: unknown) {
+  const auth = await requireSession("customer");
+  if ("error" in auth) {
+    throw new Error(auth.error);
+  }
   const parsed = jobCreateSchema.parse(rawInput);
-  const session = await getActiveSession();
-  const customer =
-    session?.role === "customer"
-      ? { id: session.userId, name: session.displayName }
-      : SEED_CUSTOMERS[0]!;
 
   const job = demoStore.createJob({
-    customerId: customer.id,
-    customerName: customer.name,
+    customerId: auth.session.userId,
+    customerName: auth.session.displayName,
     title: sanitizePlainText(parsed.title, 120),
     description: sanitizePlainText(parsed.description, 1200),
     trade: parsed.trade,
@@ -27,6 +26,15 @@ export async function createJobAction(rawInput: unknown) {
     budgetMinInr: parsed.budgetMinInr,
     budgetMaxInr: Math.max(parsed.budgetMinInr, parsed.budgetMaxInr),
     durationDays: parsed.durationDays,
+  });
+
+  await recordSecurityEvent({
+    actorId: auth.session.userId,
+    actorRole: auth.session.role,
+    eventType: "job.action_created",
+    targetType: "job",
+    targetId: job.id,
+    outcome: "allowed",
   });
 
   revalidatePath("/jobs");

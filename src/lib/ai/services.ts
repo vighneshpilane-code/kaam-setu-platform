@@ -37,6 +37,7 @@ import {
 } from "@/lib/ai/schemas";
 import { haversineDistanceKm, resolveCoordinates } from "@/lib/geo/distance";
 import { evaluateFairWage } from "@/lib/geo/wages";
+import { sanitizeAiUntrustedText } from "@/lib/security/upload";
 import type { LocaleCode, TradeType, WorkerProfile } from "@/lib/types";
 
 function extractJsonText(raw: string | undefined): unknown {
@@ -54,13 +55,16 @@ export async function runVoiceOnboardingAI(params: {
   transcript?: string;
   locale: LocaleCode;
 }): Promise<VoiceOnboardOutput> {
+  const cleanTranscript = params.transcript
+    ? sanitizeAiUntrustedText(params.transcript, 900)
+    : undefined;
   const ai = getGeminiClient();
   if (!ai) {
-    return fallbackVoiceOnboard({ transcript: params.transcript, locale: params.locale });
+    return fallbackVoiceOnboard({ transcript: cleanTranscript, locale: params.locale });
   }
 
   try {
-    const prompt = buildVoiceOnboardPrompt(params.locale, params.transcript);
+    const prompt = buildVoiceOnboardPrompt(params.locale, cleanTranscript);
     const parts: Array<
       | { text: string }
       | { inlineData: { mimeType: string; data: string } }
@@ -106,13 +110,16 @@ export async function runPhotoPortfolioAI(params: {
   locale: LocaleCode;
   exifGeoPresent: boolean;
 }): Promise<PhotoPortfolioOutput> {
+  const safeCaption = params.captionHint
+    ? sanitizeAiUntrustedText(params.captionHint, 260)
+    : undefined;
   const ai = getGeminiClient();
   if (!ai || !params.imageBase64) {
-    return fallbackPhotoPortfolio(params);
+    return fallbackPhotoPortfolio({ ...params, captionHint: safeCaption });
   }
 
   try {
-    const prompt = buildPhotoPortfolioPrompt(params);
+    const prompt = buildPhotoPortfolioPrompt({ ...params, captionHint: safeCaption });
     const res = await withTimeoutAndRetry(
       () =>
         ai.models.generateContent({
@@ -285,14 +292,15 @@ export async function runJobHelperAI(params: {
   city?: string;
   locale: LocaleCode;
 }): Promise<{ job: JobHelperOutput; fairWage: ReturnType<typeof evaluateFairWage> }> {
+  const safeNeed = sanitizeAiUntrustedText(params.roughNeed, 600);
   const ai = getGeminiClient();
   let result: JobHelperOutput;
 
   if (!ai) {
-    result = fallbackJobHelper(params);
+    result = fallbackJobHelper({ ...params, roughNeed: safeNeed });
   } else {
     try {
-      const prompt = buildJobHelperPrompt(params.locale, params.roughNeed, params.city);
+      const prompt = buildJobHelperPrompt(params.locale, safeNeed, params.city);
       const first = await withTimeoutAndRetry(
         () =>
           ai.models.generateContent({

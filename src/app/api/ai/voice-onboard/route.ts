@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { runVoiceOnboardingAI } from "@/lib/ai/services";
+import { verifyCsrfRequest } from "@/lib/security/csrf";
 import { checkRateLimit } from "@/lib/security/rate-limit";
-import { assertSameOrigin } from "@/lib/security/sanitize";
+import { validateMediaPayload } from "@/lib/security/upload";
 import { LOCALES } from "@/lib/types";
 
 const voiceSchema = z.object({
@@ -13,8 +14,9 @@ const voiceSchema = z.object({
 });
 
 export async function POST(request: Request) {
-  if (!assertSameOrigin(request)) {
-    return NextResponse.json({ error: "Invalid origin" }, { status: 403 });
+  const csrf = verifyCsrfRequest(request);
+  if (!csrf.ok) {
+    return NextResponse.json({ error: csrf.reason || "Invalid CSRF token" }, { status: 403 });
   }
   const ip = request.headers.get("x-forwarded-for") || "local-demo";
   const rl = checkRateLimit(`voice:${ip}`);
@@ -27,6 +29,16 @@ export async function POST(request: Request) {
 
   try {
     const body = voiceSchema.parse(await request.json());
+    if (body.audioBase64 && body.mimeType) {
+      const check = validateMediaPayload({
+        base64: body.audioBase64,
+        mimeType: body.mimeType,
+        kind: "audio",
+      });
+      if (!check.ok) {
+        return NextResponse.json({ error: check.reason || "Invalid audio" }, { status: 400 });
+      }
+    }
     const result = await runVoiceOnboardingAI(body);
     return NextResponse.json({ ok: true, result });
   } catch (err) {

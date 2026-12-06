@@ -203,6 +203,10 @@ export interface CityWageBenchmark {
 }
 
 export interface DemoSession {
+  jti?: string;
+  iat?: number;
+  exp?: number;
+  uaHash?: string;
   userId: string;
   role: "worker" | "customer";
   displayName: string;

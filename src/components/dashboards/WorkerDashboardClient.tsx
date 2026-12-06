@@ -8,6 +8,7 @@ import { Badge, Button, Card } from "@/components/ui/Primitives";
 import { IdCardExporter } from "@/components/workers/IdCardExporter";
 import { formatDateLocalized } from "@/lib/format";
 import { flushOfflineQueue, listOfflineQueue } from "@/lib/web/idb-queue";
+import { secureFetch } from "@/lib/web/secure-fetch";
 import type { JobApplication, NotificationItem, WorkerProfile } from "@/lib/types";
 
 export function WorkerDashboardClient({
@@ -35,7 +36,7 @@ export function WorkerDashboardClient({
     setKycBusy(true);
     setNotice(null);
     try {
-      const res = await fetch("/api/workers/ekyc", {
+      const res = await secureFetch("/api/workers/ekyc", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ workerId: worker.id, last4Digits: last4 }),
@@ -72,7 +73,7 @@ export function WorkerDashboardClient({
         applicationServerKey: vapid,
       });
       const raw = sub.toJSON();
-      await fetch("/api/push/subscribe", {
+      await secureFetch("/api/push/subscribe", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

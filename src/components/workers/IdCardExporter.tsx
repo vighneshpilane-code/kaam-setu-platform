@@ -5,6 +5,7 @@ import { useLocale } from "next-intl";
 import { CreditCard, FileText, Nfc, Printer, Share2 } from "lucide-react";
 import { Button, Card } from "@/components/ui/Primitives";
 import { shareWorkPassport, writePassportToNfcTag } from "@/lib/web/capabilities";
+import { secureFetch } from "@/lib/web/secure-fetch";
 import type { LocaleCode, WorkerProfile } from "@/lib/types";
 
 export function IdCardExporter({ worker }: { worker: WorkerProfile }) {
@@ -28,7 +29,7 @@ export function IdCardExporter({ worker }: { worker: WorkerProfile }) {
     let active = true;
     void (async () => {
       try {
-        const res = await fetch("/api/credentials/sign", {
+        const res = await secureFetch("/api/credentials/sign", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ workerId: worker.id }),
@@ -73,7 +74,7 @@ export function IdCardExporter({ worker }: { worker: WorkerProfile }) {
   const generateAndExportResume = async () => {
     setExporting(true);
     try {
-      const res = await fetch("/api/ai/work-resume", {
+      const res = await secureFetch("/api/ai/work-resume", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ workerId: worker.id, locale }),

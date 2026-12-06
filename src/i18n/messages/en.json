@@ -22,6 +22,16 @@
     "ctaDiscover": "Find Verified Workers",
     "ctaScanQr": "Scan Worker QR"
   },
+  "audience": {
+    "heading": "Who Is KAAM-SETU Built For?",
+    "subheading": "Two-sided trust infrastructure connecting India's skilled workforce directly with families, housing societies, and site contractors.",
+    "workerTitle": "For Skilled Informal Workers",
+    "workerDesc": "Masons, Plumbers, Electricians, Carpenters, Painters, Welders & Helpers. Speak in Hindi, Marathi, or English for 60s to own a signed QR Work Passport, protect fair daily wages, and keep your phone number private until hired.",
+    "workerCta": "Start as Worker (OTP + Voice)",
+    "customerTitle": "For Homeowners, Societies & Contractors",
+    "customerDesc": "Verify past work via Before/After photos and perceptual-hash checks, compare transparent 0–100 Trust Scores, scan Ed25519 QR cards on-site, and hire safely with bilingual Dispute-Safe Terms.",
+    "customerCta": "Sign In & Hire Verified Talent"
+  },
   "trades": {
     "all": "All Trades",
     "mason": "Mason",

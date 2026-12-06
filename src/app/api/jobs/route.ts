@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
-import { getActiveSession } from "@/lib/auth/session";
-import { SEED_CUSTOMERS } from "@/lib/demo/seed-data";
+import { requireSession } from "@/lib/auth/session";
 import { demoStore } from "@/lib/demo/store";
 import { dispatchLifecycleNotification } from "@/lib/notifications/dispatch";
-import { assertSameOrigin, sanitizePlainText } from "@/lib/security/sanitize";
+import { getClientIpFromRequest, recordSecurityEvent } from "@/lib/security/audit";
+import { verifyCsrfRequest } from "@/lib/security/csrf";
+import { sanitizePlainText } from "@/lib/security/sanitize";
 import { jobCreateSchema } from "@/lib/types";
 
 export async function GET(request: Request) {
@@ -27,22 +28,22 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  if (!assertSameOrigin(request)) {
-    return NextResponse.json({ error: "Invalid origin" }, { status: 403 });
+  const csrf = verifyCsrfRequest(request);
+  if (!csrf.ok) {
+    return NextResponse.json({ error: csrf.reason || "Invalid CSRF token" }, { status: 403 });
+  }
+
+  const auth = await requireSession("customer");
+  if ("error" in auth) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
 
   try {
     const body = jobCreateSchema.parse(await request.json());
-    const session = await getActiveSession();
-    const customer =
-      session?.role === "customer"
-        ? { id: session.userId, name: session.displayName }
-        : SEED_CUSTOMERS[0]!;
-
     const maxBudget = Math.max(body.budgetMinInr, body.budgetMaxInr);
     const job = demoStore.createJob({
-      customerId: customer.id,
-      customerName: customer.name,
+      customerId: auth.session.userId,
+      customerName: auth.session.displayName,
       title: sanitizePlainText(body.title, 120),
       description: sanitizePlainText(body.description, 1200),
       trade: body.trade,
@@ -54,9 +55,20 @@ export async function POST(request: Request) {
       durationDays: body.durationDays,
     });
 
+    await recordSecurityEvent({
+      actorId: auth.session.userId,
+      actorRole: auth.session.role,
+      eventType: "job.created",
+      targetType: "job",
+      targetId: job.id,
+      ip: getClientIpFromRequest(request),
+      userAgent: request.headers.get("user-agent"),
+      outcome: "allowed",
+    });
+
     await dispatchLifecycleNotification({
       event: "job.posted",
-      locale: session?.locale ?? "hi",
+      locale: auth.session.locale,
       jobTitle: job.title,
       area: `${job.area}, ${job.city}`,
       budgetMin: job.budgetMinInr,

@@ -17,11 +17,13 @@ export default async function VerifyPassportPage({
   if (!worker) notFound();
 
   let serverValid = true;
+  let staleCredential = false;
   let serverError: string | undefined;
 
   if (token) {
-    const check = await verifyWorkerCredential(token);
+    const check = await verifyWorkerCredential(token, worker);
     serverValid = check.valid;
+    staleCredential = Boolean(check.stale);
     serverError = check.error;
   }
 
@@ -30,6 +32,7 @@ export default async function VerifyPassportPage({
       worker={worker}
       token={token}
       serverValid={serverValid}
+      staleCredential={staleCredential}
       serverError={serverError}
     />
   );

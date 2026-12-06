@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { runPhotoPortfolioAI } from "@/lib/ai/services";
+import { requireSession } from "@/lib/auth/session";
 import { demoStore } from "@/lib/demo/store";
+import { verifyCsrfRequest } from "@/lib/security/csrf";
 import { checkRateLimit } from "@/lib/security/rate-limit";
-import { assertSameOrigin } from "@/lib/security/sanitize";
+import { validateMediaPayload } from "@/lib/security/upload";
 import { LOCALES, TRADES } from "@/lib/types";
 
 const photoSchema = z.object({
@@ -18,8 +20,13 @@ const photoSchema = z.object({
 });
 
 export async function POST(request: Request) {
-  if (!assertSameOrigin(request)) {
-    return NextResponse.json({ error: "Invalid origin" }, { status: 403 });
+  const csrf = verifyCsrfRequest(request);
+  if (!csrf.ok) {
+    return NextResponse.json({ error: csrf.reason || "Invalid CSRF token" }, { status: 403 });
+  }
+  const auth = await requireSession("worker");
+  if ("error" in auth) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
   const ip = request.headers.get("x-forwarded-for") || "local-demo";
   const rl = checkRateLimit(`photo:${ip}`);
@@ -32,6 +39,17 @@ export async function POST(request: Request) {
 
   try {
     const body = photoSchema.parse(await request.json());
+    if (body.imageBase64 && body.mimeType) {
+      const check = validateMediaPayload({
+        base64: body.imageBase64,
+        mimeType: body.mimeType,
+        kind: "media",
+      });
+      if (!check.ok) {
+        return NextResponse.json({ error: check.reason || "Invalid media payload" }, { status: 400 });
+      }
+    }
+
     const existingItems = demoStore.getWorkers().flatMap((w) => w.portfolio);
     const isDuplicate = existingItems.some(
       (item) =>

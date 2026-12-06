@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import { CheckCircle2, ShieldAlert, ShieldCheck } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Badge, Card } from "@/components/ui/Primitives";
-import { PUBLIC_CREDENTIAL_JWK } from "@/lib/credential/ed25519";
+import { PUBLIC_CREDENTIAL_JWK } from "@/lib/credential/public-key";
 import { cacheWorkerPassport } from "@/lib/web/idb-queue";
 import type { WorkerProfile } from "@/lib/types";
 
@@ -20,11 +20,13 @@ export function VerifyPassportClient({
   worker,
   token,
   serverValid,
+  staleCredential = false,
   serverError,
 }: {
   worker: WorkerProfile;
   token?: string;
   serverValid: boolean;
+  staleCredential?: boolean;
   serverError?: string;
 }) {
   const [browserCryptoStatus, setBrowserCryptoStatus] = useState<
@@ -94,7 +96,9 @@ export function VerifyPassportClient({
               <h1 className="text-xl font-extrabold">
                 {token
                   ? validOverall
-                    ? "Ed25519 QR Signature Authentic"
+                    ? staleCredential
+                      ? "Signature Authentic — Live Trust Score Updated Since Print"
+                      : "Ed25519 QR Signature Authentic"
                     : "Signature Tampered or Expired"
                   : "KAAM-SETU Worker Lite Verification"}
               </h1>

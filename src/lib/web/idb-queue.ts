@@ -1,4 +1,5 @@
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
+import { secureFetch } from "@/lib/web/secure-fetch";
 
 export interface OfflineQueueItem {
   id: string;
@@ -94,7 +95,7 @@ export async function flushOfflineQueue(): Promise<{ synced: number; remaining: 
   for (const item of items) {
     try {
       await db.put("offlineQueue", { ...item, status: "syncing" });
-      const res = await fetch(item.endpoint, {
+      const res = await secureFetch(item.endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(item.payload),
